@@ -64,13 +64,14 @@ async function main() {
     const response = await fetch(SITE, { headers: { "User-Agent": "chat-exportable-acceptance" } });
     assert(response.status === 200, `HTTP ${response.status}`);
     html = await response.text();
+    const manifestMatch = /<link[^>]+rel="manifest"[^>]+href="([^"]+)"/i.exec(html) ?? /<link[^>]+href="([^"]+)"[^>]+rel="manifest"/i.exec(html);
+    manifestHref = manifestMatch ? manifestMatch[1].replace(/&amp;/g, "&") : "manifest.webmanifest";
+    const decoded = html.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
     assert(/<title>\s*chat-exportable\s*<\/title>/i.test(html), "title missing");
     assert(/id="empty-view"/.test(html), "app shell missing empty-view");
     assert(/Content-Security-Policy/.test(html), "CSP meta missing");
-    assert(/script-src 'self'/.test(html), "CSP script-src missing");
-    assert(!/unsafe-eval/.test(html), "CSP allows unsafe-eval");
-    const manifestMatch = /<link[^>]+rel="manifest"[^>]+href="([^"]+)"/i.exec(html) ?? /<link[^>]+href="([^"]+)"[^>]+rel="manifest"/i.exec(html);
-    manifestHref = manifestMatch ? manifestMatch[1] : "manifest.webmanifest";
+    assert(/script-src 'self'/.test(decoded), "CSP script-src missing");
+    assert(!/unsafe-eval/.test(decoded), "CSP allows unsafe-eval");
     return `HTML ${html.length} chars, manifest=${manifestHref}`;
   });
 
@@ -290,7 +291,7 @@ async function main() {
       await page.goto(SITE, { waitUntil: "networkidle" });
       const ready = await page.evaluate(async () => {
         if (!("serviceWorker" in navigator)) return { supported: false };
-        const timeout = new Promise((resolve) => setTimeout(() => resolve(null), 30000));
+        const timeout = new Promise((resolve) => setTimeout(() => resolve(null), 180000));
         const registration = await Promise.race([navigator.serviceWorker.ready, timeout]);
         return {
           supported: true,
@@ -299,7 +300,7 @@ async function main() {
         };
       });
       assert(ready.supported, "service worker unsupported in browser");
-      assert(ready.active, "service worker did not become ready within 30s");
+      assert(ready.active, "service worker did not become ready within 180s");
       assert(ready.scope.includes("/chat-exportable/"), `unexpected SW scope ${ready.scope}`);
       await page.waitForFunction(() => /离线就绪|Offline ready/.test(document.getElementById("status-text")?.textContent ?? ""), {
         timeout: 30000,

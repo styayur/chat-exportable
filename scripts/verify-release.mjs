@@ -10,6 +10,7 @@ import { chromium } from "@playwright/test";
 const REPO = "styayur/chat-exportable";
 const tag = process.argv[2] || "v0.4.0";
 const API = `https://api.github.com/repos/${REPO}`;
+const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "";
 const HEADERS = {
   "User-Agent": "chat-exportable-verify-release",
   Accept: "application/vnd.github+json",
@@ -20,8 +21,22 @@ function fail(message) {
   process.exitCode = 1;
 }
 
+function headersFor(url) {
+  if (TOKEN && url.startsWith(API)) {
+    return { ...HEADERS, Authorization: `Bearer ${TOKEN}` };
+  }
+  return HEADERS;
+}
+
+function tarPath(filePath) {
+  if (process.platform !== "win32") return filePath;
+  return filePath
+    .replaceAll("\\", "/")
+    .replace(/^([A-Za-z]):\//, (_, drive) => `/${drive.toLowerCase()}/`);
+}
+
 async function fetchBuffer(url) {
-  const response = await fetch(url, { headers: HEADERS, redirect: "follow" });
+  const response = await fetch(url, { headers: headersFor(url), redirect: "follow" });
   if (!response.ok) {
     throw new Error(`GET ${url} -> HTTP ${response.status}`);
   }
@@ -95,7 +110,7 @@ async function main() {
     // Extract and inspect the built site tarball
     const extractDir = path.join(tempDir, "dist");
     await mkdir(extractDir, { recursive: true });
-    await run("tar", ["-xzf", path.join(tempDir, tarball), "-C", extractDir]);
+    await run("tar", ["-xzf", tarPath(path.join(tempDir, tarball)), "-C", tarPath(extractDir)]);
     const distFiles = await readdir(extractDir);
     console.log(`- Extracted dist entries: ${distFiles.join(", ")}`);
     const indexPath = path.join(extractDir, "index.html");
