@@ -1,0 +1,55 @@
+<!-- SYNTHETIC FIXTURE: hand-authored to resemble ChatGPT clipboard DOM; NOT a real captured sample. -->
+<div class="conversation">
+  <article data-testid="conversation-turn-1">
+    <div data-message-author-role="user" data-message-id="synthetic-u1">
+      <div class="whitespace-pre-wrap">请解释梯度下降，并给出一个 Python 示例。Compare <strong>α</strong> and <em>β</em>.</div>
+    </div>
+  </article>
+  <article data-testid="conversation-turn-2">
+    <div data-message-author-role="assistant" data-message-id="synthetic-a1">
+      <div class="markdown prose">
+        <h2>梯度下降</h2>
+        <p>梯度下降沿着负梯度方向更新参数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi></mrow><annotation encoding="application/x-tex">\theta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true">θ</span></span>，其中 <code>learning_rate</code> 控制步长。</p>
+        <div class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow></mrow><annotation encoding="application/x-tex">\theta_{t+1} = \theta_t - \eta \nabla L(\theta_t)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true">θt+1=θt−η∇L(θt)</span></span></div>
+        <blockquote><p>学习率过大可能导致震荡。</p></blockquote>
+        <ol>
+          <li>计算梯度</li>
+          <li>更新参数
+            <ul>
+              <li><input type="checkbox" checked> 记录损失</li>
+              <li><input type="checkbox"> 调整学习率</li>
+            </ul>
+          </li>
+        </ol>
+        <table>
+          <thead>
+            <tr><th>方法</th><th style="text-align:right">复杂度</th><th>备注</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>GD</td><td style="text-align:right">O(n)</td><td rowspan="2">基础</td></tr>
+            <tr><td>SGD</td><td style="text-align:right">O(1)</td></tr>
+          </tbody>
+        </table>
+        <pre><div class="code-head"><span>python</span></div><code class="language-python"><span class="line">def step(theta, grad, lr=0.1):</span>
+<span class="line">    return theta - lr * grad</span></code></pre>
+        <p>参考 <a href="https://example.com/paper">论文</a>、<a href="javascript:alert(1)">危险链接</a> 与 <a href="sandbox:/mnt/data/report.pdf" download="report.pdf">report.pdf</a>。</p>
+        <p><img src="https://example.com/plot.png" alt="损失曲线"> <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAFgwJ/lK3Q6wAAAABJRU5ErkJggg==" alt="像素"> <img src="javascript:alert(1)" alt="坏图"></p>
+        <svg onload="alert(1)"><script>alert(2)</script></svg>
+        <script>window.__pwned = true;</script>
+        <iframe src="https://evil.example/"></iframe>
+      </div>
+    </div>
+  </article>
+  <article data-testid="conversation-turn-3">
+    <div data-message-author-role="assistant" data-message-id="synthetic-a2">
+      <div class="markdown prose">
+        <h3>流程图</h3>
+        <pre><code class="language-mermaid">flowchart TD
+  A[开始] --&gt; B{收敛?}
+  B -- 是 --&gt; C[结束]
+  B -- 否 --&gt; A</code></pre>
+        <p>公式缺少注解示例：<span class="katex"><span class="katex-html" aria-hidden="true">x + y</span></span></p>
+      </div>
+    </div>
+  </article>
+</div>

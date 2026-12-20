@@ -1,0 +1,82 @@
+:root {
+  color-scheme: light dark;
+  --paper: #f8faf6;
+  --paper-raised: #fcfdfb;
+  --paper-sunken: #f1f4ef;
+  --bg: #e3e8e3;
+  --bg-deep: #d8dfd8;
+  --ink: #243632;
+  --ink-strong: #172622;
+  --muted: #556760;
+  --muted-soft: #5b6d65;
+  --line: #c5cdc6;
+  --line-soft: #d8ded8;
+  --accent: #315b50;
+  --accent-hover: #264a41;
+  --accent-soft: #e2ebe5;
+  --accent-ink: #f8faf6;
+  --danger: #8d4231;
+  --danger-hover: #763526;
+  --danger-soft: #f3e6e1;
+  --warn: #71531c;
+  --warn-soft: #f4eddc;
+  --code-bg: #f1f4ef;
+  --code-head-bg: #e9eee8;
+  --user-bg: #edf2ec;
+  --quote-bg: #f1f4ef;
+  --mark: #f5e7a4;
+  --mark-ink: #1f2a25;
+  --overlay: rgba(20, 31, 28, 0.42);
+  --shadow-sm: 0 1px 2px rgba(36, 54, 50, 0.07);
+  --shadow-md: 0 2px 6px rgba(36, 54, 50, 0.08), 0 12px 32px rgba(36, 54, 50, 0.08);
+  --shadow-lg: 0 4px 12px rgba(20, 31, 28, 0.12), 0 24px 64px rgba(20, 31, 28, 0.18);
+  --focus: #315b50;
+  --focus-ring: rgba(49, 91, 80, 0.32);
+  --font-sans: "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC",
+    "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo,
+    monospace;
+  --radius-sm: 5px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --appbar-h: 56px;
+  --reading-width: 52rem;
+  --paper-width: 53rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #18211e;
+    --paper-raised: #1e2925;
+    --paper-sunken: #141c19;
+    --bg: #101614;
+    --bg-deep: #0c1210;
+    --ink: #e4ebe6;
+    --ink-strong: #f4f8f5;
+    --muted: #9fb0a7;
+    --muted-soft: #85968e;
+    --line: #35463f;
+    --line-soft: #2a3833;
+    --accent: #8fbcae;
+    --accent-hover: #a9d2c5;
+    --accent-soft: #22342e;
+    --accent-ink: #101614;
+    --danger: #e29a86;
+    --danger-hover: #efb09e;
+    --danger-soft: #3a2620;
+    --warn: #dbbe7f;
+    --warn-soft: #322a1c;
+    --code-bg: #141d1a;
+    --code-head-bg: #1b2622;
+    --user-bg: #1f2b27;
+    --quote-bg: #1c2622;
+    --mark: #6a5d20;
+    --mark-ink: #f6f2dc;
+    --overlay: rgba(4, 8, 7, 0.62);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.34), 0 14px 36px rgba(0, 0, 0, 0.34);
+    --shadow-lg: 0 4px 14px rgba(0, 0, 0, 0.4), 0 28px 72px rgba(0, 0, 0, 0.5);
+    --focus: #8fbcae;
+    --focus-ring: rgba(143, 188, 174, 0.36);
+  }
+}

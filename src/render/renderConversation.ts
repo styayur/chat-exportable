@@ -1,0 +1,680 @@
+import type { RenderLabels, RenderMode } from "./labels";
+import { getRenderLabels } from "./labels";
+import { DiagnosticsCollector } from "../core/diagnostics";
+import { roleLabel, truncateText, walkBlocks } from "../core/ir";
+import { LIMITS } from "../core/limits";
+import { sanitizeHref, sanitizeMermaidSvg } from "../core/sanitize";
+import type {
+  Block,
+  Conversation,
+  ImageInline,
+  Inline,
+  Message,
+  RenderTimings,
+  TableBlock,
+  TableCell,
+} from "../core/types";
+import { getHighlighter, type Highlighter } from "./highlighter";
+import { renderMathToHtml } from "./math";
+import { renderMermaidSvg, type MermaidResult } from "./mermaid";
+
+export interface RenderOptions {
+  mode: RenderMode;
+  locale: "zh" | "en";
+  labels?: Partial<RenderLabels>;
+  highlight?: boolean;
+  highlighter?: Highlighter;
+  mermaidRenderer?: (code: string) => Promise<MermaidResult>;
+}
+
+export interface RenderResult {
+  timings: RenderTimings;
+  issues: DiagnosticsCollector;
+}
+
+interface RenderContext {
+  mode: RenderMode;
+  locale: "zh" | "en";
+  labels: RenderLabels;
+  issues: DiagnosticsCollector;
+  highlighter: Highlighter | null;
+  baseClass: string;
+  headingCounter: number;
+  mathRendered: number;
+  codeBlocksHighlighted: number;
+  codeBlocksPlain: number;
+}
+
+interface MermaidTask {
+  figure: HTMLElement;
+  code: string;
+}
+
+function now(): number {
+  return typeof performance !== "undefined" ? performance.now() : Date.now();
+}
+
+function make<K extends keyof HTMLElementTagNameMap>(
+  doc: Document,
+  tag: K,
+  className?: string,
+  text?: string,
+): HTMLElementTagNameMap[K] {
+  const el = doc.createElement(tag);
+  if (className) el.className = className;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+
+function displayUrl(src: string): string {
+  try {
+    return truncateText(new URL(src).href, 72);
+  } catch {
+    return truncateText(src, 72);
+  }
+}
+
+export async function renderConversationInto(
+  container: HTMLElement,
+  conversation: Conversation,
+  options: RenderOptions,
+): Promise<RenderResult> {
+  const start = now();
+  const doc = container.ownerDocument;
+  const labels: RenderLabels = { ...getRenderLabels(options.locale), ...(options.labels ?? {}) };
+  const issues = new DiagnosticsCollector();
+  const ctx: RenderContext = {
+    mode: options.mode,
+    locale: options.locale,
+    labels,
+    issues,
+    highlighter: null,
+    baseClass: "ce-article",
+    headingCounter: 0,
+    mathRendered: 0,
+    codeBlocksHighlighted: 0,
+    codeBlocksPlain: 0,
+  };
+
+  if (options.highlight !== false) {
+    try {
+      ctx.highlighter = options.highlighter ?? (await getHighlighter());
+      const langs = new Set<string>();
+      for (const message of conversation.messages) {
+        walkBlocks(message.blocks, (block) => {
+          if (block.type === "code" && block.highlight !== false && block.lang) {
+            langs.add(block.lang);
+          }
+        });
+      }
+      await Promise.all([...langs].map((lang) => ctx.highlighter?.prepare(lang)));
+    } catch (error) {
+      ctx.highlighter = null;
+      issues.warn(
+        "highlight-init-failed",
+        "Syntax highlighter failed to load; code is shown as plain text.",
+        (error as Error).message,
+      );
+    }
+  }
+
+  const fragment = doc.createDocumentFragment();
+  const mermaidTasks: MermaidTask[] = [];
+  const multi = conversation.messages.length > 1;
+
+  conversation.messages.forEach((message, index) => {
+    fragment.appendChild(renderMessage(doc, message, index, multi, ctx, mermaidTasks));
+  });
+
+  container.replaceChildren(fragment);
+
+  const mermaidRenderer = options.mermaidRenderer ?? renderMermaidSvg;
+  let mermaidRendered = 0;
+  let mermaidFailed = 0;
+  for (const task of mermaidTasks) {
+    try {
+      const result = await mermaidRenderer(task.code);
+      if (!result.ok) {
+        mermaidFailed += 1;
+        issues.warn(
+          "mermaid-render-failed",
+          "Mermaid diagram could not be rendered; its source was preserved.",
+          result.error,
+        );
+        renderMermaidFallback(doc, task.figure, task.code, labels);
+        continue;
+      }
+      const safeSvg = sanitizeMermaidSvg(result.svg);
+      if (!safeSvg || !safeSvg.includes("<svg") || safeSvg.length > LIMITS.maxRenderedSvgChars) {
+        mermaidFailed += 1;
+        issues.warn(
+          "mermaid-render-failed",
+          "Mermaid diagram output was rejected by the sanitizer or exceeded the size limit.",
+        );
+        renderMermaidFallback(doc, task.figure, task.code, labels);
+        continue;
+      }
+      const canvas = make(doc, "div", "ce-mermaid-canvas");
+      canvas.innerHTML = safeSvg;
+      task.figure.replaceChildren(canvas);
+      task.figure.dataset.ceMermaidState = "ready";
+      mermaidRendered += 1;
+    } catch (error) {
+      mermaidFailed += 1;
+      issues.warn(
+        "mermaid-render-failed",
+        "Mermaid diagram could not be rendered; its source was preserved.",
+        (error as Error).message,
+      );
+      renderMermaidFallback(doc, task.figure, task.code, labels);
+    }
+  }
+
+  const elapsed = now() - start;
+  return {
+    timings: {
+      renderMs: Math.round(elapsed * 100) / 100,
+      totalMs: Math.round(elapsed * 100) / 100,
+      codeBlocksHighlighted: ctx.codeBlocksHighlighted,
+      codeBlocksPlain: ctx.codeBlocksPlain,
+      mermaidRendered,
+      mermaidFailed,
+      mathRendered: ctx.mathRendered,
+    },
+    issues,
+  };
+}
+
+function renderMermaidFallback(
+  doc: Document,
+  figure: HTMLElement,
+  code: string,
+  labels: RenderLabels,
+): void {
+  figure.dataset.ceMermaidState = "error";
+  const wrap = make(doc, "div", "ce-mermaid-fallback");
+  const note = make(doc, "p", "ce-render-note", labels.mermaidError);
+  const pre = make(doc, "pre", "ce-code-pre ce-code-plain");
+  pre.tabIndex = 0;
+  pre.setAttribute("aria-label", labels.codeLabel);
+  const codeEl = make(doc, "code", undefined, code);
+  pre.appendChild(codeEl);
+  wrap.append(note, pre);
+  figure.replaceChildren(wrap);
+}
+
+function roleText(message: Message, ctx: RenderContext): string {
+  if (message.role === "unknown" && message.roleLabel?.trim()) return message.roleLabel.trim();
+  return roleLabel(message.role, ctx.locale);
+}
+
+function renderMessage(
+  doc: Document,
+  message: Message,
+  index: number,
+  multi: boolean,
+  ctx: RenderContext,
+  mermaidTasks: MermaidTask[],
+): HTMLElement {
+  const section = make(doc, "section", `ce-message ce-message--${message.role}`);
+  section.dataset.ceMessage = String(index + 1);
+  section.id = `ce-msg-${index + 1}`;
+  if (multi) section.classList.add("ce-message--thread");
+  if (!multi && message.role === "unknown" && !message.roleLabel) {
+    section.classList.add("ce-message--bare");
+  }
+  if (message.collapsed && ctx.mode === "app") section.classList.add("is-collapsed");
+
+  const showRole =
+    multi || message.role !== "unknown" || Boolean(message.roleLabel?.trim()) || ctx.mode === "export";
+  const showHeader = showRole && !(ctx.mode === "export" && !multi && message.role === "unknown" && !message.roleLabel);
+  if (showHeader || ctx.mode === "app") {
+    const header = make(doc, "header", "ce-message-head");
+    if (showHeader) {
+      const role = make(doc, "span", "ce-message-role", roleText(message, ctx));
+      header.appendChild(role);
+    }
+    if (ctx.mode === "app") {
+      const actions = make(doc, "div", "ce-message-actions");
+      const copy = make(doc, "button", "ce-msg-action", ctx.labels.copy);
+      copy.type = "button";
+      copy.dataset.ceAction = "copy-message";
+      copy.dataset.ceMessageIndex = String(index);
+      copy.setAttribute("aria-label", `${ctx.labels.copy}: ${roleText(message, ctx)}`);
+      const toggle = make(
+        doc,
+        "button",
+        "ce-msg-action ce-collapse-toggle",
+        message.collapsed ? ctx.labels.expand : ctx.labels.collapse,
+      );
+      toggle.type = "button";
+      toggle.dataset.ceAction = "toggle-collapse";
+      toggle.dataset.ceMessageIndex = String(index);
+      toggle.setAttribute("aria-expanded", String(!message.collapsed));
+      toggle.setAttribute("aria-controls", `ce-msg-body-${index + 1}`);
+      actions.append(copy, toggle);
+      header.appendChild(actions);
+    }
+    section.appendChild(header);
+  }
+
+  const body = make(doc, "div", "ce-message-body");
+  body.id = `ce-msg-body-${index + 1}`;
+  body.appendChild(renderBlocks(doc, message.blocks, ctx, mermaidTasks));
+  section.appendChild(body);
+  return section;
+}
+
+function renderBlocks(
+  doc: Document,
+  blocks: readonly Block[],
+  ctx: RenderContext,
+  mermaidTasks: MermaidTask[],
+): DocumentFragment {
+  const fragment = doc.createDocumentFragment();
+  for (const block of blocks) {
+    const node = renderBlock(doc, block, ctx, mermaidTasks);
+    if (node) fragment.appendChild(node);
+  }
+  return fragment;
+}
+
+function renderBlock(
+  doc: Document,
+  block: Block,
+  ctx: RenderContext,
+  mermaidTasks: MermaidTask[],
+): Node | null {
+  switch (block.type) {
+    case "paragraph": {
+      if (block.children.length === 1 && block.children[0].type === "image") {
+        return renderImage(doc, block.children[0], ctx, true);
+      }
+      const p = make(doc, "p", "ce-p");
+      appendInlines(doc, p, block.children, ctx);
+      return p;
+    }
+    case "heading": {
+      const tag = `h${block.level}` as "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
+      ctx.headingCounter += 1;
+      const heading = make(doc, tag, "ce-heading");
+      heading.id = `ce-h-${ctx.headingCounter}`;
+      heading.dataset.ceHeading = String(ctx.headingCounter);
+      heading.dataset.ceLevel = String(block.level);
+      appendInlines(doc, heading, block.children, ctx);
+      return heading;
+    }
+    case "list":
+      return renderList(doc, block, ctx, mermaidTasks);
+    case "blockquote": {
+      const quote = make(doc, "blockquote", "ce-quote");
+      quote.appendChild(renderBlocks(doc, block.blocks, ctx, mermaidTasks));
+      return quote;
+    }
+    case "code":
+      return renderCode(doc, block, ctx);
+    case "math":
+      return renderMathBlock(doc, block.tex, block.fallback === true, ctx);
+    case "table":
+      return renderTable(doc, block, ctx, mermaidTasks);
+    case "thematicBreak":
+      return make(doc, "hr", "ce-hr");
+    case "mermaid": {
+      const figure = make(doc, "figure", "ce-mermaid");
+      figure.dataset.ceMermaidState = "pending";
+      figure.setAttribute("aria-label", ctx.labels.mermaidLabel);
+      const loading = make(doc, "div", "ce-mermaid-loading", "…");
+      figure.appendChild(loading);
+      mermaidTasks.push({ figure, code: block.code });
+      return figure;
+    }
+  }
+}
+
+function appendInlines(doc: Document, parent: Node, inlines: readonly Inline[], ctx: RenderContext): void {
+  for (const node of inlines) {
+    const rendered = renderInline(doc, node, ctx);
+    if (rendered) parent.appendChild(rendered);
+  }
+}
+
+function wrapInline(
+  doc: Document,
+  tag: keyof HTMLElementTagNameMap,
+  className: string,
+  children: readonly Inline[],
+  ctx: RenderContext,
+): Node {
+  const el = make(doc, tag, className);
+  appendInlines(doc, el, children, ctx);
+  return el;
+}
+
+function renderInline(doc: Document, node: Inline, ctx: RenderContext): Node | null {
+  switch (node.type) {
+    case "text":
+      return doc.createTextNode(node.value);
+    case "strong":
+      return wrapInline(doc, "strong", "ce-strong", node.children, ctx);
+    case "emphasis":
+      return wrapInline(doc, "em", "ce-em", node.children, ctx);
+    case "delete":
+      return wrapInline(doc, "del", "ce-del", node.children, ctx);
+    case "sub":
+      return wrapInline(doc, "sub", "ce-sub", node.children, ctx);
+    case "sup":
+      return wrapInline(doc, "sup", "ce-sup", node.children, ctx);
+    case "mark":
+      return wrapInline(doc, "mark", "ce-mark", node.children, ctx);
+    case "kbd":
+      return wrapInline(doc, "kbd", "ce-kbd", node.children, ctx);
+    case "inlineCode": {
+      const code = make(doc, "code", "ce-inline-code", node.value);
+      return code;
+    }
+    case "break":
+      return doc.createElement("br");
+    case "math":
+      return renderMathInline(doc, node.tex, node.fallback === true, ctx);
+    case "link": {
+      const href = sanitizeHref(node.href);
+      if (!href) return wrapInline(doc, "span", "ce-link-fallback", node.children, ctx);
+      const anchor = make(doc, "a", "ce-link");
+      anchor.setAttribute("href", href);
+      if (node.title) anchor.title = node.title;
+      const external = /^https?:\/\//i.test(href);
+      if (external) {
+        anchor.target = "_blank";
+        anchor.rel = "noopener noreferrer nofollow";
+      }
+      anchor.setAttribute("referrerpolicy", "no-referrer");
+      appendInlines(doc, anchor, node.children, ctx);
+      return anchor;
+    }
+    case "image":
+      return renderImage(doc, node, ctx, false);
+    case "attachment":
+      return renderAttachment(doc, node, ctx);
+  }
+}
+
+function renderAttachment(
+  doc: Document,
+  node: Extract<Inline, { type: "attachment" }>,
+  ctx: RenderContext,
+): Node {
+  const badge = make(doc, "span", "ce-attachment-kind", ctx.labels.attachment);
+  const name = make(doc, "span", "ce-attachment-name", node.name);
+  if (node.available && node.href) {
+    const safe = sanitizeHref(node.href);
+    if (safe && /^https?:\/\//i.test(safe)) {
+      const anchor = make(doc, "a", "ce-attachment ce-attachment-link");
+      anchor.href = safe;
+      anchor.target = "_blank";
+      anchor.rel = "noopener noreferrer nofollow";
+      anchor.setAttribute("referrerpolicy", "no-referrer");
+      anchor.append(badge, name);
+      return anchor;
+    }
+  }
+  const span = make(doc, "span", "ce-attachment ce-attachment-missing");
+  span.append(badge, name, make(doc, "span", "ce-attachment-note", ctx.labels.attachmentUnavailable));
+  return span;
+}
+
+function renderImage(
+  doc: Document,
+  node: ImageInline,
+  ctx: RenderContext,
+  block: boolean,
+): Node {
+  const tag = block ? "figure" : "span";
+  const wrapper = make(doc, tag, "ce-image");
+  if (!block) wrapper.classList.add("ce-image--inline");
+
+  if (node.kind === "data" && node.src) {
+    wrapper.classList.add("ce-image--data");
+    const img = make(doc, "img", "ce-img");
+    img.src = node.src;
+    img.alt = node.alt;
+    img.setAttribute("loading", "lazy");
+    img.setAttribute("decoding", "async");
+    img.setAttribute("referrerpolicy", "no-referrer");
+    if (node.title) img.title = node.title;
+    wrapper.appendChild(img);
+    if (node.title) wrapper.appendChild(make(doc, "figcaption", "ce-image-caption", node.title));
+    return wrapper;
+  }
+
+  if (node.kind === "remote" && node.src) {
+    const safe = sanitizeHref(node.src);
+    if (safe && /^https?:\/\//i.test(safe)) {
+      wrapper.classList.add("ce-image--external");
+      if (ctx.mode === "app") {
+        wrapper.dataset.ceSrc = safe;
+        wrapper.dataset.ceAlt = node.alt;
+      }
+      const media = make(doc, "span", "ce-media");
+      const head = make(doc, "span", "ce-media-head");
+      head.appendChild(make(doc, "span", "ce-media-icon"));
+      const title =
+        ctx.mode === "app" ? ctx.labels.externalImage : ctx.labels.externalImageExport;
+      head.appendChild(make(doc, "span", "ce-media-title", title));
+      media.appendChild(head);
+      media.appendChild(make(doc, "code", "ce-media-url", displayUrl(safe)));
+      if (node.alt) media.appendChild(make(doc, "span", "ce-media-alt", node.alt));
+      if (ctx.mode === "app") {
+        const button = make(doc, "button", "ce-media-button", ctx.labels.loadImage);
+        button.type = "button";
+        button.dataset.ceImageLoad = "true";
+        button.setAttribute("aria-label", `${ctx.labels.loadImage}: ${displayUrl(safe)}`);
+        media.appendChild(button);
+      }
+      wrapper.appendChild(media);
+      return wrapper;
+    }
+  }
+
+  wrapper.classList.add("ce-image--blocked");
+  const media = make(doc, "span", "ce-media");
+  const head = make(doc, "span", "ce-media-head");
+  head.appendChild(make(doc, "span", "ce-media-icon ce-media-icon--blocked"));
+  head.appendChild(make(doc, "span", "ce-media-title", ctx.labels.imageBlocked));
+  media.appendChild(head);
+  if (node.alt) media.appendChild(make(doc, "span", "ce-media-alt", node.alt));
+  wrapper.appendChild(media);
+  return wrapper;
+}
+
+function renderList(
+  doc: Document,
+  block: Extract<Block, { type: "list" }>,
+  ctx: RenderContext,
+  mermaidTasks: MermaidTask[],
+): HTMLElement {
+  const list = make(doc, block.ordered ? "ol" : "ul", "ce-list");
+  if (block.ordered && block.start !== 1) list.setAttribute("start", String(block.start));
+  const hasTask = block.items.some((item) => item.checked !== null);
+  if (hasTask) list.classList.add("ce-task-list");
+  block.items.forEach((item) => {
+    const li = make(doc, "li", "ce-li");
+    if (item.checked !== null) {
+      li.classList.add("ce-task-item");
+      const mark = make(doc, "span", "ce-task-mark");
+      if (item.checked) mark.classList.add("is-checked");
+      mark.setAttribute("role", "img");
+      mark.setAttribute("aria-label", item.checked ? ctx.labels.taskDone : ctx.labels.taskOpen);
+      li.appendChild(mark);
+    }
+    li.appendChild(renderBlocks(doc, item.blocks, ctx, mermaidTasks));
+    list.appendChild(li);
+  });
+  return list;
+}
+
+function renderCode(
+  doc: Document,
+  block: Extract<Block, { type: "code" }>,
+  ctx: RenderContext,
+): HTMLElement {
+  const figure = make(doc, "div", "ce-code");
+  const lang = block.lang?.toLowerCase();
+  if (block.title || lang) {
+    const head = make(doc, "div", "ce-code-head");
+    if (block.title) head.appendChild(make(doc, "span", "ce-code-title", block.title));
+    if (lang) head.appendChild(make(doc, "span", "ce-code-lang", lang));
+    figure.appendChild(head);
+  }
+  const scroller = make(doc, "div", "ce-code-scroll");
+  scroller.tabIndex = 0;
+  scroller.setAttribute("role", "region");
+  scroller.setAttribute(
+    "aria-label",
+    lang ? `${ctx.labels.codeLabel}: ${lang}` : ctx.labels.codeLabel,
+  );
+
+  let highlighted: string | null = null;
+  if (block.highlight !== false && ctx.highlighter && lang) {
+    try {
+      if (ctx.highlighter.supports(lang)) {
+        highlighted = ctx.highlighter.highlight(block.code, lang);
+      }
+    } catch (error) {
+      ctx.issues.warn(
+        "highlight-failed",
+        "A code block could not be highlighted; its source is shown as plain text.",
+        (error as Error).message,
+      );
+      highlighted = null;
+    }
+  }
+  if (highlighted) {
+    scroller.innerHTML = highlighted;
+    const pre = scroller.querySelector("pre");
+    if (pre) {
+      pre.classList.add("ce-code-pre");
+      pre.setAttribute("data-language", lang ?? "");
+    }
+    ctx.codeBlocksHighlighted += 1;
+  } else {
+    const pre = make(doc, "pre", "ce-code-pre ce-code-plain");
+    if (lang) pre.setAttribute("data-language", lang);
+    const codeEl = make(doc, "code", undefined, block.code);
+    pre.appendChild(codeEl);
+    scroller.appendChild(pre);
+    ctx.codeBlocksPlain += 1;
+  }
+  figure.appendChild(scroller);
+  return figure;
+}
+
+function mathFallback(doc: Document, tex: string, ctx: RenderContext): HTMLElement {
+  const wrap = make(doc, "span", "ce-math-fallback");
+  wrap.appendChild(make(doc, "span", "ce-sr-only", ctx.labels.mathFallback));
+  wrap.appendChild(make(doc, "code", undefined, tex));
+  return wrap;
+}
+
+function renderMathInline(doc: Document, tex: string, fallback: boolean, ctx: RenderContext): HTMLElement {
+  const span = make(doc, "span", "ce-math ce-math-inline");
+  if (fallback) {
+    span.classList.add("is-fallback");
+    span.appendChild(mathFallback(doc, tex, ctx));
+    return span;
+  }
+  const result = renderMathToHtml(tex, false);
+  if (!result.ok) {
+    ctx.issues.warn(
+      "math-render-failed",
+      "A formula could not be rendered; its LaTeX source was preserved.",
+      result.error,
+    );
+    span.classList.add("is-fallback");
+    span.appendChild(mathFallback(doc, tex, ctx));
+    return span;
+  }
+  span.innerHTML = result.html;
+  ctx.mathRendered += 1;
+  return span;
+}
+
+function renderMathBlock(doc: Document, tex: string, fallback: boolean, ctx: RenderContext): HTMLElement {
+  const wrap = make(doc, "div", "ce-math ce-math-display");
+  if (fallback) {
+    wrap.classList.add("is-fallback");
+    const fb = mathFallback(doc, tex, ctx);
+    fb.classList.add("ce-math-fallback--block");
+    wrap.appendChild(fb);
+    return wrap;
+  }
+  const result = renderMathToHtml(tex, true);
+  if (!result.ok) {
+    ctx.issues.warn(
+      "math-render-failed",
+      "A formula could not be rendered; its LaTeX source was preserved.",
+      result.error,
+    );
+    wrap.classList.add("is-fallback");
+    const fb = mathFallback(doc, tex, ctx);
+    fb.classList.add("ce-math-fallback--block");
+    wrap.appendChild(fb);
+    return wrap;
+  }
+  wrap.innerHTML = result.html;
+  ctx.mathRendered += 1;
+  return wrap;
+}
+
+function renderTable(
+  doc: Document,
+  block: TableBlock,
+  ctx: RenderContext,
+  mermaidTasks: MermaidTask[],
+): HTMLElement {
+  const wrap = make(doc, "div", "ce-table-wrap");
+  wrap.tabIndex = 0;
+  wrap.setAttribute("role", "region");
+  wrap.setAttribute("aria-label", ctx.labels.tableLabel);
+  const table = make(doc, "table", "ce-table");
+
+  let headRowCount = 0;
+  while (headRowCount < block.rows.length && block.rows[headRowCount].header) headRowCount += 1;
+
+  const buildRow = (row: TableBlock["rows"][number]): HTMLTableRowElement => {
+    const tr = doc.createElement("tr");
+    row.cells.forEach((cell) => {
+      tr.appendChild(renderTableCell(doc, cell, ctx, mermaidTasks));
+    });
+    return tr;
+  };
+
+  if (headRowCount > 0) {
+    const thead = doc.createElement("thead");
+    for (const row of block.rows.slice(0, headRowCount)) thead.appendChild(buildRow(row));
+    table.appendChild(thead);
+  }
+  if (headRowCount < block.rows.length) {
+    const tbody = doc.createElement("tbody");
+    for (const row of block.rows.slice(headRowCount)) tbody.appendChild(buildRow(row));
+    table.appendChild(tbody);
+  }
+  wrap.appendChild(table);
+  return wrap;
+}
+
+function renderTableCell(
+  doc: Document,
+  cell: TableCell,
+  ctx: RenderContext,
+  mermaidTasks: MermaidTask[],
+): HTMLTableCellElement {
+  const inHead = cell.header;
+  const el = doc.createElement(inHead ? "th" : "td");
+  if (cell.colspan && cell.colspan > 1) el.colSpan = cell.colspan;
+  if (cell.rowspan && cell.rowspan > 1) el.rowSpan = cell.rowspan;
+  if (inHead) el.scope = "col";
+  const align = cell.align;
+  if (align) el.classList.add(`ce-align-${align}`);
+  el.appendChild(renderBlocks(doc, cell.blocks, ctx, mermaidTasks));
+  return el;
+}

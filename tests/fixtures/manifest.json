@@ -1,0 +1,55 @@
+{
+  "note": "所有夹具均为人工构造的合成样本（synthetic），依据公开可见的 ChatGPT 导出/复制 DOM 结构特征编写，不是从真实 ChatGPT 会话中捕获的剪贴板内容。manifest 中 capturedAt 为 null 明确表示未捕获真实样本。",
+  "fixtures": [
+    {
+      "id": "chatgpt-mixed",
+      "path": "tests/fixtures/chatgpt-mixed.html",
+      "provenance": "synthetic",
+      "capturedAt": null,
+      "source": "hand-authored",
+      "description": "合成的 ChatGPT 风格多轮 HTML：包含角色节点、KaTeX/MathML 注解、嵌套列表与任务项、含 colspan/rowspan 的表格、带 .line 的语言代码块、Mermaid 代码块、外部图片、data 图片、沙箱附件链接，以及 script/iframe/SVG/javascript: 等恶意载荷。",
+      "expectations": {
+        "format": "html-chatgpt",
+        "minMessages": 3,
+        "mustDiagnose": ["svg-ignored", "unsafe-html-removed", "attachment-link-unavailable", "link-blocked", "math-annotation-missing", "image-blocked"]
+      }
+    },
+    {
+      "id": "markdown-transport",
+      "path": "tests/fixtures/markdown-transport.md",
+      "provenance": "synthetic",
+      "capturedAt": null,
+      "source": "hand-authored",
+      "description": "合成的 Markdown 样本：标题、强调、删除线、任务列表、嵌套列表、引用、GFM 表格、围栏代码、Chrome 内联/块级公式、Mermaid、链接、图片与分隔线，含中英混排。",
+      "expectations": {
+        "format": "markdown",
+        "minMessages": 1
+      }
+    },
+    {
+      "id": "dialogue-zh",
+      "path": "tests/fixtures/dialogue-zh.txt",
+      "provenance": "synthetic",
+      "capturedAt": null,
+      "source": "hand-authored",
+      "description": "合成的中英混排纯文本对话，使用显式角色标记（你说：/ ChatGPT 说：），含前言与代码围栏内伪标记。",
+      "expectations": {
+        "format": "plain",
+        "adapter": "plain-dialogue",
+        "roles": ["unknown", "user", "assistant", "system"]
+      }
+    },
+    {
+      "id": "malicious-html",
+      "path": "tests/fixtures/malicious-html.html",
+      "provenance": "synthetic",
+      "capturedAt": null,
+      "source": "hand-authored",
+      "description": "合成的恶意 HTML 样本：XSS、危险链接、恶意 SVG、DOM Clobbering 命名/id、远程图片与表单/iframe/对象嵌入。",
+      "expectations": {
+        "mustNotExecuteScript": true,
+        "format": "html-chatgpt"
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build assets and publish GitHub Release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Build release assets
+        run: node scripts/build-release-assets.mjs
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          case "$TAG" in
+            v0.1.0) TITLE="chat-exportable v0.1.0 — Genesis" ;;
+            v0.2.0) TITLE="chat-exportable v0.2.0 — Fidelity" ;;
+            v0.3.0) TITLE="chat-exportable v0.3.0 — Dialogue" ;;
+            v0.4.0) TITLE="chat-exportable v0.4.0 — Portability" ;;
+            *) TITLE="chat-exportable ${TAG}" ;;
+          esac
+          NOTES="docs/releases/${TAG}.md"
+          if [ ! -f "$NOTES" ]; then
+            echo "Missing release notes: $NOTES" >&2
+            exit 1
+          fi
+          EXTRA=()
+          if [ "$TAG" = "v0.4.0" ]; then
+            EXTRA+=(--latest)
+          fi
+          gh release create "$TAG" release-assets/* \
+            --title "$TITLE" \
+            --notes-file "$NOTES" \
+            --verify-tag \
+            "${EXTRA[@]}"

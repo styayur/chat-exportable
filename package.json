@@ -1,0 +1,59 @@
+{
+  "name": "chat-exportable",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-first web renderer and exporter for AI conversations — paste, read, export.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/styayur/chat-exportable.git"
+  },
+  "homepage": "https://styayur.github.io/chat-exportable/",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "predev": "node scripts/build-katex-inline.mjs",
+    "dev": "vite",
+    "prebuild": "node scripts/build-katex-inline.mjs",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "check": "tsc --noEmit",
+    "pretest": "node scripts/build-katex-inline.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "pretest:e2e": "node scripts/build-katex-inline.mjs && npm run build",
+    "test:e2e": "playwright test",
+    "test:e2e:built": "playwright test",
+    "bench": "node --expose-gc --import tsx scripts/bench.ts",
+    "bench:browser": "node scripts/bench-browser.mjs",
+    "screenshots": "node scripts/capture-screenshots.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "verify:release": "node scripts/verify-release.mjs",
+    "accept:online": "node scripts/online-acceptance.mjs",
+    "audit": "npm audit --audit-level=high"
+  },
+  "dependencies": {
+    "dompurify": "^3.5.2",
+    "katex": "^0.19.1",
+    "mermaid": "^13.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "remark-parse": "^11.0.0",
+    "shiki": "^4.6.1",
+    "unified": "^11.0.5"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/mdast": "^4.0.4",
+    "@types/node": "^26.6.12",
+    "jsdom": "^31.3.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}

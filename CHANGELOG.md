@@ -1,0 +1,65 @@
+# Changelog
+
+All notable changes to chat-exportable are documented here. Each version corresponds to a real Git tag and GitHub Release.
+
+## [v0.4.0] — Portability — 2026-12-21
+
+### Added
+
+- Self-contained offline HTML export: inlined style sheet, conditional KaTeX CSS with embedded fonts, highlighted code, sanitized Mermaid SVG, embedded raster data images, visible placeholders for remote media, strict CSP meta, zero scripts, and an export-time DOM safety audit.
+- Standard Markdown export and structured JSON export with a versioned schema (`chat-exportable/conversation`), plus JSON re-import through the paste pipeline.
+- Browser print / Save as PDF flow with print-optimized pagination, table overflow wrapping, code wrapping, and color preservation.
+- PWA support: web app manifest, generated icons, Workbox service worker for offline reload, offline-ready status reflected in the UI.
+- Cross-browser Playwright projects (Chromium, Firefox, Microsoft Edge) and mobile viewport coverage.
+- Benchmarks for 10 KB / 100 KB / 1 MB inputs in Node/jsdom and real browser, plus bundle-size reporting.
+- Release verification and online acceptance scripts, release workflow, and complete user/developer documentation.
+
+### Security
+
+- Production build CSP restricts scripts to self, blocks objects/frames/forms, and limits network connections to self.
+- Offline HTML exports never include scripts or event handlers and cannot trigger automatic network requests (`default-src 'none'`).
+- External images in the app are only fetched after an explicit user click, with `no-referrer` and lazy loading.
+- Export-time assertion rejects unsafe tags, attributes, non-embedded `src`, unsafe URLs, and external CSS URLs.
+
+## [v0.3.0] — Dialogue — 2026-12-21
+
+### Added
+
+- Multi-turn conversation IR with explicit roles (`user`, `assistant`, `system`, `tool`, `unknown`); roles are only assigned from explicit markers.
+- Plain-text dialogue adapter for explicit role labels (`你说：`, `ChatGPT 说：`, `User:`, `Assistant:`, etc.), preserving preambles and not splitting inside code fences.
+- Table of contents generated from rendered headings, with keyboard-accessible navigation.
+- In-page full-text search with case-insensitive matching, Chinese support, hit count, next/previous navigation, `aria-current`, and truncation limits.
+- Per-message collapse/expand and copy controls in the reading view.
+- Raw view (clipboard plain text and clipboard HTML) with copy action.
+- Optional local session history with save, restore, single delete, and clear-all; graceful handling of quota and corrupted storage.
+- Conversation JSON import/export and extensible adapter interfaces.
+
+## [v0.2.0] — Fidelity — 2026-12-21
+
+### Added
+
+- ChatGPT clipboard HTML adapter handling role nodes, conversation turns, `.markdown` content blocks, and fallback extraction without inventing roles.
+- Deterministic KaTeX / MathML / MathJax LaTeX extraction from annotations; visible-text fallback with `math-annotation-missing` diagnostic when no source exists.
+- Fidelity fixes for nested lists, task items, complex tables (`colspan`, `rowspan`, alignment), code indentation and language metadata, blockquotes, and links.
+- Mermaid fence detection, lazy rendering, SVG sanitization, and source-preserving fallback.
+- Image classification (remote / embeddable raster data / blocked) and attachment classification (`sandbox:`/`file:` and OpenAI file hosts).
+- Diagnostics panel with parse/render diagnostics and copyable JSON; IR inspection dialog.
+- Security hardening: DOMPurify-based sanitizers, URL scheme allowlist, SVG and Mermaid sanitization, unsafe HTML removal, DOM clobbering mitigation, and input/render limits.
+- Synthetic fixture regression suite with explicit provenance metadata.
+
+## [v0.1.0] — Genesis — 2026-12-21
+
+### Added
+
+- Initial project scaffold: TypeScript + Vite, Terics-inspired minimal reading interface.
+- Global paste capture (`paste` event) for clipboard HTML and plain text, plus manual paste dialog.
+- Format detection between ChatGPT HTML, generic HTML, Markdown, plain dialogue, and plain text.
+- Markdown parsing via unified/remark (GFM, math), structured Conversation IR, normalization, and rendering.
+- KaTeX math rendering, Shiki syntax highlighting, GFM tables, task lists, strikethrough, blockquotes, links, images.
+- Bilingual (中文 / English) UI, system dark mode, empty/reading states, re-paste and clear actions.
+- Unit and integration test setup, CI workflow, and GitHub Pages deployment workflow.
+
+[v0.4.0]: https://github.com/styayur/chat-exportable/releases/tag/v0.4.0
+[v0.3.0]: https://github.com/styayur/chat-exportable/releases/tag/v0.3.0
+[v0.2.0]: https://github.com/styayur/chat-exportable/releases/tag/v0.2.0
+[v0.1.0]: https://github.com/styayur/chat-exportable/releases/tag/v0.1.0

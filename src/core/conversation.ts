@@ -1,0 +1,189 @@
+import { parseChatGptHtml, parseGenericHtml } from "./adapters/chatgpt";
+import { createHtmlState } from "./adapters/html";
+import { createMarkdownContext, markdownToBlocks } from "./adapters/markdown";
+import { hasPlainRoleMarkers, parsePlainDialogue } from "./adapters/plain";
+import type { ParsedMessage } from "./adapters/types";
+import { detectFormat, hasMarkdownSignals } from "./detect";
+import { DiagnosticsCollector } from "./diagnostics";
+import { computeStats, deriveTitle } from "./ir";
+import { InputLimitError, LIMITS } from "./limits";
+import { normalizeMessages } from "./normalize";
+import { parseConversationJson, type ConversationExport } from "./serialize/toJson";
+import type {
+  Conversation,
+  ParseResult,
+  ParseTimings,
+  RawClipboardInput,
+  SourceFormat,
+} from "./types";
+
+function now(): number {
+  return typeof performance !== "undefined" ? performance.now() : Date.now();
+}
+
+function roundMs(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+function parseMarkdownMessage(
+  text: string,
+  diagnostics: DiagnosticsCollector,
+): ParsedMessage[] {
+  diagnostics.info("markdown-detected", "Markdown syntax signals found; parsed as Markdown.");
+  const htmlState = createHtmlState(diagnostics, document);
+  const blocks = markdownToBlocks(text, createMarkdownContext(diagnostics, htmlState));
+  return blocks.length ? [{ role: "unknown", blocks }] : [];
+}
+
+function parseTextContent(text: string, diagnostics: DiagnosticsCollector): ParsedMessage[] {
+  if (hasPlainRoleMarkers(text)) {
+    return parsePlainDialogue(text, diagnostics, { literalWhenNoMarkers: true });
+  }
+  if (hasMarkdownSignals(text)) {
+    return parseMarkdownMessage(text, diagnostics);
+  }
+  return parsePlainDialogue(text, diagnostics, { literalWhenNoMarkers: true });
+}
+
+function tryParseJsonImport(text: string): ConversationExport | null {
+  const trimmed = text.trim();
+  if (!trimmed.startsWith("{") || !trimmed.includes("chat-exportable/conversation")) return null;
+  try {
+    return parseConversationJson(trimmed);
+  } catch {
+    return null;
+  }
+}
+
+export function buildConversation(input: RawClipboardInput): ParseResult {
+  const html = typeof input.html === "string" ? input.html : "";
+  const text = typeof input.text === "string" ? input.text : "";
+
+  const t0 = now();
+  if (!html.trim() && !text.trim()) {
+    throw new InputLimitError("empty-input", "Clipboard contains no readable text or HTML.");
+  }
+  if (html.length > LIMITS.maxHtmlChars) {
+    throw new InputLimitError(
+      "input-too-large",
+      `Clipboard HTML exceeds the ${LIMITS.maxHtmlChars.toLocaleString("en-US")} character limit.`,
+    );
+  }
+  if (text.length > LIMITS.maxTextChars) {
+    throw new InputLimitError(
+      "input-too-large",
+      `Clipboard text exceeds the ${LIMITS.maxTextChars.toLocaleString("en-US")} character limit.`,
+    );
+  }
+
+  const jsonImport = !html.trim() ? tryParseJsonImport(text) : null;
+  if (jsonImport) {
+    const t1 = now();
+    const diagnostics = new DiagnosticsCollector();
+    diagnostics.info(
+      "json-imported",
+      "Detected a chat-exportable conversation JSON export; validated and normalized it.",
+    );
+    const parsed: ParsedMessage[] = jsonImport.conversation.messages.map((message) => ({
+      role: message.role,
+      ...(message.roleLabel ? { roleLabel: message.roleLabel } : {}),
+      blocks: message.blocks,
+    }));
+    const messages = normalizeMessages(parsed, diagnostics);
+    const stats = computeStats(messages);
+    const title = jsonImport.conversation.title.trim() || deriveTitle(messages);
+    const t2 = now();
+    const conversation: Conversation = {
+      irVersion: 1,
+      title,
+      source: {
+        format: "conversation-json",
+        adapter: "conversation-json",
+        hasHtml: false,
+        hasText: true,
+        htmlChars: 0,
+        textChars: text.length,
+        extractedAt: jsonImport.exportedAt || jsonImport.conversation.createdAt,
+        raw: { html: "", text },
+      },
+      messages,
+      stats,
+      diagnostics: [...jsonImport.conversation.diagnostics, ...diagnostics.list()],
+      createdAt: jsonImport.conversation.createdAt,
+    };
+    return {
+      conversation,
+      timings: {
+        detectMs: roundMs(t1 - t0),
+        parseMs: roundMs(t1 - t0),
+        normalizeMs: roundMs(t2 - t1),
+        totalMs: roundMs(t2 - t0),
+      },
+    };
+  }
+
+  const detection = detectFormat({ html, text });
+  const t1 = now();
+  const diagnostics = new DiagnosticsCollector();
+  let parsed: ParsedMessage[] = [];
+
+  if (detection.format === "html-chatgpt") {
+    parsed = parseChatGptHtml(html, diagnostics);
+    if (!parsed.length && text.trim()) {
+      diagnostics.warn(
+        "html-fallback-to-text",
+        "HTML contained no usable content; fell back to plain text.",
+      );
+      parsed = parseTextContent(text, diagnostics);
+    }
+  } else if (detection.format === "html-generic") {
+    parsed = parseGenericHtml(html, diagnostics);
+    if (!parsed.length && text.trim()) {
+      diagnostics.warn(
+        "html-fallback-to-text",
+        "HTML contained no usable content; fell back to plain text.",
+      );
+      parsed = parseTextContent(text, diagnostics);
+    }
+  } else if (detection.format === "markdown") {
+    parsed = parseMarkdownMessage(text, diagnostics);
+  } else {
+    parsed = parseTextContent(text, diagnostics);
+  }
+  const t2 = now();
+
+  const messages = normalizeMessages(parsed, diagnostics);
+  const stats = computeStats(messages);
+  const title = deriveTitle(messages);
+  const createdAt = new Date().toISOString();
+  const t3 = now();
+
+  const timings: ParseTimings = {
+    detectMs: roundMs(t1 - t0),
+    parseMs: roundMs(t2 - t1),
+    normalizeMs: roundMs(t3 - t2),
+    totalMs: roundMs(t3 - t0),
+  };
+
+  const format: SourceFormat = detection.format;
+  const conversation: Conversation = {
+    irVersion: 1,
+    title,
+    source: {
+      format,
+      adapter: detection.adapter,
+      hasHtml: html.trim().length > 0,
+      hasText: text.trim().length > 0,
+      htmlChars: html.length,
+      textChars: text.length,
+      extractedAt: createdAt,
+      raw: { html, text },
+    },
+    messages,
+    stats,
+    diagnostics: diagnostics.list(),
+    createdAt,
+  };
+
+  return { conversation, timings };
+}

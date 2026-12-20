@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#e3e8e3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#101614" media="(prefers-color-scheme: dark)" />
+    <meta
+      name="description"
+      content="chat-exportable — paste an AI conversation, read it as a clean document, and export it offline. Local-first, no upload, no account."
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <title>chat-exportable</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main" id="skip-link">跳到主要内容</a>
+
+    <header class="appbar">
+      <div class="appbar-inner">
+        <a class="brand" href="./" id="brand-link" aria-label="chat-exportable 首页">
+          <svg class="brand-mark" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+            <rect x="3.25" y="2.75" width="17.5" height="18.5" rx="3.25" fill="none" stroke="currentColor" stroke-width="1.7" />
+            <path d="M8 8.25h8M8 12h8M8 15.75h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+          <span class="brand-name">chat-exportable</span>
+        </a>
+
+        <span class="appbar-status" id="status-text" aria-live="polite">本地处理 · 不上传</span>
+
+        <div class="appbar-actions">
+          <button type="button" class="bar-button bar-optional" id="btn-toc" hidden>目录</button>
+          <button type="button" class="bar-button bar-optional" id="btn-search" hidden>搜索</button>
+          <button type="button" class="bar-button bar-primary" id="btn-export" aria-haspopup="menu" aria-expanded="false" hidden>导出</button>
+          <button type="button" class="bar-button bar-optional" id="btn-more" aria-haspopup="menu" aria-expanded="false" aria-label="更多操作" hidden>
+            <span aria-hidden="true">···</span>
+          </button>
+          <button type="button" class="icon-button" id="btn-info" aria-label="使用说明与关于" title="使用说明与关于" aria-haspopup="dialog">
+            <span class="info-glyph" aria-hidden="true">i</span>
+          </button>
+
+          <div class="menu" id="export-menu" role="menu" aria-label="导出" hidden>
+            <button type="button" class="menu-item" role="menuitem" data-export="html">
+              <span class="menu-item-title" data-i18n="exportHtml">自包含 HTML（离线）</span>
+              <span class="menu-item-hint" data-i18n="exportHtmlHint">样式、公式字体、图表全部内嵌，无脚本、无外部请求</span>
+            </button>
+            <button type="button" class="menu-item" role="menuitem" data-export="markdown">
+              <span class="menu-item-title" data-i18n="exportMarkdown">Markdown（.md）</span>
+              <span class="menu-item-hint" data-i18n="exportMarkdownHint">标准 Markdown，可回到任意编辑器继续使用</span>
+            </button>
+            <button type="button" class="menu-item" role="menuitem" data-export="json">
+              <span class="menu-item-title" data-i18n="exportJson">结构化 JSON（.json）</span>
+              <span class="menu-item-hint" data-i18n="exportJsonHint">完整对话 IR，适合重新导入或程序处理</span>
+            </button>
+            <button type="button" class="menu-item" role="menuitem" data-export="pdf">
+              <span class="menu-item-title" data-i18n="exportPdf">PDF（浏览器打印）</span>
+              <span class="menu-item-hint" data-i18n="exportPdfHint">针对纸张优化分页与代码换行，在打印对话框中选择“另存为 PDF”</span>
+            </button>
+            <div class="menu-divider" role="separator"></div>
+            <button type="button" class="menu-item menu-item--compact" role="menuitem" data-export="copy-md">
+              <span class="menu-item-title" data-i18n="exportCopyMarkdown">复制 Markdown</span>
+            </button>
+          </div>
+
+          <div class="menu" id="more-menu" role="menu" aria-label="更多操作" hidden>
+            <button type="button" class="menu-item menu-item--compact" role="menuitem" data-more="ir">
+              <span class="menu-item-title" data-i18n="menuIr">查看解析结果（IR）</span>
+            </button>
+            <button type="button" class="menu-item menu-item--compact" role="menuitem" data-more="copy-md">
+              <span class="menu-item-title" data-i18n="menuCopyMarkdown">复制 Markdown</span>
+            </button>
+            <button type="button" class="menu-item menu-item--compact" role="menuitem" data-more="copy-text">
+              <span class="menu-item-title" data-i18n="menuCopyText">复制纯文本</span>
+            </button>
+            <div class="menu-divider" role="separator"></div>
+            <button type="button" class="menu-item menu-item--compact" role="menuitem" data-more="save">
+              <span class="menu-item-title" data-i18n="menuSaveLocal">保存到本地</span>
+            </button>
+            <button type="button" class="menu-item menu-item--compact" role="menuitem" data-more="sessions">
+              <span class="menu-item-title" data-i18n="menuSessions">本地记录</span>
+              <span class="menu-count" id="sessions-count" hidden></span>
+            </button>
+            <div class="menu-divider" role="separator"></div>
+            <button type="button" class="menu-item menu-item--compact" role="menuitem" data-more="print">
+              <span class="menu-item-title" data-i18n="menuPrint">打印 / 另存为 PDF</span>
+            </button>
+            <button type="button" class="menu-item menu-item--compact menu-item--danger" role="menuitem" data-more="clear">
+              <span class="menu-item-title" data-i18n="menuClear">清除当前内容</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="empty-view" id="empty-view" aria-labelledby="empty-lead">
+        <div class="paste-stage">
+          <p class="empty-kicker" id="empty-kicker">粘贴即读</p>
+          <h1 class="empty-lead" id="empty-lead">把 AI 对话，变成一份清晰的文档。</h1>
+          <p class="empty-hint" id="empty-hint">在任意页面复制内容后，直接按 Ctrl / ⌘ + V，或点击下方按钮。</p>
+          <div class="empty-actions">
+            <button type="button" class="button button--primary" id="btn-paste">从剪贴板粘贴</button>
+            <span class="empty-kbd" aria-hidden="true">Ctrl / ⌘ + V</span>
+          </div>
+          <p class="empty-privacy" id="empty-privacy">所有解析都在当前浏览器中完成，内容不会上传。</p>
+          <button type="button" class="text-button" id="btn-empty-manual">剪贴板按钮不可用？手动粘贴文本</button>
+          <button type="button" class="text-button" id="btn-empty-sessions" hidden>本地记录</button>
+          <div class="empty-error" id="empty-error" role="alert" hidden>
+            <strong id="empty-error-title">无法读取这段内容</strong>
+            <span id="empty-error-detail"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="reading-view" id="reading-view" aria-label="文档" hidden>
+        <div class="sheet">
+          <div class="doc-toolbar">
+            <div class="doc-meta-row">
+              <span class="source-badge" id="doc-badge"></span>
+              <span class="doc-meta" id="doc-meta"></span>
+            </div>
+            <div class="view-switch" role="tablist" aria-label="视图切换" id="view-switch">
+              <button type="button" class="view-tab is-active" id="tab-rendered" role="tab" aria-selected="true" aria-controls="render-pane">阅读</button>
+              <button type="button" class="view-tab" id="tab-raw" role="tab" aria-selected="false" aria-controls="raw-pane" tabindex="-1">原文</button>
+            </div>
+          </div>
+
+          <header class="doc-head" id="doc-head">
+            <h1 class="doc-title" id="doc-title"></h1>
+            <p class="doc-submeta" id="doc-submeta"></p>
+          </header>
+
+          <div class="search-bar" id="search-bar" role="search" hidden>
+            <input
+              type="search"
+              class="search-input"
+              id="search-input"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="在当前文档中搜索…"
+              aria-label="在当前文档中搜索"
+            />
+            <span class="search-count" id="search-count" aria-live="polite"></span>
+            <div class="search-buttons">
+              <button type="button" class="icon-button icon-button--small" id="search-prev" aria-label="上一处" title="上一处 (Shift+Enter)">
+                <span aria-hidden="true">↑</span>
+              </button>
+              <button type="button" class="icon-button icon-button--small" id="search-next" aria-label="下一处" title="下一处 (Enter)">
+                <span aria-hidden="true">↓</span>
+              </button>
+              <button type="button" class="icon-button icon-button--small" id="search-close" aria-label="关闭搜索" title="关闭搜索 (Esc)">
+                <span aria-hidden="true">×</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="render-pane" role="tabpanel" aria-labelledby="tab-rendered">
+            <article class="ce-doc" id="doc-article"></article>
+          </div>
+
+          <div id="raw-pane" role="tabpanel" aria-labelledby="tab-raw" hidden>
+            <div class="raw-bar">
+              <div class="raw-tabs" role="tablist" aria-label="原文类型">
+                <button type="button" class="raw-tab is-active" id="raw-tab-text" role="tab" aria-selected="true" aria-controls="raw-text">纯文本</button>
+                <button type="button" class="raw-tab" id="raw-tab-html" role="tab" aria-selected="false" aria-controls="raw-html" tabindex="-1">剪贴板 HTML</button>
+              </div>
+              <button type="button" class="button button--quiet button--small" id="btn-copy-raw">复制当前原文</button>
+            </div>
+            <pre class="raw-pre" id="raw-text" role="tabpanel" aria-labelledby="raw-tab-text" tabindex="0"></pre>
+            <pre class="raw-pre raw-pre--html" id="raw-html" role="tabpanel" aria-labelledby="raw-tab-html" tabindex="0" hidden></pre>
+          </div>
+
+          <footer class="sheet-footer" id="sheet-footer">
+            <span data-i18n="footerReplaceNote">粘贴新内容即可替换当前文档</span>
+            <button type="button" class="text-button" id="btn-replace" data-i18n="replaceButton">粘贴并替换</button>
+          </footer>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <dialog class="dialog" id="info-dialog" aria-labelledby="info-dialog-title">
+      <div class="dialog-card dialog-card--wide">
+        <header class="dialog-head">
+          <h2 class="dialog-title" id="info-dialog-title">使用说明与关于</h2>
+          <button type="button" class="icon-button icon-button--small dialog-close" data-close-dialog aria-label="关闭">×</button>
+        </header>
+        <div class="dialog-tabs" role="tablist" aria-label="信息分类">
+          <button type="button" class="dialog-tab is-active" id="info-tab-guide" role="tab" aria-selected="true" aria-controls="info-panel-guide" data-info-tab="guide">使用</button>
+          <button type="button" class="dialog-tab" id="info-tab-diagnostics" role="tab" aria-selected="false" aria-controls="info-panel-diagnostics" data-info-tab="diagnostics" tabindex="-1">诊断</button>
+          <button type="button" class="dialog-tab" id="info-tab-about" role="tab" aria-selected="false" aria-controls="info-panel-about" data-info-tab="about" tabindex="-1">关于</button>
+        </div>
+        <div class="dialog-body">
+          <section class="info-panel" id="info-panel-guide" role="tabpanel" aria-labelledby="info-tab-guide">
+            <p class="info-lead" id="guide-lead"></p>
+            <ol class="guide-steps" id="guide-steps"></ol>
+            <h3 class="info-subtitle" id="guide-keyboard-title"></h3>
+            <ul class="guide-list" id="guide-keyboard"></ul>
+            <h3 class="info-subtitle" id="guide-privacy-title"></h3>
+            <ul class="guide-list" id="guide-privacy"></ul>
+          </section>
+          <section class="info-panel" id="info-panel-diagnostics" role="tabpanel" aria-labelledby="info-tab-diagnostics" hidden>
+            <div id="diagnostics-empty" class="info-empty">尚未解析任何内容。</div>
+            <div id="diagnostics-content" hidden>
+              <dl class="diag-grid" id="diag-grid"></dl>
+              <h3 class="info-subtitle" id="diag-parse-title">解析与规范化记录</h3>
+              <div class="diag-list" id="diag-parse-list"></div>
+              <h3 class="info-subtitle" id="diag-render-title">渲染记录</h3>
+              <div class="diag-list" id="diag-render-list"></div>
+              <div class="diag-actions">
+                <button type="button" class="button button--quiet button--small" id="btn-copy-diagnostics">复制诊断 JSON</button>
+              </div>
+            </div>
+          </section>
+          <section class="info-panel" id="info-panel-about" role="tabpanel" aria-labelledby="info-tab-about" hidden>
+            <p class="info-lead" id="about-lead"></p>
+            <dl class="about-grid">
+              <div class="about-row">
+                <dt id="about-version-label">版本</dt>
+                <dd><span id="about-version-value">0.1.0</span> · <span id="about-license-value">MIT License</span></dd>
+              </div>
+              <div class="about-row">
+                <dt id="about-language-label">界面语言</dt>
+                <dd>
+                  <div class="segmented" role="group" aria-labelledby="about-language-label">
+                    <button type="button" class="segmented-button" data-locale="zh">中文</button>
+                    <button type="button" class="segmented-button" data-locale="en">English</button>
+                  </div>
+                </dd>
+              </div>
+              <div class="about-row">
+                <dt id="about-offline-label">离线</dt>
+                <dd id="about-offline-value"></dd>
+              </div>
+            </dl>
+            <h3 class="info-subtitle" id="about-privacy-title"></h3>
+            <ul class="guide-list" id="about-privacy"></ul>
+            <h3 class="info-subtitle" id="about-local-title">本地数据</h3>
+            <p class="info-text" id="about-local-note"></p>
+            <div class="about-actions">
+              <button type="button" class="button button--danger-quiet button--small" id="btn-delete-all-local">删除全部本地记录</button>
+              <a class="button button--quiet button--small" href="https://github.com/styayur/chat-exportable" target="_blank" rel="noopener noreferrer" id="about-repo-link">GitHub 仓库与反馈</a>
+            </div>
+          </section>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="dialog" id="toc-dialog" aria-labelledby="toc-dialog-title">
+      <div class="dialog-card dialog-card--narrow">
+        <header class="dialog-head">
+          <h2 class="dialog-title" id="toc-dialog-title">目录</h2>
+          <button type="button" class="icon-button icon-button--small dialog-close" data-close-dialog aria-label="关闭">×</button>
+        </header>
+        <div class="dialog-body">
+          <nav class="toc-list" id="toc-list" aria-label="目录"></nav>
+          <p class="info-empty" id="toc-empty" hidden>当前文档没有标题。</p>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="dialog" id="paste-dialog" aria-labelledby="paste-dialog-title">
+      <div class="dialog-card">
+        <header class="dialog-head">
+          <h2 class="dialog-title" id="paste-dialog-title">手动粘贴</h2>
+          <button type="button" class="icon-button icon-button--small dialog-close" data-close-dialog aria-label="关闭">×</button>
+        </header>
+        <div class="dialog-body">
+          <p class="info-text" id="paste-dialog-description"></p>
+          <label class="field-label" for="paste-textarea" id="paste-dialog-label">粘贴内容</label>
+          <textarea class="paste-textarea" id="paste-textarea" rows="10" spellcheck="false"></textarea>
+        </div>
+        <footer class="dialog-foot">
+          <button type="button" class="button button--quiet" id="paste-cancel">取消</button>
+          <button type="button" class="button button--primary" id="paste-load">载入</button>
+        </footer>
+      </div>
+    </dialog>
+
+    <dialog class="dialog" id="sessions-dialog" aria-labelledby="sessions-dialog-title">
+      <div class="dialog-card dialog-card--wide">
+        <header class="dialog-head">
+          <h2 class="dialog-title" id="sessions-dialog-title">本地记录</h2>
+          <button type="button" class="icon-button icon-button--small dialog-close" data-close-dialog aria-label="关闭">×</button>
+        </header>
+        <div class="dialog-body">
+          <p class="info-text" id="sessions-note"></p>
+          <div class="sessions-list" id="sessions-list"></div>
+          <p class="info-empty" id="sessions-empty">还没有保存的记录。</p>
+        </div>
+        <footer class="dialog-foot dialog-foot--split">
+          <button type="button" class="button button--danger-quiet button--small" id="sessions-delete-all">删除全部</button>
+          <button type="button" class="button button--quiet button--small" data-close-dialog data-i18n="dialogClose">关闭</button>
+        </footer>
+      </div>
+    </dialog>
+
+    <dialog class="dialog" id="ir-dialog" aria-labelledby="ir-dialog-title">
+      <div class="dialog-card dialog-card--wide">
+        <header class="dialog-head">
+          <h2 class="dialog-title" id="ir-dialog-title">解析结果（Conversation IR）</h2>
+          <button type="button" class="icon-button icon-button--small dialog-close" data-close-dialog aria-label="关闭">×</button>
+        </header>
+        <div class="dialog-body">
+          <p class="info-text" id="ir-description"></p>
+          <pre class="ir-pre" id="ir-pre" tabindex="0"></pre>
+        </div>
+        <footer class="dialog-foot">
+          <button type="button" class="button button--quiet" id="ir-copy">复制 IR JSON</button>
+          <button type="button" class="button button--primary" data-close-dialog data-i18n="dialogClose">关闭</button>
+        </footer>
+      </div>
+    </dialog>
+
+    <dialog class="dialog dialog--confirm" id="confirm-dialog" aria-labelledby="confirm-title">
+      <div class="dialog-card dialog-card--small">
+        <header class="dialog-head">
+          <h2 class="dialog-title" id="confirm-title">请确认</h2>
+        </header>
+        <div class="dialog-body">
+          <p class="info-text" id="confirm-message"></p>
+        </div>
+        <footer class="dialog-foot">
+          <button type="button" class="button button--quiet" id="confirm-cancel">取消</button>
+          <button type="button" class="button button--danger" id="confirm-ok">确认</button>
+        </footer>
+      </div>
+    </dialog>
+
+    <noscript>
+      <div class="noscript-note">chat-exportable 需要启用 JavaScript 才能在浏览器本地解析粘贴内容。</div>
+    </noscript>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

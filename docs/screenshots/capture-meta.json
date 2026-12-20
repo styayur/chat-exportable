@@ -1,0 +1,19 @@
+{
+  "capturedAt": "2026-12-20T19:02:29.723Z",
+  "environment": {
+    "browser": "Playwright Chromium (headless)",
+    "platform": "win32 x64",
+    "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+    "node": "v26.14.0"
+  },
+  "source": "Production build served by `vite preview` at /chat-exportable/",
+  "fixtures": "Synthetic fixtures in tests/fixtures (not real captured ChatGPT samples)",
+  "screenshots": [
+    "desktop-empty.png",
+    "desktop-reading.png",
+    "desktop-diagnostics.png",
+    "export-offline.png",
+    "mobile-reading.png",
+    "dark-reading.png"
+  ]
+}

@@ -1,0 +1,105 @@
+# chat-exportable
+
+[中文说明](./README.zh-CN.md) · [Live demo](https://styayur.github.io/chat-exportable/) · [Releases](https://github.com/styayur/chat-exportable/releases)
+
+A local-first web renderer and exporter for AI conversations. Copy an AI answer or a whole thread, open the page, press **Ctrl / ⌘ + V**, and read it as a clean, structurally complete document that you can export.
+
+- No login, no browser extension, no AI API, no backend.
+- Your clipboard never leaves the browser tab: parsing, rendering and export all run locally.
+- No ChatGPT private endpoints are called. Pasted content is treated as untrusted input.
+- Portable exports: self-contained offline HTML, standard Markdown, structured JSON, and print-to-PDF.
+
+## Highlights
+
+- **Paste-first reading view**: the first screen only offers paste; after pasting, the page switches to a calm reading layout.
+- **Faithful structure**: headings, nested lists, task lists, GFM tables (including `colspan`/`rowspan` from HTML), blockquotes, fenced code with language and indentation, inline and display math, images, links, and attachments.
+- **ChatGPT clipboard HTML adapter** plus Markdown, plain-text dialogue, generic HTML, and conversation JSON import.
+- **KaTeX math** extracted from KaTeX/MathML annotations. When the LaTeX source is missing, only the visible text is kept and a diagnostic is recorded — sources are never invented.
+- **Syntax highlighting** with Shiki via lazy per-language loading; unknown or very large blocks gracefully stay plain text.
+- **Mermaid diagrams** rendered and sanitized; failures keep the Mermaid source.
+- **Dialogue tools**: role labels, table of contents, full-text search with hit navigation, per-message collapse and copy, raw clipboard view, diagnostics view, IR inspection.
+- **Local history** (opt-in): save conversations to `localStorage`, reopen or delete them individually or all at once. HTML raw source is not saved; restored records say so honestly.
+- **Exports**:
+  - Self-contained offline `.html` (inline CSS, KaTeX CSS + fonts, highlighted code, sanitized Mermaid SVG; zero scripts; strict CSP; no automatic network requests).
+  - Standard `.md` and `.json` (round-trippable).
+  - Browser print / Save as PDF with print-optimized pagination, overflow handling and colors.
+- **PWA**: installable and works offline after the first load; the UI privacy copy reflects actual browser behaviour.
+- **Bilingual UI** (中文 / English), system dark mode, keyboard and screen-reader affordances, mobile-friendly layout.
+
+## Quick start
+
+Requirements: Node.js ≥ 22.12 (developed and verified on Node 26; CI uses Node 22).
+
+```bash
+npm ci
+npm run dev        # local dev server at http://127.0.0.1:5173/chat-exportable/
+npm run build      # type-check + production build into dist/
+npm run preview    # preview the production build at http://127.0.0.1:4173/chat-exportable/
+npm test           # Vitest unit + integration suites (jsdom)
+npm run test:e2e   # Playwright end-to-end tests against the production build
+```
+
+Other scripts:
+
+| Script | Purpose |
+| --- | --- |
+| `npm run check` | TypeScript type-check only |
+| `npm run bench` | Node/jsdom parse + render benchmarks (10 KB / 100 KB / 1 MB) |
+| `npm run bench:browser` | Real-browser timings against the production preview |
+| `npm run screenshots` | Capture desktop/mobile/dark screenshots into `docs/screenshots/` |
+| `npm run verify:release` | Re-download public release assets and verify their integrity/content |
+| `npm run accept:online` | Online acceptance checks against the GitHub Pages deployment |
+| `npm run audit` | `npm audit --audit-level=high` |
+
+## Usage
+
+1. Copy content from ChatGPT (or another AI chat / Markdown source). Copying the rendered selection gives both clipboard HTML and plain text; copying a Markdown block gives plain text.
+2. Open the site and press **Ctrl / ⌘ + V** anywhere outside a text field. If the browser blocks programmatic clipboard access, use **Paste from clipboard** or the manual paste dialog (`Ctrl / ⌘ + Enter` to load).
+3. Read the rendered document. Use the top-right controls for table of contents, search (`Ctrl / ⌘ + F`), export, more actions (`···`) and the `i` info dialog (guide, diagnostics, about, language, local data).
+4. External images are **not** loaded automatically. Click **Load image** on a placeholder if you choose to fetch it; remote requests are otherwise zero.
+5. Export via **Export** (`HTML`, `Markdown`, `JSON`, `PDF via print`).
+
+### Keyboard shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl / ⌘ + V` | Paste and parse clipboard content |
+| `Ctrl / ⌘ + F` | Open in-document search (`Enter` / `Shift+Enter` to navigate, `Esc` to close) |
+| `Esc` | Close menus, dialogs or search |
+| `↑` / `↓` / `Home` / `End` | Navigate menus and tabs when focused |
+| `Tab` / `Shift+Tab` | Move focus; a skip link jumps to the main content |
+
+## Version roadmap
+
+| Version | Theme | Main additions |
+| --- | --- | --- |
+| `v0.1.0` | Genesis | Global paste capture, format detection, Markdown/HTML pipeline, KaTeX, syntax highlighting, Terics-inspired UI, tests, CI, Pages |
+| `v0.2.0` | Fidelity | ChatGPT clipboard adapter, deterministic KaTeX/MathML extraction, tables/lists/code fidelity, Mermaid, images/attachments handling, diagnostics, raw/IR views, security hardening |
+| `v0.3.0` | Dialogue | Multi-turn roles, TOC, full-text search, collapse/copy messages, local sessions, JSON import/export, adapter interface |
+| `v0.4.0` | Portability | Self-contained offline HTML, Markdown/JSON/PDF exports, print styles, PWA offline, cross-browser tests, benchmarks, release verification and online acceptance |
+
+See [CHANGELOG.md](./CHANGELOG.md) and [docs/releases](./docs/releases) for details.
+
+## Security and privacy
+
+All pasted content is treated as untrusted input. The pipeline strips scripts, frames, objects, forms, dangerous attributes and `javascript:`/`data:`/`vbscript:` URLs; removes raw SVG (except sanitized Mermaid output); neutralizes DOM clobbering names/ids; never evaluates pasted JavaScript; blocks remote resource loading by default; enforces input and rendering size limits; and refuses to export unsafe trees. The offline HTML export contains no scripts and a `default-src 'none'` CSP.
+
+See [SECURITY.md](./SECURITY.md) and [docs/security-privacy.md](./docs/security-privacy.md) for the full threat model and privacy statement.
+
+## Known limitations
+
+- **Test fixtures are synthetic.** This repository does not contain captured real ChatGPT clipboard samples; `tests/fixtures/manifest.json` marks every fixture `provenance: "synthetic"`, `capturedAt: null`. They were authored from publicly visible ChatGPT export/copy DOM characteristics. Real clipboard samples may vary with ChatGPT UI changes.
+- Missing LaTeX source, attachment contents, or remote resources are preserved as explicit fallbacks or names — never fabricated.
+- ChatGPT sandbox/file links (`sandbox:`, `file:`) cannot be resolved outside the original platform; only the attachment name is kept.
+- Remote images/fonts are not embedded in exports; only raster `data:` images are embedded. Remote images appear as placeholders and are loaded only on explicit user request in the app.
+- Mermaid rendering depends on the bundled Mermaid version; unsupported diagram syntax keeps its source and reports a diagnostic.
+- Syntax highlighting covers a curated set of languages; other languages render as plain text with language label.
+- Print-to-PDF layout depends on the browser's print dialog; there is no server-side PDF generator.
+
+## Development and testing
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) and [docs/testing.md](./docs/testing.md). Architecture, data format and design notes live in [docs/architecture.md](./docs/architecture.md), [docs/formats.md](./docs/formats.md) and [docs/design.md](./docs/design.md). Measured performance numbers are in [docs/benchmarks.md](./docs/benchmarks.md); real UI captures and design notes are in [docs/screenshots/README.md](./docs/screenshots/README.md).
+
+## License
+
+[MIT](./LICENSE) © 2026 styayur

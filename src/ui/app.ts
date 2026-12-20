@@ -1,0 +1,1544 @@
+import { buildConversation } from "../core/conversation";
+import { DiagnosticsCollector } from "../core/diagnostics";
+import { conversationToPlainText } from "../core/ir";
+import { InputLimitError, LIMITS } from "../core/limits";
+import { sanitizeHref } from "../core/sanitize";
+import { conversationToJson } from "../core/serialize/toJson";
+import { conversationToMarkdown, messageToMarkdown } from "../core/serialize/toMarkdown";
+import type {
+  Conversation,
+  Diagnostic,
+  ParseResult,
+  ParseTimings,
+  RawClipboardInput,
+  RenderTimings,
+} from "../core/types";
+import { APP_VERSION } from "../export/exportHtml";
+import {
+  buildHtmlFile,
+  buildJsonFile,
+  buildMarkdownFile,
+  copyToClipboard,
+  downloadFile,
+} from "../export/files";
+import { renderConversationInto } from "../render/renderConversation";
+import { getRenderLabels } from "../render/labels";
+import {
+  detectLocale,
+  formatTime,
+  getUiStrings,
+  localizeDiagnostic,
+  saveLocalePreference,
+  type Locale,
+  type UiStrings,
+} from "./i18n";
+import { createSearchHighlighter, type SearchHighlighter, type SearchState } from "./search";
+import {
+  deleteAllSessions,
+  deleteSession,
+  loadSessions,
+  restoreSession,
+  saveSession,
+  type SavedSession,
+} from "./sessions";
+
+type InfoTab = "guide" | "diagnostics" | "about";
+type ViewMode = "rendered" | "raw";
+type RawTab = "text" | "html";
+
+function el<T extends HTMLElement = HTMLElement>(id: string): T {
+  const node = document.getElementById(id);
+  if (!node) throw new Error(`Missing element #${id}`);
+  return node as T;
+}
+
+function setText(node: HTMLElement, text: string): void {
+  node.textContent = text;
+}
+
+export function initApp(): void {
+  const dom = {
+    skipLink: el<HTMLAnchorElement>("skip-link"),
+    brandLink: el<HTMLAnchorElement>("brand-link"),
+    statusText: el("status-text"),
+    btnToc: el<HTMLButtonElement>("btn-toc"),
+    btnSearch: el<HTMLButtonElement>("btn-search"),
+    btnExport: el<HTMLButtonElement>("btn-export"),
+    btnMore: el<HTMLButtonElement>("btn-more"),
+    btnInfo: el<HTMLButtonElement>("btn-info"),
+    exportMenu: el("export-menu"),
+    moreMenu: el("more-menu"),
+    sessionsCount: el("sessions-count"),
+    emptyView: el("empty-view"),
+    emptyKicker: el("empty-kicker"),
+    emptyLead: el("empty-lead"),
+    emptyHint: el("empty-hint"),
+    emptyPrivacy: el("empty-privacy"),
+    btnPaste: el<HTMLButtonElement>("btn-paste"),
+    btnEmptyManual: el<HTMLButtonElement>("btn-empty-manual"),
+    btnEmptySessions: el<HTMLButtonElement>("btn-empty-sessions"),
+    emptyError: el("empty-error"),
+    emptyErrorTitle: el("empty-error-title"),
+    emptyErrorDetail: el("empty-error-detail"),
+    readingView: el("reading-view"),
+    docBadge: el("doc-badge"),
+    docMeta: el("doc-meta"),
+    viewSwitch: el("view-switch"),
+    tabRendered: el<HTMLButtonElement>("tab-rendered"),
+    tabRaw: el<HTMLButtonElement>("tab-raw"),
+    docHead: el("doc-head"),
+    docTitle: el<HTMLHeadingElement>("doc-title"),
+    docSubmeta: el("doc-submeta"),
+    searchBar: el("search-bar"),
+    searchInput: el<HTMLInputElement>("search-input"),
+    searchCount: el("search-count"),
+    searchPrev: el<HTMLButtonElement>("search-prev"),
+    searchNext: el<HTMLButtonElement>("search-next"),
+    searchClose: el<HTMLButtonElement>("search-close"),
+    renderPane: el("render-pane"),
+    article: el("doc-article"),
+    rawPane: el("raw-pane"),
+    rawTabText: el<HTMLButtonElement>("raw-tab-text"),
+    rawTabHtml: el<HTMLButtonElement>("raw-tab-html"),
+    btnCopyRaw: el<HTMLButtonElement>("btn-copy-raw"),
+    rawText: el("raw-text"),
+    rawHtml: el("raw-html"),
+    sheetFooter: el("sheet-footer"),
+    btnReplace: el<HTMLButtonElement>("btn-replace"),
+    toast: el("toast"),
+    infoDialog: el<HTMLDialogElement>("info-dialog"),
+    infoTitle: el("info-dialog-title"),
+    infoTabs: el("info-tab-guide").parentElement as HTMLElement,
+    guideLead: el("guide-lead"),
+    guideSteps: el("guide-steps"),
+    guideKeyboardTitle: el("guide-keyboard-title"),
+    guideKeyboard: el("guide-keyboard"),
+    guidePrivacyTitle: el("guide-privacy-title"),
+    guidePrivacy: el("guide-privacy"),
+    diagnosticsEmpty: el("diagnostics-empty"),
+    diagnosticsContent: el("diagnostics-content"),
+    diagGrid: el("diag-grid"),
+    diagParseTitle: el("diag-parse-title"),
+    diagParseList: el("diag-parse-list"),
+    diagRenderTitle: el("diag-render-title"),
+    diagRenderList: el("diag-render-list"),
+    btnCopyDiagnostics: el<HTMLButtonElement>("btn-copy-diagnostics"),
+    aboutLead: el("about-lead"),
+    aboutVersionLabel: el("about-version-label"),
+    aboutVersionValue: el("about-version-value"),
+    aboutLicenseValue: el("about-license-value"),
+    aboutLanguageLabel: el("about-language-label"),
+    aboutOfflineLabel: el("about-offline-label"),
+    aboutOfflineValue: el("about-offline-value"),
+    aboutPrivacyTitle: el("about-privacy-title"),
+    aboutPrivacy: el("about-privacy"),
+    aboutLocalTitle: el("about-local-title"),
+    aboutLocalNote: el("about-local-note"),
+    btnDeleteAllLocal: el<HTMLButtonElement>("btn-delete-all-local"),
+    aboutRepoLink: el<HTMLAnchorElement>("about-repo-link"),
+    localeButtons: Array.from(document.querySelectorAll<HTMLButtonElement>("[data-locale]")),
+    tocDialog: el<HTMLDialogElement>("toc-dialog"),
+    tocTitle: el("toc-dialog-title"),
+    tocList: el("toc-list"),
+    tocEmpty: el("toc-empty"),
+    pasteDialog: el<HTMLDialogElement>("paste-dialog"),
+    pasteTitle: el("paste-dialog-title"),
+    pasteDescription: el("paste-dialog-description"),
+    pasteLabel: el("paste-dialog-label"),
+    pasteTextarea: el<HTMLTextAreaElement>("paste-textarea"),
+    pasteCancel: el<HTMLButtonElement>("paste-cancel"),
+    pasteLoad: el<HTMLButtonElement>("paste-load"),
+    sessionsDialog: el<HTMLDialogElement>("sessions-dialog"),
+    sessionsTitle: el("sessions-dialog-title"),
+    sessionsNote: el("sessions-note"),
+    sessionsList: el("sessions-list"),
+    sessionsEmpty: el("sessions-empty"),
+    sessionsDeleteAll: el<HTMLButtonElement>("sessions-delete-all"),
+    irDialog: el<HTMLDialogElement>("ir-dialog"),
+    irTitle: el("ir-dialog-title"),
+    irDescription: el("ir-description"),
+    irPre: el("ir-pre"),
+    irCopy: el<HTMLButtonElement>("ir-copy"),
+    confirmDialog: el<HTMLDialogElement>("confirm-dialog"),
+    confirmTitle: el("confirm-title"),
+    confirmMessage: el("confirm-message"),
+    confirmOk: el<HTMLButtonElement>("confirm-ok"),
+    confirmCancel: el<HTMLButtonElement>("confirm-cancel"),
+  };
+
+  let locale: Locale = detectLocale();
+  let strings: UiStrings = getUiStrings(locale);
+  let conversation: Conversation | null = null;
+  let parseTimings: ParseTimings | null = null;
+  let renderTimings: RenderTimings | null = null;
+  let renderIssues = new DiagnosticsCollector();
+  let currentView: ViewMode = "rendered";
+  let rawTab: RawTab = "text";
+  let search: SearchHighlighter | null = null;
+  let searchOpen = false;
+  let searchDebounce: ReturnType<typeof setTimeout> | undefined;
+  let renderSeq = 0;
+  let toastTimer: ReturnType<typeof setTimeout> | undefined;
+  let offlineReady = false;
+  let sessions: SavedSession[] = loadSessions();
+  let confirmResolve: ((ok: boolean) => void) | null = null;
+  let infoTab: InfoTab = "guide";
+
+  // ---------- Toast ----------
+
+  function showToast(message: string): void {
+    dom.toast.textContent = message;
+    dom.toast.classList.add("is-visible");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      dom.toast.classList.remove("is-visible");
+    }, 3600);
+  }
+
+  // ---------- Error helpers ----------
+
+  function limitErrorMessage(error: InputLimitError): string {
+    switch (error.code) {
+      case "empty-input":
+      case "empty-content":
+        return strings.errorEmpty;
+      case "input-too-large":
+      case "too-many-messages":
+      case "too-many-blocks":
+        return strings.errorTooLarge;
+      default:
+        return strings.errorGeneric;
+    }
+  }
+
+  function showEmptyError(message: string): void {
+    setText(dom.emptyErrorTitle, strings.emptyErrorTitle);
+    setText(dom.emptyErrorDetail, message);
+    dom.emptyError.hidden = false;
+  }
+
+  function clearEmptyError(): void {
+    dom.emptyError.hidden = true;
+    setText(dom.emptyErrorDetail, "");
+  }
+
+  // ---------- Localized static UI ----------
+
+  function updateStaticTexts(): void {
+    document.documentElement.lang = locale === "zh" ? "zh-CN" : "en";
+    setText(dom.skipLink, strings.skipLink);
+    setText(dom.statusText, offlineReady ? strings.statusOfflineReady : strings.statusLocal);
+    dom.btnInfo.setAttribute("aria-label", strings.infoButton);
+    dom.btnInfo.title = strings.infoButton;
+    dom.brandLink.setAttribute("aria-label", strings.brandHome);
+    dom.skipLink.textContent = strings.skipLink;
+    dom.btnToc.textContent = strings.toc;
+    dom.btnSearch.textContent = strings.search;
+    dom.btnExport.textContent = strings.export;
+    dom.btnMore.setAttribute("aria-label", strings.more);
+    dom.exportMenu.setAttribute("aria-label", strings.export);
+    dom.moreMenu.setAttribute("aria-label", strings.more);
+    setText(dom.emptyKicker, strings.emptyKicker);
+    setText(dom.emptyLead, strings.emptyLead);
+    setText(dom.emptyHint, strings.emptyHint);
+    setText(dom.emptyPrivacy, strings.emptyPrivacy);
+    setText(dom.btnPaste, strings.pasteButton);
+    setText(dom.btnEmptyManual, strings.emptyManual);
+    setText(dom.btnEmptySessions, strings.emptySessions);
+    setText(dom.tabRendered, strings.tabRendered);
+    setText(dom.tabRaw, strings.tabRaw);
+    dom.viewSwitch.setAttribute("aria-label", strings.viewLabel);
+    setText(dom.rawTabText, strings.rawPlain);
+    setText(dom.rawTabHtml, strings.rawHtml);
+    setText(dom.btnCopyRaw, strings.copyRaw);
+    dom.searchInput.placeholder = strings.searchPlaceholder;
+    dom.searchInput.setAttribute("aria-label", strings.searchPlaceholder);
+    dom.searchPrev.setAttribute("aria-label", strings.searchPrev);
+    dom.searchPrev.title = `${strings.searchPrev} (Shift+Enter)`;
+    dom.searchNext.setAttribute("aria-label", strings.searchNext);
+    dom.searchNext.title = `${strings.searchNext} (Enter)`;
+    dom.searchClose.setAttribute("aria-label", strings.searchClose);
+    dom.searchClose.title = `${strings.searchClose} (Esc)`;
+    for (const node of document.querySelectorAll<HTMLElement>("[data-i18n]")) {
+      const key = node.dataset.i18n as keyof UiStrings | undefined;
+      if (key && typeof strings[key] === "string") setText(node, strings[key] as string);
+    }
+    setText(dom.tocTitle, strings.tocTitle);
+    setText(dom.tocEmpty, strings.tocEmpty);
+    setText(dom.pasteTitle, strings.pasteDialogTitle);
+    setText(dom.pasteDescription, strings.pasteDialogDescription);
+    setText(dom.pasteLabel, strings.pasteDialogLabel);
+    dom.pasteTextarea.placeholder = strings.pasteDialogPlaceholder;
+    setText(dom.pasteCancel, strings.pasteDialogCancel);
+    setText(dom.pasteLoad, strings.pasteDialogLoad);
+    setText(dom.sessionsTitle, strings.sessionsTitle);
+    setText(dom.sessionsNote, strings.sessionsLocalNote);
+    setText(dom.sessionsEmpty, strings.sessionsEmpty);
+    setText(dom.sessionsDeleteAll, strings.sessionsDeleteAll);
+    setText(dom.irTitle, strings.irTitle);
+    setText(dom.irDescription, strings.irDescription);
+    setText(dom.irCopy, strings.irCopy);
+    setText(dom.confirmTitle, strings.confirmTitle);
+    setText(dom.confirmOk, strings.confirmOk);
+    setText(dom.confirmCancel, strings.confirmCancel);
+    for (const button of document.querySelectorAll<HTMLElement>("[data-close-dialog]")) {
+      if (button.getAttribute("aria-label") || button.classList.contains("dialog-close")) {
+        button.setAttribute("aria-label", strings.dialogClose);
+      }
+    }
+    // Info dialog static content
+    setText(dom.infoTitle, strings.infoTitle);
+    const tabs: Array<[string, InfoTab, string]> = [
+      ["info-tab-guide", "guide", strings.infoTabGuide],
+      ["info-tab-diagnostics", "diagnostics", strings.infoTabDiagnostics],
+      ["info-tab-about", "about", strings.infoTabAbout],
+    ];
+    for (const [id, , label] of tabs) setText(el(id), label);
+    setText(dom.guideLead, strings.guideLead);
+    renderList(dom.guideSteps, strings.guideSteps, "li");
+    setText(dom.guideKeyboardTitle, strings.guideKeyboardTitle);
+    renderList(dom.guideKeyboard, strings.guideKeyboard, "li");
+    setText(dom.guidePrivacyTitle, strings.guidePrivacyTitle);
+    renderList(dom.guidePrivacy, strings.guidePrivacy, "li");
+    setText(dom.diagnosticsEmpty, strings.diagNotAvailable);
+    setText(dom.diagParseTitle, strings.diagParseIssues);
+    setText(dom.diagRenderTitle, strings.diagRenderIssues);
+    setText(dom.btnCopyDiagnostics, strings.diagCopy);
+    setText(dom.aboutLead, strings.aboutLead);
+    setText(dom.aboutVersionLabel, strings.aboutVersion);
+    setText(dom.aboutVersionValue, APP_VERSION);
+    setText(dom.aboutLicenseValue, strings.aboutLicense);
+    setText(dom.aboutLanguageLabel, strings.aboutLanguage);
+    setText(dom.aboutOfflineLabel, locale === "zh" ? "离线" : "Offline");
+    setText(
+      dom.aboutOfflineValue,
+      offlineReady ? strings.aboutOfflineReady : strings.aboutOfflinePending,
+    );
+    setText(dom.aboutPrivacyTitle, strings.aboutPrivacyTitle);
+    renderList(dom.aboutPrivacy, strings.aboutPrivacy, "li");
+    setText(dom.aboutLocalTitle, strings.aboutLocalData);
+    setText(dom.aboutLocalNote, strings.aboutLocalDataNote);
+    setText(dom.btnDeleteAllLocal, strings.aboutDeleteLocal);
+    setText(dom.aboutRepoLink, strings.aboutRepo);
+    for (const button of dom.localeButtons) {
+      button.classList.toggle("is-active", button.dataset.locale === locale);
+      button.setAttribute("aria-pressed", String(button.dataset.locale === locale));
+    }
+    document.title = conversation?.title?.trim()
+      ? `${conversation.title.trim()} · chat-exportable`
+      : "chat-exportable";
+    if (!conversation) showEmptyViewState();
+    updateSearchCount(search?.state() ?? { query: "", total: 0, current: -1, truncated: false });
+  }
+
+  function renderList(container: HTMLElement, items: readonly string[], tag: "li"): void {
+    const fragment = document.createDocumentFragment();
+    for (const item of items) {
+      const node = document.createElement(tag);
+      node.textContent = item;
+      fragment.appendChild(node);
+    }
+    container.replaceChildren(fragment);
+  }
+
+  function setLocale(next: Locale): void {
+    if (next === locale) return;
+    locale = next;
+    saveLocalePreference(locale);
+    strings = getUiStrings(locale);
+    updateStaticTexts();
+    updateDocumentMeta();
+    updateRawPane();
+    renderDiagnostics();
+    refreshTocText();
+    if (sessionsDialogIsOpen()) renderSessionsDialog();
+    updateSessionsCount();
+    void rehydrateRendered();
+  }
+
+  async function rehydrateRendered(): Promise<void> {
+    if (!conversation) return;
+    closeSearch();
+    await renderCurrent();
+  }
+
+  // ---------- Views ----------
+
+  function showEmptyViewState(): void {
+    dom.emptyView.hidden = false;
+    dom.readingView.hidden = true;
+    dom.btnToc.hidden = true;
+    dom.btnSearch.hidden = true;
+    dom.btnExport.hidden = true;
+    dom.btnMore.hidden = true;
+    document.title = "chat-exportable";
+  }
+
+  function showReadingChrome(): void {
+    dom.emptyView.hidden = true;
+    dom.readingView.hidden = false;
+    dom.btnSearch.hidden = false;
+    dom.btnExport.hidden = false;
+    dom.btnMore.hidden = false;
+  }
+
+  function updateReadingActions(): void {
+    const headingCount = conversation?.stats.headingCount ?? 0;
+    dom.btnToc.hidden = !conversation || headingCount === 0;
+    dom.btnSearch.hidden = !conversation;
+    dom.btnExport.hidden = !conversation;
+    dom.btnMore.hidden = !conversation;
+  }
+
+  function formatName(format: string): string {
+    return strings.formatNames[format] ?? format;
+  }
+
+  function updateDocumentMeta(): void {
+    if (!conversation) return;
+    const conv = conversation;
+    const title = conv.title.trim() || strings.untitled;
+    setText(dom.docTitle, title);
+    dom.docTitle.title = title;
+    setText(dom.docBadge, formatName(conv.source.format));
+    const parseMs = parseTimings ? parseTimings.totalMs.toFixed(2) : "0";
+    setText(dom.docMeta, `${strings.metaSource} ${conv.source.adapter} · ${parseMs} ms`);
+    const subParts = [
+      strings.metaMessages(conv.messages.length),
+      strings.metaChars(conv.stats.charCount),
+      strings.metaWords(conv.stats.wordCount),
+    ];
+    if (conv.stats.codeBlockCount) {
+      subParts.push(locale === "zh" ? `${conv.stats.codeBlockCount} 代码块` : `${conv.stats.codeBlockCount} code`);
+    }
+    if (conv.stats.mathCount) {
+      subParts.push(locale === "zh" ? `${conv.stats.mathCount} 公式` : `${conv.stats.mathCount} math`);
+    }
+    if (conv.stats.mermaidCount) {
+      subParts.push(locale === "zh" ? `${conv.stats.mermaidCount} 图表` : `${conv.stats.mermaidCount} diagrams`);
+    }
+    if (conv.stats.imageCount) {
+      subParts.push(locale === "zh" ? `${conv.stats.imageCount} 图片` : `${conv.stats.imageCount} images`);
+    }
+    setText(dom.docSubmeta, subParts.join(" · "));
+    document.title = `${title} · chat-exportable`;
+  }
+
+  function updateRawPane(): void {
+    if (!conversation) return;
+    const raw = conversation.source.raw;
+    setText(dom.rawText, raw.text.trim() ? raw.text : strings.rawTextEmpty);
+    setText(dom.rawHtml, raw.html.trim() ? raw.html : strings.rawHtmlEmpty);
+    applyRawTab(rawTab);
+    setRawTabEnabled("html", raw.html.trim().length > 0);
+  }
+
+  function setRawTabEnabled(tab: RawTab, enabled: boolean): void {
+    const button = tab === "html" ? dom.rawTabHtml : dom.rawTabText;
+    button.disabled = !enabled;
+    button.setAttribute("aria-disabled", String(!enabled));
+    if (!enabled && rawTab === tab) {
+      rawTab = "text";
+      applyRawTab(rawTab);
+    }
+  }
+
+  function applyRawTab(tab: RawTab): void {
+    rawTab = tab;
+    const isText = tab === "text";
+    dom.rawTabText.classList.toggle("is-active", isText);
+    dom.rawTabHtml.classList.toggle("is-active", !isText);
+    dom.rawTabText.setAttribute("aria-selected", String(isText));
+    dom.rawTabHtml.setAttribute("aria-selected", String(!isText));
+    dom.rawTabText.tabIndex = isText ? 0 : -1;
+    dom.rawTabHtml.tabIndex = isText ? -1 : 0;
+    dom.rawText.hidden = !isText;
+    dom.rawHtml.hidden = isText;
+  }
+
+  function switchView(view: ViewMode): void {
+    if (!conversation) return;
+    if (view === "raw") closeSearch();
+    currentView = view;
+    const rendered = view === "rendered";
+    dom.renderPane.hidden = !rendered;
+    dom.rawPane.hidden = rendered;
+    dom.tabRendered.classList.toggle("is-active", rendered);
+    dom.tabRaw.classList.toggle("is-active", !rendered);
+    dom.tabRendered.setAttribute("aria-selected", String(rendered));
+    dom.tabRaw.setAttribute("aria-selected", String(!rendered));
+    dom.tabRendered.tabIndex = rendered ? 0 : -1;
+    dom.tabRaw.tabIndex = rendered ? -1 : 0;
+    dom.docHead.hidden = false;
+    if (rendered) refreshTocText();
+  }
+
+  // ---------- Parsing & rendering ----------
+
+  async function handleInput(raw: RawClipboardInput): Promise<boolean> {
+    if (!raw.html.trim() && !raw.text.trim()) {
+      showToast(strings.toastEmptyPaste);
+      if (!conversation) showEmptyError(strings.errorEmpty);
+      return false;
+    }
+    let result: ParseResult;
+    try {
+      result = buildConversation(raw);
+    } catch (error) {
+      const message = error instanceof InputLimitError ? limitErrorMessage(error) : strings.errorGeneric;
+      if (conversation) showToast(message);
+      else showEmptyError(message);
+      return false;
+    }
+    clearEmptyError();
+    await setConversation(result);
+    return true;
+  }
+
+  async function setConversation(result: ParseResult): Promise<void> {
+    conversation = result.conversation;
+    parseTimings = result.timings;
+    renderTimings = null;
+    renderIssues = new DiagnosticsCollector();
+    currentView = "rendered";
+    rawTab = "text";
+    closeMenus();
+    closeAllDialogsExcept(null);
+    showReadingChrome();
+    switchView("rendered");
+    updateReadingActions();
+    updateDocumentMeta();
+    updateRawPane();
+    updateSessionsCount();
+    renderDiagnostics();
+    window.scrollTo({ top: 0, behavior: "auto" });
+    await renderCurrent();
+    dom.docTitle.tabIndex = -1;
+    dom.docTitle.focus({ preventScroll: true });
+  }
+
+  async function renderCurrent(): Promise<void> {
+    if (!conversation) return;
+    const conv = conversation;
+    const seq = (renderSeq += 1);
+    destroySearch();
+    dom.article.setAttribute("aria-busy", "true");
+    dom.article.setAttribute("lang", locale === "zh" ? "zh-CN" : "en");
+    let result;
+    try {
+      result = await renderConversationInto(dom.article, conv, {
+        mode: "app",
+        locale,
+      });
+    } catch (error) {
+      dom.article.removeAttribute("aria-busy");
+      showToast(`${strings.errorPrefix}: ${(error as Error).message}`);
+      return;
+    }
+    if (seq !== renderSeq) return;
+    renderTimings = result.timings;
+    renderIssues = result.issues;
+    dom.article.removeAttribute("aria-busy");
+    populateToc();
+    updateReadingActions();
+    updateDocumentMeta();
+    renderDiagnostics();
+    dom.article.dataset.ceRenderMs = String(result.timings.renderMs);
+    dom.article.dataset.ceParseMs = String(parseTimings?.totalMs ?? 0);
+  }
+
+  function clearConversation(): void {
+    renderSeq += 1;
+    closeSearch();
+    conversation = null;
+    parseTimings = null;
+    renderTimings = null;
+    renderIssues = new DiagnosticsCollector();
+    dom.article.replaceChildren();
+    dom.rawText.textContent = "";
+    dom.rawHtml.textContent = "";
+    dom.tocList.replaceChildren();
+    dom.docTitle.textContent = "";
+    closeMenus();
+    showEmptyViewState();
+    window.scrollTo({ top: 0, behavior: "auto" });
+    renderDiagnostics();
+    dom.btnPaste.focus({ preventScroll: true });
+    showToast(strings.toastCleared);
+  }
+
+  function destroySearch(): void {
+    search = null;
+    searchOpen = false;
+    dom.searchBar.hidden = true;
+    dom.searchInput.value = "";
+    setText(dom.searchCount, "");
+  }
+
+  // ---------- TOC ----------
+
+  let tocSource = new Map<string, string>();
+
+  function populateToc(): void {
+    tocSource = new Map();
+    const headings = Array.from(dom.article.querySelectorAll<HTMLElement>(".ce-heading"));
+    const fragment = document.createDocumentFragment();
+    for (const heading of headings) {
+      if (!heading.id) continue;
+      const text = (heading.textContent ?? "").replace(/\s+/g, " ").trim();
+      if (!text) continue;
+      tocSource.set(heading.id, text);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "toc-link";
+      button.dataset.ceTocTarget = heading.id;
+      button.dataset.level = heading.dataset.ceLevel ?? "2";
+      button.textContent = text;
+      fragment.appendChild(button);
+    }
+    dom.tocList.replaceChildren(fragment);
+    const hasHeadings = tocSource.size > 0;
+    dom.tocList.hidden = !hasHeadings;
+    dom.tocEmpty.hidden = hasHeadings;
+    dom.btnToc.hidden = !conversation || !hasHeadings;
+  }
+
+  function refreshTocText(): void {
+    for (const button of dom.tocList.querySelectorAll<HTMLButtonElement>("[data-ce-toc-target]")) {
+      const id = button.dataset.ceTocTarget;
+      if (!id) continue;
+      const heading = dom.article.querySelector<HTMLElement>(`#${CSS.escape(id)}`);
+      const text = (heading?.textContent ?? tocSource.get(id) ?? "").replace(/\s+/g, " ").trim();
+      if (text) {
+        button.textContent = text;
+        tocSource.set(id, text);
+      }
+    }
+  }
+
+  function openToc(): void {
+    if (!conversation) return;
+    closeMenus();
+    refreshTocText();
+    if (!dom.tocDialog.open) dom.tocDialog.showModal();
+    const first = dom.tocList.querySelector<HTMLButtonElement>(".toc-link");
+    first?.focus();
+  }
+
+  function jumpToHeading(id: string): void {
+    const target = dom.article.querySelector<HTMLElement>(`#${CSS.escape(id)}`);
+    if (!target) return;
+    if (currentView !== "rendered") switchView("rendered");
+    target.scrollIntoView({ block: "start", inline: "nearest" });
+    target.setAttribute("tabindex", "-1");
+    target.focus({ preventScroll: true });
+  }
+
+  // ---------- Search ----------
+
+  function updateSearchCount(state: SearchState): void {
+    if (!searchOpen) {
+      setText(dom.searchCount, "");
+      return;
+    }
+    if (!state.query.trim()) {
+      setText(dom.searchCount, "");
+      return;
+    }
+    if (state.total === 0) {
+      setText(dom.searchCount, strings.searchNoResults);
+      return;
+    }
+    const total = state.total >= LIMITS.maxSearchHits ? `${state.total}+` : String(state.total);
+    setText(dom.searchCount, strings.searchCount(state.current + 1, state.total) + (total.endsWith("+") ? "+" : ""));
+  }
+
+  function expandCollapsedForSearch(): void {
+    for (const section of dom.article.querySelectorAll<HTMLElement>(".ce-message.is-collapsed")) {
+      section.classList.remove("is-collapsed");
+      const toggle = section.querySelector<HTMLButtonElement>(".ce-collapse-toggle");
+      if (toggle) {
+        toggle.textContent = getRenderLabels(locale).collapse;
+        toggle.setAttribute("aria-expanded", "true");
+      }
+    }
+  }
+
+  function openSearch(): void {
+    if (!conversation) return;
+    closeMenus();
+    if (currentView !== "rendered") switchView("rendered");
+    expandCollapsedForSearch();
+    searchOpen = true;
+    dom.searchBar.hidden = false;
+    if (!search) {
+      search = createSearchHighlighter(dom.article, (state) => updateSearchCount(state));
+    }
+    dom.searchInput.focus();
+    dom.searchInput.select();
+    if (dom.searchInput.value.trim()) applySearch(dom.searchInput.value);
+  }
+
+  function applySearch(query: string): void {
+    if (!search) return;
+    if (!query.trim()) {
+      search.clear();
+      setText(dom.searchCount, "");
+      return;
+    }
+    search.setQuery(query);
+    updateSearchCount(search.state());
+  }
+
+  function closeSearch(): void {
+    if (searchDebounce) clearTimeout(searchDebounce);
+    if (search) search.clear();
+    destroySearch();
+  }
+
+  // ---------- External images ----------
+
+  function loadExternalImage(button: HTMLButtonElement, figure: HTMLElement): void {
+    const rawSrc = figure.dataset.ceSrc ?? "";
+    const labels = getRenderLabels(locale);
+    const safe = sanitizeHref(rawSrc);
+    if (!safe || !/^https?:\/\//i.test(safe)) {
+      showToast(labels.imageBlocked);
+      return;
+    }
+    const alt = figure.dataset.ceAlt ?? "";
+    button.disabled = true;
+    const note = figure.querySelector<HTMLElement>(".ce-media-error");
+    note?.remove();
+    const img = document.createElement("img");
+    img.className = "ce-img";
+    img.alt = alt;
+    img.decoding = "async";
+    img.setAttribute("referrerpolicy", "no-referrer");
+    img.src = safe;
+    img.addEventListener(
+      "load",
+      () => {
+        figure.replaceChildren(img);
+        figure.dataset.ceImageState = "loaded";
+      },
+      { once: true },
+    );
+    img.addEventListener(
+      "error",
+      () => {
+        button.disabled = false;
+        const error = document.createElement("span");
+        error.className = "ce-media-error";
+        error.textContent = labels.imageLoadFailed;
+        figure.querySelector(".ce-media-error")?.remove();
+        figure.querySelector(".ce-media")?.appendChild(error);
+        showToast(strings.toastImageFailed);
+      },
+      { once: true },
+    );
+  }
+
+  // ---------- Diagnostics ----------
+
+  function renderDiagnostics(): void {
+    if (!conversation) {
+      dom.diagnosticsEmpty.hidden = false;
+      dom.diagnosticsContent.hidden = true;
+      return;
+    }
+    dom.diagnosticsEmpty.hidden = true;
+    dom.diagnosticsContent.hidden = false;
+    const grid = document.createDocumentFragment();
+    const addRow = (label: string, value: string): void => {
+      const dt = document.createElement("dt");
+      dt.textContent = label;
+      const dd = document.createElement("dd");
+      dd.textContent = value;
+      grid.append(dt, dd);
+    };
+    const conv = conversation;
+    addRow(strings.diagSource, formatName(conv.source.format));
+    addRow(strings.diagAdapter, conv.source.adapter);
+    const parseMs = parseTimings ? parseTimings.totalMs.toFixed(2) : "0";
+    const renderMs = renderTimings ? renderTimings.renderMs.toFixed(2) : "0";
+    const parseDetail = parseTimings
+      ? ` (${locale === "zh" ? "检测" : "detect"} ${parseTimings.detectMs.toFixed(2)} / ${
+          locale === "zh" ? "解析" : "parse"
+        } ${parseTimings.parseMs.toFixed(2)} / ${locale === "zh" ? "规范化" : "normalize"} ${parseTimings.normalizeMs.toFixed(2)})`
+      : "";
+    addRow(
+      strings.diagTimings,
+      `${strings.diagParseMs(parseMs)}${parseDetail} · ${strings.diagRenderMs(renderMs)} · ${strings.diagTotalMs(
+        (Number(parseMs) + Number(renderMs)).toFixed(2),
+      )}`,
+    );
+    const statsParts = [
+      strings.metaMessages(conv.stats.messageCount),
+      `${conv.stats.blockCount} ${locale === "zh" ? "块" : "blocks"}`,
+      `${conv.stats.headingCount} ${locale === "zh" ? "标题" : "headings"}`,
+      `${conv.stats.codeBlockCount} ${locale === "zh" ? "代码块" : "code"}`,
+      `${conv.stats.mathCount} ${locale === "zh" ? "公式" : "math"}`,
+      `${conv.stats.tableCount} ${locale === "zh" ? "表格" : "tables"}`,
+      `${conv.stats.mermaidCount} ${locale === "zh" ? "流程图" : "mermaid"}`,
+      `${conv.stats.imageCount} ${locale === "zh" ? "图片" : "images"}`,
+    ];
+    addRow(strings.diagStats, statsParts.join(" · "));
+    dom.diagGrid.replaceChildren(grid);
+    renderDiagnosticList(dom.diagParseList, conv.diagnostics);
+    renderDiagnosticList(dom.diagRenderList, renderIssues.list());
+  }
+
+  function renderDiagnosticList(container: HTMLElement, items: readonly Diagnostic[]): void {
+    if (!items.length) {
+      const empty = document.createElement("p");
+      empty.className = "info-empty";
+      empty.textContent = strings.diagNoIssues;
+      container.replaceChildren(empty);
+      return;
+    }
+    const fragment = document.createDocumentFragment();
+    for (const item of items) {
+      const row = document.createElement("div");
+      row.className = `diag-item diag-item--${item.severity}`;
+      const head = document.createElement("div");
+      head.className = "diag-item-head";
+      const message = document.createElement("span");
+      message.textContent = localizeDiagnostic(item, locale);
+      const code = document.createElement("span");
+      code.className = "diag-code";
+      code.textContent = item.count > 1 ? `${item.code} ×${item.count}` : item.code;
+      head.append(message, code);
+      row.appendChild(head);
+      if (item.detail) {
+        const detail = document.createElement("div");
+        detail.className = "diag-detail";
+        detail.textContent = item.detail;
+        row.appendChild(detail);
+      }
+      fragment.appendChild(row);
+    }
+    container.replaceChildren(fragment);
+  }
+
+  function diagnosticsPayload(): Record<string, unknown> {
+    const conv = conversation;
+    return {
+      generatedAt: new Date().toISOString(),
+      source: conv
+        ? {
+            format: conv.source.format,
+            adapter: conv.source.adapter,
+            hasHtml: conv.source.hasHtml,
+            hasText: conv.source.hasText,
+            htmlChars: conv.source.htmlChars,
+            textChars: conv.source.textChars,
+          }
+        : null,
+      timings: { parse: parseTimings, render: renderTimings },
+      stats: conv?.stats ?? null,
+      diagnostics: conv?.diagnostics ?? [],
+      renderIssues: renderIssues.list(),
+    };
+  }
+
+  // ---------- Dialogs ----------
+
+  function openDialog(dialog: HTMLDialogElement): void {
+    closeMenus();
+    if (!dialog.open) dialog.showModal();
+  }
+
+  function closeAllDialogsExcept(keep: HTMLDialogElement | null): void {
+    for (const dialog of document.querySelectorAll<HTMLDialogElement>("dialog[open]")) {
+      if (dialog !== keep) dialog.close();
+    }
+  }
+
+  function selectInfoTab(tab: InfoTab): void {
+    infoTab = tab;
+    const mapping: Array<[HTMLButtonElement, HTMLElement, InfoTab]> = [
+      [el<HTMLButtonElement>("info-tab-guide"), el("info-panel-guide"), "guide"],
+      [el<HTMLButtonElement>("info-tab-diagnostics"), el("info-panel-diagnostics"), "diagnostics"],
+      [el<HTMLButtonElement>("info-tab-about"), el("info-panel-about"), "about"],
+    ];
+    for (const [button, panel, name] of mapping) {
+      const active = name === tab;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-selected", String(active));
+      button.tabIndex = active ? 0 : -1;
+      panel.hidden = !active;
+    }
+    if (tab === "diagnostics") renderDiagnostics();
+  }
+
+  function openInfo(tab: InfoTab = "guide"): void {
+    selectInfoTab(tab);
+    openDialog(dom.infoDialog);
+  }
+
+  function openIrDialog(): void {
+    if (!conversation) return;
+    dom.irPre.textContent = conversationToJson(conversation, true);
+    openDialog(dom.irDialog);
+  }
+
+  function openPasteDialog(): void {
+    dom.pasteTextarea.value = "";
+    openDialog(dom.pasteDialog);
+    setTimeout(() => dom.pasteTextarea.focus(), 0);
+  }
+
+  function askConfirm(message: string): Promise<boolean> {
+    dom.confirmMessage.textContent = message;
+    if (confirmResolve) {
+      confirmResolve(false);
+      confirmResolve = null;
+    }
+    return new Promise<boolean>((resolve) => {
+      confirmResolve = resolve;
+      openDialog(dom.confirmDialog);
+      dom.confirmOk.focus();
+    });
+  }
+
+  function settleConfirm(ok: boolean): void {
+    const resolve = confirmResolve;
+    confirmResolve = null;
+    if (dom.confirmDialog.open) dom.confirmDialog.close();
+    resolve?.(ok);
+  }
+
+  // ---------- Sessions ----------
+
+  function updateSessionsCount(): void {
+    sessions = loadSessions();
+    const count = sessions.length;
+    dom.sessionsCount.hidden = count === 0;
+    dom.sessionsCount.textContent = String(count);
+    dom.btnEmptySessions.hidden = count === 0;
+    dom.btnEmptySessions.textContent = count > 0 ? `${strings.emptySessions} (${count})` : strings.emptySessions;
+  }
+
+  function sessionsDialogIsOpen(): boolean {
+    return dom.sessionsDialog.open;
+  }
+
+  function renderSessionsDialog(): void {
+    sessions = loadSessions();
+    dom.sessionsEmpty.hidden = sessions.length > 0;
+    dom.sessionsDeleteAll.hidden = sessions.length === 0;
+    const fragment = document.createDocumentFragment();
+    for (const session of sessions) {
+      const item = document.createElement("div");
+      item.className = "session-item";
+      const main = document.createElement("div");
+      main.className = "session-main";
+      const title = document.createElement("p");
+      title.className = "session-title";
+      title.textContent = session.title.trim() || strings.untitled;
+      const meta = document.createElement("p");
+      meta.className = "session-meta";
+      meta.textContent = strings.sessionsMeta(
+        formatName(session.format),
+        session.messageCount,
+        `${strings.sessionsSavedAt} ${formatTime(session.savedAt, locale)}`,
+      );
+      main.append(title, meta);
+      const actions = document.createElement("div");
+      actions.className = "session-actions";
+      const open = document.createElement("button");
+      open.type = "button";
+      open.className = "button button--primary button--small";
+      open.dataset.sessionAction = "open";
+      open.dataset.sessionId = session.id;
+      open.textContent = strings.sessionsOpen;
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "button button--danger-quiet button--small";
+      remove.dataset.sessionAction = "delete";
+      remove.dataset.sessionId = session.id;
+      remove.textContent = strings.sessionsDelete;
+      actions.append(open, remove);
+      item.append(main, actions);
+      fragment.appendChild(item);
+    }
+    dom.sessionsList.replaceChildren(fragment);
+  }
+
+  function openSessionsDialog(): void {
+    renderSessionsDialog();
+    openDialog(dom.sessionsDialog);
+  }
+
+  async function openSavedSession(id: string): Promise<void> {
+    const session = sessions.find((item) => item.id === id);
+    if (!session) return;
+    const restored = restoreSession(session);
+    if (!restored.ok) {
+      showToast(strings.errorGeneric);
+      return;
+    }
+    dom.sessionsDialog.close();
+    await setConversation(restored.result);
+    showToast(restored.rawHtmlMissing ? strings.toastRestoredNoHtml : strings.toastLoaded);
+  }
+
+  // ---------- Menus ----------
+
+  function closeMenus(): void {
+    dom.exportMenu.hidden = true;
+    dom.moreMenu.hidden = true;
+    dom.btnExport.setAttribute("aria-expanded", "false");
+    dom.btnMore.setAttribute("aria-expanded", "false");
+  }
+
+  function toggleMenu(menu: HTMLElement, trigger: HTMLButtonElement): void {
+    const willOpen = menu.hidden;
+    closeMenus();
+    if (!willOpen) return;
+    menu.hidden = false;
+    trigger.setAttribute("aria-expanded", "true");
+    const first = menu.querySelector<HTMLButtonElement>(".menu-item");
+    first?.focus();
+  }
+
+  // ---------- Exports ----------
+
+  async function exportSelfContainedHtml(button: HTMLButtonElement): Promise<void> {
+    if (!conversation) return;
+    closeMenus();
+    const original = button.textContent ?? "";
+    button.disabled = true;
+    try {
+      const { file } = await buildHtmlFile(conversation, locale);
+      downloadFile(file);
+      showToast(strings.toastExportedHtml);
+    } catch (error) {
+      showToast(`${strings.toastExportFailed}: ${(error as Error).message}`);
+    } finally {
+      button.disabled = false;
+      if (!button.textContent) button.textContent = original;
+    }
+  }
+
+  function exportMarkdown(): void {
+    if (!conversation) return;
+    closeMenus();
+    try {
+      downloadFile(buildMarkdownFile(conversation, locale));
+      showToast(strings.toastExportedMarkdown);
+    } catch (error) {
+      showToast(`${strings.toastExportFailed}: ${(error as Error).message}`);
+    }
+  }
+
+  function exportJson(): void {
+    if (!conversation) return;
+    closeMenus();
+    try {
+      downloadFile(buildJsonFile(conversation));
+      showToast(strings.toastExportedJson);
+    } catch (error) {
+      showToast(`${strings.toastExportFailed}: ${(error as Error).message}`);
+    }
+  }
+
+  function printDocument(): void {
+    if (!conversation) return;
+    closeMenus();
+    if (currentView !== "rendered") switchView("rendered");
+    if (conversation.stats.charCount > LIMITS.maxPdfExportHint) {
+      showToast(strings.toastPrintLarge);
+    } else {
+      showToast(strings.toastPrintHint);
+    }
+    setTimeout(() => {
+      dom.toast.classList.remove("is-visible");
+      window.print();
+    }, 60);
+  }
+
+  async function copyMarkdown(): Promise<void> {
+    if (!conversation) {
+      showToast(strings.toastNoMarkdown);
+      return;
+    }
+    closeMenus();
+    const ok = await copyToClipboard(conversationToMarkdown(conversation, { locale }));
+    showToast(ok ? strings.toastCopied : strings.toastExportFailed);
+  }
+
+  async function copyPlainText(): Promise<void> {
+    if (!conversation) {
+      showToast(strings.toastNoMarkdown);
+      return;
+    }
+    closeMenus();
+    const ok = await copyToClipboard(conversationToPlainText(conversation));
+    showToast(ok ? strings.toastCopied : strings.toastExportFailed);
+  }
+
+  function saveToLocal(): void {
+    if (!conversation) return;
+    closeMenus();
+    const result = saveSession(conversation);
+    if (!result.ok) {
+      showToast(result.reason === "quota" ? strings.sessionsQuota : strings.toastSaveFailed);
+      return;
+    }
+    updateSessionsCount();
+    showToast(strings.toastSaved);
+  }
+
+  async function clearWithConfirm(): Promise<void> {
+    if (!conversation) return;
+    closeMenus();
+    const ok = await askConfirm(strings.confirmClear);
+    if (ok) clearConversation();
+  }
+
+  // ---------- Clipboard ----------
+
+  async function pasteFromClipboard(): Promise<void> {
+    closeMenus();
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.read === "function") {
+        try {
+          const items = await navigator.clipboard.read();
+          let html = "";
+          let text = "";
+          for (const item of items) {
+            if (!html && item.types.includes("text/html")) {
+              try {
+                html = await (await item.getType("text/html")).text();
+              } catch {
+                // ignore unreadable MIME type
+              }
+            }
+            if (!text && item.types.includes("text/plain")) {
+              try {
+                text = await (await item.getType("text/plain")).text();
+              } catch {
+                // ignore unreadable MIME type
+              }
+            }
+          }
+          if (html.trim() || text.trim()) {
+            await handleInput({ html, text });
+            return;
+          }
+        } catch {
+          // fall through to readText or manual dialog
+        }
+      }
+      if (navigator.clipboard && typeof navigator.clipboard.readText === "function") {
+        try {
+          const text = await navigator.clipboard.readText();
+          if (text.trim()) {
+            await handleInput({ html: "", text });
+            return;
+          }
+          showToast(strings.toastEmptyPaste);
+          return;
+        } catch {
+          // fall through to manual dialog
+        }
+      }
+    } catch {
+      // fall through to manual dialog
+    }
+    showToast(strings.toastClipboardUnavailable);
+    openPasteDialog();
+  }
+
+  // ---------- Event bindings ----------
+
+  function isEditableTarget(target: EventTarget | null): boolean {
+    if (!(target instanceof HTMLElement)) return false;
+    if (target.isContentEditable) return true;
+    const tag = target.tagName;
+    return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+  }
+
+  document.addEventListener("paste", (event) => {
+    if (event.defaultPrevented) return;
+    if (isEditableTarget(event.target)) return;
+    if (document.querySelector("dialog[open]")) return;
+    const data = event.clipboardData;
+    if (!data) return;
+    const html = data.getData("text/html") || "";
+    const text = data.getData("text/plain") || "";
+    if (!html.trim() && !text.trim()) return;
+    event.preventDefault();
+    void handleInput({ html, text });
+  });
+
+  document.addEventListener("keydown", (event) => {
+    const mod = event.ctrlKey || event.metaKey;
+    if (mod && !event.altKey && event.key.toLowerCase() === "f" && conversation) {
+      event.preventDefault();
+      openSearch();
+      return;
+    }
+    if (event.key === "Escape") {
+      if (!dom.exportMenu.hidden || !dom.moreMenu.hidden) {
+        const wasExport = !dom.exportMenu.hidden;
+        closeMenus();
+        (wasExport ? dom.btnExport : dom.btnMore).focus();
+        return;
+      }
+      if (searchOpen && !document.querySelector("dialog[open]")) {
+        event.preventDefault();
+        closeSearch();
+        dom.btnSearch.focus();
+      }
+    }
+  });
+
+  document.addEventListener("click", (event) => {
+    const target = event.target as Node;
+    if (!dom.exportMenu.hidden && !dom.exportMenu.contains(target) && !dom.btnExport.contains(target)) {
+      dom.exportMenu.hidden = true;
+      dom.btnExport.setAttribute("aria-expanded", "false");
+    }
+    if (!dom.moreMenu.hidden && !dom.moreMenu.contains(target) && !dom.btnMore.contains(target)) {
+      dom.moreMenu.hidden = true;
+      dom.btnMore.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  for (const dialog of document.querySelectorAll<HTMLDialogElement>("dialog.dialog")) {
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener("close", () => {
+      if (dialog === dom.confirmDialog && confirmResolve) {
+        const resolve = confirmResolve;
+        confirmResolve = null;
+        resolve(false);
+      }
+      if (dialog === dom.infoDialog) {
+        const trigger = dom.btnInfo;
+        if (document.activeElement === document.body) trigger.focus();
+      }
+    });
+  }
+
+  for (const closer of document.querySelectorAll<HTMLElement>("[data-close-dialog]")) {
+    closer.addEventListener("click", () => {
+      closer.closest("dialog")?.close();
+    });
+  }
+
+  dom.btnInfo.addEventListener("click", () => openInfo("guide"));
+  dom.btnToc.addEventListener("click", openToc);
+  dom.btnSearch.addEventListener("click", () => {
+    if (searchOpen) {
+      dom.searchInput.focus();
+    } else {
+      openSearch();
+    }
+  });
+  dom.btnExport.addEventListener("click", () => toggleMenu(dom.exportMenu, dom.btnExport));
+  dom.btnMore.addEventListener("click", () => {
+    updateSessionsCount();
+    toggleMenu(dom.moreMenu, dom.btnMore);
+  });
+
+  dom.exportMenu.addEventListener("click", (event) => {
+    const item = (event.target as Element | null)?.closest<HTMLButtonElement>("[data-export]");
+    if (!item) return;
+    const action = item.dataset.export;
+    if (action === "html") void exportSelfContainedHtml(item);
+    else if (action === "markdown") exportMarkdown();
+    else if (action === "json") exportJson();
+    else if (action === "pdf") printDocument();
+    else if (action === "copy-md") void copyMarkdown();
+  });
+
+  dom.moreMenu.addEventListener("click", (event) => {
+    const item = (event.target as Element | null)?.closest<HTMLButtonElement>("[data-more]");
+    if (!item) return;
+    const action = item.dataset.more;
+    if (action === "ir") {
+      closeMenus();
+      openIrDialog();
+    } else if (action === "copy-md") void copyMarkdown();
+    else if (action === "copy-text") void copyPlainText();
+    else if (action === "save") saveToLocal();
+    else if (action === "sessions") {
+      closeMenus();
+      openSessionsDialog();
+    } else if (action === "print") printDocument();
+    else if (action === "clear") void clearWithConfirm();
+  });
+
+  for (const menu of [dom.exportMenu, dom.moreMenu]) {
+    menu.addEventListener("keydown", (event) => {
+      const items = Array.from(menu.querySelectorAll<HTMLButtonElement>(".menu-item:not(:disabled)"));
+      if (!items.length) return;
+      const index = items.indexOf(document.activeElement as HTMLButtonElement);
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        items[(index + 1) % items.length].focus();
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        items[(index - 1 + items.length) % items.length].focus();
+      } else if (event.key === "Home") {
+        event.preventDefault();
+        items[0].focus();
+      } else if (event.key === "End") {
+        event.preventDefault();
+        items[items.length - 1].focus();
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        const trigger = menu === dom.exportMenu ? dom.btnExport : dom.btnMore;
+        closeMenus();
+        trigger.focus();
+      } else if (event.key === "Tab") {
+        closeMenus();
+      }
+    });
+  }
+
+  dom.emptyView.addEventListener("click", (event) => {
+    const target = event.target as Element | null;
+    if (target?.closest("#btn-paste")) void pasteFromClipboard();
+    else if (target?.closest("#btn-empty-manual")) openPasteDialog();
+    else if (target?.closest("#btn-empty-sessions")) openSessionsDialog();
+  });
+
+  dom.btnPaste.addEventListener("click", () => void pasteFromClipboard());
+  dom.btnEmptyManual.addEventListener("click", openPasteDialog);
+  dom.btnReplace.addEventListener("click", () => void pasteFromClipboard());
+
+  dom.pasteCancel.addEventListener("click", () => dom.pasteDialog.close());
+  dom.pasteLoad.addEventListener("click", async () => {
+    const value = dom.pasteTextarea.value;
+    if (!value.trim()) {
+      showToast(strings.toastEmptyPaste);
+      dom.pasteTextarea.focus();
+      return;
+    }
+    const ok = await handleInput({ html: "", text: value });
+    if (ok) {
+      dom.pasteDialog.close();
+      dom.pasteTextarea.value = "";
+    }
+  });
+  dom.pasteTextarea.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+      event.preventDefault();
+      dom.pasteLoad.click();
+    }
+  });
+
+  dom.tabRendered.addEventListener("click", () => switchView("rendered"));
+  dom.tabRaw.addEventListener("click", () => switchView("raw"));
+  dom.viewSwitch.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    const next: ViewMode = currentView === "rendered" ? "raw" : "rendered";
+    switchView(next);
+    (next === "rendered" ? dom.tabRendered : dom.tabRaw).focus();
+  });
+  dom.rawTabText.addEventListener("click", () => applyRawTab("text"));
+  dom.rawTabHtml.addEventListener("click", () => {
+    if (!dom.rawTabHtml.disabled) applyRawTab("html");
+  });
+  dom.btnCopyRaw.addEventListener("click", async () => {
+    if (!conversation) return;
+    const value = rawTab === "text" ? conversation.source.raw.text : conversation.source.raw.html;
+    if (!value.trim()) {
+      showToast(strings.toastEmptyPaste);
+      return;
+    }
+    const ok = await copyToClipboard(value);
+    showToast(ok ? strings.toastCopied : strings.toastExportFailed);
+  });
+
+  dom.tocList.addEventListener("click", (event) => {
+    const button = (event.target as Element | null)?.closest<HTMLButtonElement>("[data-ce-toc-target]");
+    if (!button) return;
+    const id = button.dataset.ceTocTarget;
+    dom.tocDialog.close();
+    if (id) jumpToHeading(id);
+  });
+
+  dom.article.addEventListener("click", (event) => {
+    const target = event.target as Element | null;
+    if (!target) return;
+    const imageButton = target.closest<HTMLButtonElement>("[data-ce-image-load]");
+    if (imageButton) {
+      const figure = imageButton.closest<HTMLElement>(".ce-image--external");
+      if (figure) loadExternalImage(imageButton, figure);
+      return;
+    }
+    const actionButton = target.closest<HTMLButtonElement>("[data-ce-action]");
+    if (!actionButton || !conversation) return;
+    const action = actionButton.dataset.ceAction;
+    const index = Number(actionButton.dataset.ceMessageIndex ?? "-1");
+    const message = conversation.messages[index];
+    if (!message) return;
+    if (action === "copy-message") {
+      void copyToClipboard(messageToMarkdown(message)).then((ok) => {
+        showToast(ok ? strings.toastCopiedMessage : strings.toastExportFailed);
+      });
+    } else if (action === "toggle-collapse") {
+      const section = actionButton.closest<HTMLElement>(".ce-message");
+      if (!section) return;
+      const collapsed = section.classList.toggle("is-collapsed");
+      const labels = getRenderLabels(locale);
+      actionButton.textContent = collapsed ? labels.expand : labels.collapse;
+      actionButton.setAttribute("aria-expanded", String(!collapsed));
+    }
+  });
+
+  // Search controls
+  dom.searchInput.addEventListener("input", () => {
+    const value = dom.searchInput.value;
+    if (searchDebounce) clearTimeout(searchDebounce);
+    searchDebounce = setTimeout(() => applySearch(value), 110);
+  });
+  dom.searchInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      if (event.shiftKey) search?.prev();
+      else search?.next();
+      if (search) updateSearchCount(search.state());
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      closeSearch();
+      dom.btnSearch.focus();
+    }
+  });
+  dom.searchNext.addEventListener("click", () => {
+    search?.next();
+    if (search) updateSearchCount(search.state());
+  });
+  dom.searchPrev.addEventListener("click", () => {
+    search?.prev();
+    if (search) updateSearchCount(search.state());
+  });
+  dom.searchClose.addEventListener("click", () => {
+    closeSearch();
+    dom.btnSearch.focus();
+  });
+
+  // Info dialog tabs
+  dom.infoTabs.addEventListener("click", (event) => {
+    const tab = (event.target as Element | null)?.closest<HTMLButtonElement>("[data-info-tab]");
+    if (!tab) return;
+    selectInfoTab(tab.dataset.infoTab as InfoTab);
+  });
+  dom.infoTabs.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    const order: InfoTab[] = ["guide", "diagnostics", "about"];
+    const nextIndex = (order.indexOf(infoTab) + (event.key === "ArrowRight" ? 1 : -1) + order.length) % order.length;
+    const next = order[nextIndex];
+    selectInfoTab(next);
+    document.getElementById(`info-tab-${next}`)?.focus();
+  });
+  dom.btnCopyDiagnostics.addEventListener("click", async () => {
+    const ok = await copyToClipboard(JSON.stringify(diagnosticsPayload(), null, 2));
+    showToast(ok ? strings.diagCopied : strings.toastExportFailed);
+  });
+
+  for (const button of dom.localeButtons) {
+    button.addEventListener("click", () => {
+      const next = button.dataset.locale;
+      if (next === "zh" || next === "en") setLocale(next);
+    });
+  }
+
+  dom.btnDeleteAllLocal.addEventListener("click", async () => {
+    const ok = await askConfirm(strings.confirmDeleteAll);
+    if (!ok) return;
+    deleteAllSessions();
+    updateSessionsCount();
+    renderSessionsDialog();
+    showToast(strings.toastAllDeleted);
+  });
+
+  // IR dialog copy
+  dom.irCopy.addEventListener("click", async () => {
+    const ok = await copyToClipboard(dom.irPre.textContent ?? "");
+    showToast(ok ? strings.toastCopied : strings.toastExportFailed);
+  });
+
+  // Sessions dialog
+  dom.sessionsList.addEventListener("click", (event) => {
+    const button = (event.target as Element | null)?.closest<HTMLButtonElement>("[data-session-action]");
+    if (!button) return;
+    const id = button.dataset.sessionId;
+    if (!id) return;
+    const action = button.dataset.sessionAction;
+    if (action === "open") {
+      void openSavedSession(id);
+    } else if (action === "delete") {
+      void askConfirm(strings.confirmDeleteSession).then((ok) => {
+        if (!ok) return;
+        deleteSession(id);
+        updateSessionsCount();
+        renderSessionsDialog();
+        showToast(strings.toastDeleted);
+      });
+    }
+  });
+  dom.sessionsDeleteAll.addEventListener("click", async () => {
+    if (!sessions.length) return;
+    const ok = await askConfirm(strings.confirmDeleteAll);
+    if (!ok) return;
+    deleteAllSessions();
+    updateSessionsCount();
+    renderSessionsDialog();
+    showToast(strings.toastAllDeleted);
+  });
+
+  // Confirm dialog
+  dom.confirmOk.addEventListener("click", () => settleConfirm(true));
+  dom.confirmCancel.addEventListener("click", () => settleConfirm(false));
+
+  // PWA notifications from main.ts
+  window.addEventListener("chat-exportable:offline-ready", () => {
+    offlineReady = true;
+    setText(dom.statusText, strings.statusOfflineReady);
+    setText(dom.aboutOfflineValue, strings.aboutOfflineReady);
+  });
+  window.addEventListener("online", () => {
+    if (offlineReady) setText(dom.statusText, strings.statusOfflineReady);
+  });
+  window.addEventListener("offline", () => {
+    if (offlineReady) setText(dom.statusText, strings.statusOfflineReady);
+  });
+
+  // Initial paint
+  updateStaticTexts();
+  showEmptyViewState();
+  updateSessionsCount();
+  renderDiagnostics();
+  setText(dom.aboutVersionValue, APP_VERSION);
+
+  // Expose a tiny read-only diagnostic hook for E2E and benchmarks.
+  Object.defineProperty(window, "__chatExportable", {
+    value: {
+      version: APP_VERSION,
+      getState: () => ({
+        hasConversation: Boolean(conversation),
+        format: conversation?.source.format ?? null,
+        adapter: conversation?.source.adapter ?? null,
+        renderMs: renderTimings?.renderMs ?? null,
+        parseMs: parseTimings?.totalMs ?? null,
+        codeBlocksHighlighted: renderTimings?.codeBlocksHighlighted ?? 0,
+        codeBlocksPlain: renderTimings?.codeBlocksPlain ?? 0,
+        mermaidRendered: renderTimings?.mermaidRendered ?? 0,
+        mermaidFailed: renderTimings?.mermaidFailed ?? 0,
+        mathRendered: renderTimings?.mathRendered ?? 0,
+      }),
+    },
+    configurable: false,
+    writable: false,
+  });
+}
