@@ -185,7 +185,24 @@ export interface MermaidBlock {
   code: string;
 }
 
+export const semanticKinds = [
+  "metric", "grid", "comparison", "reference", "figure", "diagram",
+  "chart", "bar", "stacked", "layers", "timeline", "columns", "snapshot", "details",
+] as const;
+
+export interface SemanticBlock {
+  type: "semantic";
+  kind: (typeof semanticKinds)[number];
+  level: "exact" | "reconstructed" | "partial";
+  rule: string;
+  source: string;
+  missing?: string;
+  blocks: Block[];
+  geometry?: string;
+}
+
 export type Block =
+  | SemanticBlock
   | ParagraphBlock
   | HeadingBlock
   | ListBlock

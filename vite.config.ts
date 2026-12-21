@@ -1,3 +1,5 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { defineConfig, type Plugin } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
@@ -39,7 +41,12 @@ export default defineConfig({
     VitePWA({
       registerType: "autoUpdate",
       injectRegister: false,
-      includeAssets: ["favicon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"],
+      includeAssets: [
+        "favicon.svg",
+        "icons/icon-192.png",
+        "icons/icon-512.png",
+        "icons/icon-maskable-512.png",
+      ],
       manifest: {
         name: "chat-exportable",
         short_name: "chat-exportable",
@@ -56,11 +63,69 @@ export default defineConfig({
         icons: [
           { src: "icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
           { src: "icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-          { src: "icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+          {
+            src: "icons/icon-maskable-512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "maskable",
+          },
         ],
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,png,woff2,woff,ttf,webmanifest}"],
+        manifestTransforms: [
+          async (entries) => {
+            // Follow static imports from the shell. Lazy diagrams and grammars stay optional.
+            const shell = new Set<string>();
+            function include(url: string) {
+              if (shell.has(url)) return;
+              shell.add(url);
+              if (!url.endsWith(".js")) return;
+              const code = readFileSync("dist/" + url, "utf8");
+              for (const match of code.matchAll(/(?:from\s*|import\s*)["']\.\/([^"']+\.js)["']/g)) {
+                if (entries.some((e) => e.url === "assets/" + match[1]))
+                  include("assets/" + match[1]);
+              }
+            }
+            for (const e of entries)
+              if (
+                !e.url.startsWith("assets/") ||
+                /^assets\/(?:index-|virtual_pwa-register|workbox-window)/.test(e.url)
+              )
+                include(e.url);
+            const optional = entries
+              .filter((e) => !shell.has(e.url))
+              .map((e) => e.url)
+              .sort();
+            const content = JSON.stringify(optional);
+            writeFileSync("dist/offline.json", content);
+            return {
+              manifest: [
+                ...entries.filter((e) => shell.has(e.url)),
+                {
+                  url: "offline.json",
+                  revision: createHash("sha256").update(content).digest("hex"),
+                  size: content.length,
+                },
+              ],
+              warnings: [],
+            };
+          },
+        ],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url, sameOrigin }) =>
+              sameOrigin && url.pathname.startsWith("/chat-exportable/assets/") && !url.search,
+            handler: "CacheFirst",
+            // Static hashed assets are identical for prefetch and module requests
+            // even when the preview server sends Vary: Origin.
+            options: {
+              cacheName: "ce-assets-v5",
+              matchOptions: { ignoreVary: true },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+        ],
         navigateFallback: "index.html",
         cleanupOutdatedCaches: true,
         clientsClaim: true,

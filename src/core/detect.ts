@@ -10,16 +10,17 @@ export interface DetectionResult {
 }
 
 const SUBSTANTIVE_HTML_RE =
-  /<(?:p|div|section|article|main|header|footer|nav|aside|h[1-6]|ul|ol|li|table|thead|tbody|tfoot|tr|td|th|pre|blockquote|img\s|hr|figure|figcaption|dl|dt|dd|details|summary|math|mjx-container|annotation|svg|iframe|form|video|audio)\b/i;
+  /<(?:p|div|section|article|main|header|footer|nav|aside|h[1-6]|ul|ol|li|table|thead|tbody|tfoot|tr|td|th|pre|blockquote|img\s|hr|figure|figcaption|dl|dt|dd|details|summary|math|mjx-container|annotation|svg|input|canvas|iframe|form|video|audio)\b/i;
 
 const MARKDOWN_SIGNALS: Array<{ name: string; pattern: RegExp }> = [
+  { name: "diagram-style", pattern: /^\\?#chatgpt-mermaid-/m },
   { name: "fenced-code", pattern: /(?:^|\n)[ \t]{0,3}(?:```|~~~)/ },
   { name: "heading", pattern: /(?:^|\n)[ \t]{0,3}#{1,6}[ \t]+\S/ },
   { name: "list", pattern: /(?:^|\n)[ \t]{0,3}(?:[-*+][ \t]+\S|\d+[.)][ \t]+\S)/ },
   { name: "blockquote", pattern: /(?:^|\n)[ \t]{0,3}>[ \t]?\S/ },
   { name: "table", pattern: /(?:^|\n)[^\n]*\|[^\n]*\n[ \t]*\|?[ \t]*:?-{2,}:?[ \t]*\|/ },
   { name: "display-math", pattern: /\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]/ },
-  { name: "latex-env", pattern: /\\begin\{(?:equation|align|gather|multline|eqnarray)\*?\}/ },
+  { name: "latex-env", pattern: /\\begin\{(?:aligned|cases|[bpvVB]?matrix|equation|align|gather|multline|eqnarray)\*?\}/ },
   { name: "inline-math", pattern: /\\\([^\n]+?\\\)|(?:^|[\s(])\$(?!\s)[^$\n]+?\$(?=$|[\s).,;:!?])/m },
   { name: "emphasis", pattern: /(?:\*\*|__)[^\n]+?(?:\*\*|__)|(?:^|[\s(])\*[^*\n]+\*(?=$|[\s).,;:!?])/m },
   { name: "link", pattern: /!?\[[^\]\n]*\]\([^)\n]+\)/ },
@@ -41,7 +42,7 @@ function htmlHasContent(html: string): boolean {
   const withoutHead = stripInactiveHtml(html);
   const text = withoutHead.replace(/<[^>]+>/g, " ").replace(/&nbsp;/gi, " ").trim();
   if (text.length > 0) return true;
-  return /<(?:img|hr|table|math|svg|mjx-container)\b/i.test(withoutHead);
+  return /<(?:img|input|canvas|hr|table|math|svg|mjx-container)\b/i.test(withoutHead);
 }
 
 export function detectFormat(input: RawClipboardInput): DetectionResult {

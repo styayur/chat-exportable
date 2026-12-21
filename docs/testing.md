@@ -1,5 +1,7 @@
 # Testing
 
+See [CFB v1 and private acceptance](veracity.md) for additional coverage.
+
 ## Layers
 
 1. **Unit tests** (`tests/unit/`, Vitest + jsdom)
@@ -17,7 +19,7 @@
    - `real-render.test.ts` — real Shiki highlighting for TypeScript/Python/Rust, unsupported language plain fallback, KaTeX matrices/probability, search over rendered content.
 3. **End-to-end tests** (`tests/e2e/`, Playwright)
    - Run against the production build served by `vite preview` at `http://127.0.0.1:4173/chat-exportable/`.
-   - Projects: Chromium desktop, Firefox desktop, Microsoft Edge desktop (Windows), plus mobile viewport (Chromium Pixel 7 profile) where configured.
+   - Projects: Chromium desktop, WebKit desktop, Firefox desktop, Microsoft Edge desktop (Windows), plus mobile viewport (Chromium Pixel 7 profile) where configured.
    - Coverage: paste flows (paste event, manual dialog, re-paste), rendering math/code/table/mermaid, TOC/search/collapse/copy, raw view, diagnostics, local sessions, exports (Markdown/JSON/offline HTML) and opening offline HTML with network blocked, print media smoke, PWA offline reload, malicious input no-execution/no-network, keyboard/accessibility (axe), dark mode, mobile layout, CSP console cleanliness.
 4. **Benchmarks**
    - `scripts/bench.ts` — Node/jsdom parse + render at 10 KB / 100 KB / 1 MB with real timings and memory.

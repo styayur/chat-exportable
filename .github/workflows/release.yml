@@ -36,6 +36,7 @@ jobs:
             v0.2.0) TITLE="chat-exportable v0.2.0 — Fidelity" ;;
             v0.3.0) TITLE="chat-exportable v0.3.0 — Dialogue" ;;
             v0.4.0) TITLE="chat-exportable v0.4.0 — Portability" ;;
+            v0.5.0) TITLE="chat-exportable v0.5.0 — Veracity" ;;
             *) TITLE="chat-exportable ${TAG}" ;;
           esac
           NOTES="docs/releases/${TAG}.md"
@@ -44,7 +45,7 @@ jobs:
             exit 1
           fi
           EXTRA=()
-          if [ "$TAG" = "v0.4.0" ]; then
+          if [ "$TAG" = "v0.5.0" ]; then
             EXTRA+=(--latest)
           fi
           gh release create "$TAG" release-assets/* \

@@ -49,7 +49,7 @@ describe("hostile clipboard input", () => {
 
     // KaTeX \\href payload must not survive sanitization
     const mathHtml = container.querySelector(".ce-math")?.innerHTML ?? "";
-    expect(mathHtml).not.toMatch(/<(?:a|script|iframe)|(?:href|src)\s*=\s*["'][^"']*(?:javascript|vbscript):/i);
+    expect(mathHtml).not.toMatch(/<(?:a|script|iframe)\b|(?:href|src)\s*=\s*["'][^"']*(?:javascript|vbscript):/i);
 
     // Network-harvesting images are represented as blocked placeholders, never direct <img> loads
     for (const img of [...container.querySelectorAll("img")]) {

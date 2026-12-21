@@ -1,3 +1,5 @@
+import { chartRows } from "../core/recovery";
+import { createDiagram } from "../core/geometry";
 import type { RenderLabels, RenderMode } from "./labels";
 import { getRenderLabels } from "./labels";
 import { DiagnosticsCollector } from "../core/diagnostics";
@@ -226,8 +228,13 @@ function renderMessage(
   if (message.collapsed && ctx.mode === "app") section.classList.add("is-collapsed");
 
   const showRole =
-    multi || message.role !== "unknown" || Boolean(message.roleLabel?.trim()) || ctx.mode === "export";
-  const showHeader = showRole && !(ctx.mode === "export" && !multi && message.role === "unknown" && !message.roleLabel);
+    multi ||
+    message.role !== "unknown" ||
+    Boolean(message.roleLabel?.trim()) ||
+    ctx.mode === "export";
+  const showHeader =
+    showRole &&
+    !(ctx.mode === "export" && !multi && message.role === "unknown" && !message.roleLabel);
   if (showHeader || ctx.mode === "app") {
     const header = make(doc, "header", "ce-message-head");
     if (showHeader) {
@@ -306,6 +313,78 @@ function renderBlock(
     }
     case "list":
       return renderList(doc, block, ctx, mermaidTasks);
+    case "semantic": {
+      const box = make(doc, "div", "ce-rich ce-" + block.kind);
+      box.dataset.recovery = block.kind + ":" + block.level;
+      if (block.geometry) {
+        const svg = createDiagram(doc, block.geometry);
+        if (svg) box.append(svg);
+        else ctx.issues.warn("svg-ignored", "无法安全显示图示。");
+      }
+      const table = block.blocks[0];
+      if (
+        (block.kind === "stacked" || block.kind === "bar") &&
+        table?.type === "table" &&
+        block.level !== "partial"
+      ) {
+        const data = chartRows(table);
+        if (data) {
+          const [headers, ...rows] = data;
+          const sums = rows.map((row) =>
+            block.kind === "stacked"
+              ? row.slice(1).reduce((sum, n) => sum + Number(n), 0)
+              : Math.max(...row.slice(1).map(Number)),
+          );
+          const max = Math.max(...sums);
+          const chart = make(doc, "div", "ce-bars");
+          chart.setAttribute("aria-hidden", "true"); // exact accessible data follows
+          chart.append(make(doc, "small", "ce-legend", headers.slice(1).join(" / ")));
+          for (const [name, ...values] of rows) {
+            const row = make(doc, "div", "ce-bar-row");
+            row.append(make(doc, "span", "ce-bar-name", name));
+            const track = make(doc, "div", "ce-track");
+            values.forEach((v, i) => {
+              const part = make(doc, "span", "ce-segment");
+              part.style.width = (max ? (Number(v) / max) * 100 : 0) + "%";
+              part.classList.add("ce-series-" + i);
+              part.title = headers[i + 1].slice(0, 80) + " · " + v;
+              track.append(part);
+            });
+            row.append(track, make(doc, "span", "ce-bar-values", values.join(" / ")));
+            chart.append(row);
+          }
+          box.append(chart);
+        }
+      }
+      const body = renderBlocks(doc, block.blocks, ctx, mermaidTasks);
+      if (block.kind === "details" && body.firstChild) {
+        const details = make(doc, "details");
+        details.open = block.source === "details[open]" || ctx.mode === "export";
+        const summary = make(doc, "summary");
+        summary.append(body.firstChild);
+        details.append(summary, body);
+        box.append(details);
+      } else box.append(body);
+      if (block.kind === "figure" && block.rule === "image-link@1" && table?.type === "paragraph") {
+        const image = table.children[0];
+        const href =
+          image?.type === "image" && image.kind === "remote" ? sanitizeHref(image.src) : null;
+        if (href) {
+          const link = make(
+            doc,
+            "a",
+            "ce-source",
+            ctx.locale === "zh" ? "打开图片来源" : "Open image source",
+          );
+          link.href = href;
+          link.rel = "noopener noreferrer";
+          link.target = "_blank";
+          box.append(link);
+        }
+      }
+      if (block.missing) box.append(make(doc, "small", "ce-loss", block.missing));
+      return box;
+    }
     case "blockquote": {
       const quote = make(doc, "blockquote", "ce-quote");
       quote.appendChild(renderBlocks(doc, block.blocks, ctx, mermaidTasks));
@@ -331,7 +410,12 @@ function renderBlock(
   }
 }
 
-function appendInlines(doc: Document, parent: Node, inlines: readonly Inline[], ctx: RenderContext): void {
+function appendInlines(
+  doc: Document,
+  parent: Node,
+  inlines: readonly Inline[],
+  ctx: RenderContext,
+): void {
   for (const node of inlines) {
     const rendered = renderInline(doc, node, ctx);
     if (rendered) parent.appendChild(rendered);
@@ -418,16 +502,15 @@ function renderAttachment(
     }
   }
   const span = make(doc, "span", "ce-attachment ce-attachment-missing");
-  span.append(badge, name, make(doc, "span", "ce-attachment-note", ctx.labels.attachmentUnavailable));
+  span.append(
+    badge,
+    name,
+    make(doc, "span", "ce-attachment-note", ctx.labels.attachmentUnavailable),
+  );
   return span;
 }
 
-function renderImage(
-  doc: Document,
-  node: ImageInline,
-  ctx: RenderContext,
-  block: boolean,
-): Node {
+function renderImage(doc: Document, node: ImageInline, ctx: RenderContext, block: boolean): Node {
   const tag = block ? "figure" : "span";
   const wrapper = make(doc, tag, "ce-image");
   if (!block) wrapper.classList.add("ce-image--inline");
@@ -457,8 +540,7 @@ function renderImage(
       const media = make(doc, "span", "ce-media");
       const head = make(doc, "span", "ce-media-head");
       head.appendChild(make(doc, "span", "ce-media-icon"));
-      const title =
-        ctx.mode === "app" ? ctx.labels.externalImage : ctx.labels.externalImageExport;
+      const title = ctx.mode === "app" ? ctx.labels.externalImage : ctx.labels.externalImageExport;
       head.appendChild(make(doc, "span", "ce-media-title", title));
       media.appendChild(head);
       media.appendChild(make(doc, "code", "ce-media-url", displayUrl(safe)));
@@ -575,7 +657,12 @@ function mathFallback(doc: Document, tex: string, ctx: RenderContext): HTMLEleme
   return wrap;
 }
 
-function renderMathInline(doc: Document, tex: string, fallback: boolean, ctx: RenderContext): HTMLElement {
+function renderMathInline(
+  doc: Document,
+  tex: string,
+  fallback: boolean,
+  ctx: RenderContext,
+): HTMLElement {
   const span = make(doc, "span", "ce-math ce-math-inline");
   if (fallback) {
     span.classList.add("is-fallback");
@@ -598,7 +685,12 @@ function renderMathInline(doc: Document, tex: string, fallback: boolean, ctx: Re
   return span;
 }
 
-function renderMathBlock(doc: Document, tex: string, fallback: boolean, ctx: RenderContext): HTMLElement {
+function renderMathBlock(
+  doc: Document,
+  tex: string,
+  fallback: boolean,
+  ctx: RenderContext,
+): HTMLElement {
   const wrap = make(doc, "div", "ce-math ce-math-display");
   if (fallback) {
     wrap.classList.add("is-fallback");

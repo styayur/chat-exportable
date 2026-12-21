@@ -204,7 +204,7 @@ export function sanitizeMermaidSvg(svg: string): string {
 export function sanitizeHref(raw: string): string | null {
   const trimmed = raw.trim();
   if (!trimmed || trimmed.length > 4096) return null;
-  if (/[\u0000-\u001f\u007f]/.test(trimmed)) return null;
+  if ([...trimmed].some(c => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127)) return null;
   const schemeMatch = /^([a-zA-Z][a-zA-Z0-9+.-]*):/.exec(trimmed);
   if (!schemeMatch) {
     if (trimmed.startsWith("#")) {
@@ -322,7 +322,7 @@ export function normalizeLang(raw: string | undefined | null): string | undefine
     .replace(/^lang-/, "")
     .replace(/^highlight-source-/, "");
   if (!cleaned || !/^[a-z0-9_+#.-]{1,32}$/.test(cleaned)) return undefined;
-  const mapped = Object.prototype.hasOwnProperty.call(LANGUAGE_ALIASES, cleaned)
+  const mapped = Object.hasOwn(LANGUAGE_ALIASES, cleaned)
     ? LANGUAGE_ALIASES[cleaned]
     : cleaned;
   if (mapped === "text" || mapped === "plaintext") return undefined;
@@ -330,8 +330,7 @@ export function normalizeLang(raw: string | undefined | null): string | undefine
 }
 
 export function stripControlChars(value: string): string {
-  // eslint-disable-next-line no-control-regex
-  return value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "");
+  return value.replace(/\p{Cc}/gu, c => c === "\t" || c === "\n" || c === "\r" || c.charCodeAt(0)>127 ? c : "");
 }
 
 export function normalizeWhitespace(value: string): string {

@@ -15,7 +15,7 @@
     <title>chat-exportable</title>
   </head>
   <body>
-    <a class="skip-link" href="#main" id="skip-link">跳到主要内容</a>
+    <button type="button" class="skip-link" id="skip-link">跳到主要内容</button>
 
     <header class="appbar">
       <div class="appbar-inner">
@@ -27,7 +27,6 @@
           <span class="brand-name">chat-exportable</span>
         </a>
 
-        <span class="appbar-status" id="status-text" aria-live="polite">本地处理 · 不上传</span>
 
         <div class="appbar-actions">
           <button type="button" class="bar-button bar-optional" id="btn-toc" hidden>目录</button>
@@ -94,18 +93,9 @@
     </header>
 
     <main id="main" tabindex="-1">
-      <section class="empty-view" id="empty-view" aria-labelledby="empty-lead">
+      <section class="empty-view" id="empty-view" aria-labelledby="btn-paste">
         <div class="paste-stage">
-          <p class="empty-kicker" id="empty-kicker">粘贴即读</p>
-          <h1 class="empty-lead" id="empty-lead">把 AI 对话，变成一份清晰的文档。</h1>
-          <p class="empty-hint" id="empty-hint">在任意页面复制内容后，直接按 Ctrl / ⌘ + V，或点击下方按钮。</p>
-          <div class="empty-actions">
-            <button type="button" class="button button--primary" id="btn-paste">从剪贴板粘贴</button>
-            <span class="empty-kbd" aria-hidden="true">Ctrl / ⌘ + V</span>
-          </div>
-          <p class="empty-privacy" id="empty-privacy">所有解析都在当前浏览器中完成，内容不会上传。</p>
-          <button type="button" class="text-button" id="btn-empty-manual">剪贴板按钮不可用？手动粘贴文本</button>
-          <button type="button" class="text-button" id="btn-empty-sessions" hidden>本地记录</button>
+          <button type="button" class="button button--primary" id="btn-paste">Ctrl + V</button>
           <div class="empty-error" id="empty-error" role="alert" hidden>
             <strong id="empty-error-title">无法读取这段内容</strong>
             <span id="empty-error-detail"></span>
@@ -194,6 +184,12 @@
         </div>
         <div class="dialog-body">
           <section class="info-panel" id="info-panel-guide" role="tabpanel" aria-labelledby="info-tab-guide">
+            <div class="info-actions">
+              <button type="button" class="button button--quiet" id="btn-empty-manual"></button>
+              <button type="button" class="button button--quiet" id="btn-empty-sessions" hidden></button>
+              <button type="button" class="button button--quiet" id="btn-file"></button>
+              <input type="file" id="local-file" accept=".md,.txt,.html,.json" hidden />
+            </div>
             <p class="info-lead" id="guide-lead"></p>
             <ol class="guide-steps" id="guide-steps"></ol>
             <h3 class="info-subtitle" id="guide-keyboard-title"></h3>
@@ -202,6 +198,17 @@
             <ul class="guide-list" id="guide-privacy"></ul>
           </section>
           <section class="info-panel" id="info-panel-diagnostics" role="tabpanel" aria-labelledby="info-tab-diagnostics" hidden>
+            <details class="inspector" id="inspector">
+              <summary id="inspect-label"></summary>
+              <pre id="inspect-summary" tabindex="0"></pre>
+              <label><span id="inspect-format"></span> <select id="inspect-mime"></select></label>
+              <pre id="inspect-raw" tabindex="0"></pre>
+              <div class="info-actions">
+                <button class="button button--quiet" id="inspect-save"></button>
+                <button class="button button--quiet" id="inspect-redact"></button>
+              </div>
+            </details>
+
             <div id="diagnostics-empty" class="info-empty">尚未解析任何内容。</div>
             <div id="diagnostics-content" hidden>
               <dl class="diag-grid" id="diag-grid"></dl>
@@ -215,6 +222,14 @@
             </div>
           </section>
           <section class="info-panel" id="info-panel-about" role="tabpanel" aria-labelledby="info-tab-about" hidden>
+        <span class="info-text" id="status-text" aria-live="polite">本地处理 · 不上传</span>
+            <div class="info-actions">
+              <button class="button button--quiet" id="offline-all" disabled></button>
+              <span id="offline-result" role="status"></span>
+            </div>
+            <label><input id="recover-layout" type="checkbox" checked /> <span id="layout-label"></span></label><br />
+            <label><input id="clean-tracking" type="checkbox" /> <span id="clean-label"></span></label>
+
             <p class="info-lead" id="about-lead"></p>
             <dl class="about-grid">
               <div class="about-row">

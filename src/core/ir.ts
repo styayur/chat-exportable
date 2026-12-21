@@ -27,7 +27,7 @@ export function walkBlocks(blocks: readonly Block[], visit: (block: Block) => vo
     visit(block);
     if (block.type === "list") {
       for (const item of block.items) walkBlocks(item.blocks, visit);
-    } else if (block.type === "blockquote") {
+    } else if (block.type === "blockquote" || block.type === "semantic") {
       walkBlocks(block.blocks, visit);
     } else if (block.type === "table") {
       for (const row of block.rows) {
@@ -47,7 +47,7 @@ export function mapBlocks(blocks: Block[], fn: (block: Block) => Block | null): 
       };
       const mapped = fn(next);
       if (mapped) out.push(mapped);
-    } else if (block.type === "blockquote") {
+    } else if (block.type === "blockquote" || block.type === "semantic") {
       const next: Block = { ...block, blocks: mapBlocks(block.blocks, fn) };
       const mapped = fn(next);
       if (mapped) out.push(mapped);
@@ -116,6 +116,8 @@ function blockToPlainText(block: Block): string {
           return marker + checkbox + body.replace(/\n/g, "\n  ");
         })
         .join("\n");
+    case "semantic":
+      return blocksToPlainText(block.blocks);
     case "blockquote":
       return blocksToPlainText(block.blocks)
         .split("\n")
@@ -163,7 +165,7 @@ export function deriveTitle(messages: readonly Message[]): string {
         const text = collapseTitle(inlineToPlainText(block.children));
         if (text) return truncateText(text, 60);
       }
-      if (block.type === "list" || block.type === "blockquote") {
+      if (block.type === "list" || block.type === "blockquote" || block.type === "semantic") {
         const text = collapseTitle(blocksToPlainText([block]));
         if (text) return truncateText(text, 60);
       }
@@ -273,7 +275,7 @@ export function roleLabel(role: Role, locale: "zh" | "en"): string {
 export function safeFileStem(title: string, fallback: string): string {
   const cleaned = title
     .normalize("NFKC")
-    .replace(/[\\/:*?"<>|\u0000-\u001F]/g, " ")
+    .replace(/[\\/:*?"<>|\p{Cc}]/gu, " ")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 64)

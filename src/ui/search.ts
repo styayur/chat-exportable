@@ -87,8 +87,7 @@ export function createSearchHighlighter(
       },
     });
     const textNodes: Text[] = [];
-    let node: Node | null;
-    while ((node = walker.nextNode())) textNodes.push(node as Text);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) textNodes.push(node as Text);
     const collected: HTMLElement[] = [];
     let stop = false;
     for (const textNode of textNodes) {

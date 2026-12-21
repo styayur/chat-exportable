@@ -2,12 +2,18 @@
 
 [English README](./README.md) · [在线体验](https://styayur.github.io/chat-exportable/) · [版本发布](https://github.com/styayur/chat-exportable/releases)
 
-一个本地优先的 AI 对话阅读与导出工具。复制 ChatGPT 的回答或整段对话 → 打开页面 → 按 **Ctrl / ⌘ + V** → 立即得到一份结构完整、排版克制、可离线导出的独立文档。
+一个本地优先的 AI 对话阅读与导出工具。复制 ChatGPT 的回答或整段对话 → 打开页面 → 按 **Ctrl / ⌘ + V** → 立即得到一份排版克制、可离线导出的独立文档。
 
 - 无需登录、无需浏览器扩展、不调用任何 AI API、无后端。
 - 粘贴内容只留在当前浏览器标签页内：解析、渲染、导出全部在本地完成，默认不上传。
 - 不调用 ChatGPT 私有接口；所有粘贴内容一律视为不可信输入。
 - 可携带的导出格式：自包含离线 HTML、标准 Markdown、结构化 JSON、浏览器打印为 PDF。
+
+## v0.5.0 · Veracity
+
+粘贴后，评分、显式对比、论文链接、层级和时间线按原文证据组合。打开 **ⓘ → 诊断 → 剪贴板检查器**，查看格式、原始文本、恢复路径和缺失项。原始样本仅在确认后下载。使用页可手动粘贴或打开本地文件，关于页可关闭自动组合、选择清理跟踪参数并下载完整离线资源。
+
+图表有明确数据时才绘制。刻度、未配对的标签和无法操作的控件保留为有说明的静态内容。详见[恢复规则和测试边界](docs/veracity.md)。
 
 ## 功能概览
 
@@ -23,7 +29,7 @@
   - 自包含离线 `.html`：内嵌样式、KaTeX CSS 与字体、代码高亮、净化后的 Mermaid SVG；无脚本、严格 CSP、不发起任何自动网络请求。
   - 标准 `.md` 与 `.json`（可往返导入）。
   - 浏览器打印 / 另存为 PDF：针对纸张优化分页、代码换行与表格横向滚动。
-- **PWA**：首次加载后可离线使用；隐私声明与实际浏览器网络行为一致。
+- **PWA**：基础外壳先就绪，Mermaid 和低频语言按需缓存。
 - **界面**：中英双语、跟随系统深色模式、键盘与无障碍支持、桌面与移动端自适应。
 
 ## 快速开始
@@ -77,12 +83,13 @@ npm run test:e2e   # Playwright 端到端测试（针对生产构建）
 | `v0.2.0` | Fidelity | ChatGPT 剪贴板适配器、KaTeX/MathML 确定性提取、列表/表格/代码保真、Mermaid、图片与附件处理、诊断、原文/IR 视图、安全加固 |
 | `v0.3.0` | Dialogue | 多轮角色、目录、全文搜索、消息折叠/复制、本地记录、JSON 导入导出、可扩展适配器接口 |
 | `v0.4.0` | Portability | 自包含离线 HTML、Markdown/JSON/PDF 导出、打印样式、PWA 离线、跨浏览器测试、性能基准、Release 校验与在线验收 |
+| `v0.5.0` | Veracity | 语义恢复、公式规范化、检查器、分级离线和 CFB v1 |
 
 详见 [CHANGELOG.md](./CHANGELOG.md) 与 [docs/releases](./docs/releases)。
 
 ## 安全与隐私
 
-所有粘贴内容均视为不可信输入。解析与渲染阶段会移除脚本、框架、对象、表单、危险属性与 `javascript:`/`data:`/`vbscript:` 链接；忽略原始 SVG（Mermaid 输出例外，但会经过严格净化）；规避 DOM Clobbering 命名污染；从不执行粘贴内容中的 JavaScript；默认阻止远程资源加载；设置输入与渲染上限；导出前校验 DOM 树，拒绝任何不安全节点。离线 HTML 导出不包含脚本，并带有 `default-src 'none'` 的 CSP。
+所有粘贴内容均视为不可信输入。解析与渲染阶段会移除脚本、框架、对象、表单、危险属性与 `javascript:`/`data:`/`vbscript:` 链接；忽略原始 SVG，仅从白名单图元重建静态图形，Mermaid 输出另行净化；规避 DOM Clobbering 命名污染；从不执行粘贴内容中的 JavaScript；默认阻止远程资源加载；设置输入与渲染上限；导出前校验 DOM 树，拒绝任何不安全节点。离线 HTML 导出不包含脚本，并带有 `default-src 'none'` 的 CSP。
 
 完整威胁模型与隐私声明见 [SECURITY.md](./SECURITY.md) 与 [docs/security-privacy.md](./docs/security-privacy.md)。
 

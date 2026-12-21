@@ -115,6 +115,7 @@ async function main() {
 
   await page.locator("#btn-info").click();
   await page.locator("[data-info-tab='diagnostics']").click();
+  await page.locator("#inspector summary").click();
   await page.waitForTimeout(150);
   await page.screenshot({ path: path.join(OUT_DIR, "desktop-diagnostics.png") });
   shots.push("desktop-diagnostics.png");
@@ -148,6 +149,8 @@ async function main() {
   });
   const mobilePage = await mobileContext.newPage();
   await mobilePage.goto(BASE_URL, { waitUntil: "networkidle" });
+  await mobilePage.screenshot({ path: path.join(OUT_DIR, "mobile-empty.png") });
+  shots.push("mobile-empty.png");
   await paste(mobilePage, { html: chatgptHtml }, 3);
   await mobilePage.screenshot({ path: path.join(OUT_DIR, "mobile-reading.png") });
   shots.push("mobile-reading.png");

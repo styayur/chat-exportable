@@ -2,6 +2,14 @@
 
 All notable changes to chat-exportable are documented here. Each version corresponds to a real Git tag and GitHub Release.
 
+## [v0.5.0] — Veracity — 2026-12-21
+
+- Recover grouped metrics, explicit comparisons, citations, static controls, supported geometry and data-backed charts. Preserve partial labels with diagnostics.
+- Normalize transported math and isolate rendered Mermaid CSS outside code. Exclude scores from the document outline.
+- Simplify paste and reading views. Add file import, a private clipboard inspector and opt-in full offline downloads.
+- Add schema 2 for rich messages, retain schema 1 import and simple exports, and introduce Conversation Fidelity Benchmark v1.
+- Reuse the patched KaTeX dependency and update Workbox's build-time glob resolution.
+
 ## [v0.4.0] — Portability — 2026-12-21
 
 ### Added

@@ -1,6 +1,6 @@
 import { buildConversation } from "../core/conversation";
 import { DiagnosticsCollector } from "../core/diagnostics";
-import { conversationToPlainText } from "../core/ir";
+import { conversationToPlainText, walkBlocks } from "../core/ir";
 import { InputLimitError, LIMITS } from "../core/limits";
 import { sanitizeHref } from "../core/sanitize";
 import { conversationToJson } from "../core/serialize/toJson";
@@ -58,7 +58,7 @@ function setText(node: HTMLElement, text: string): void {
 
 export function initApp(): void {
   const dom = {
-    skipLink: el<HTMLAnchorElement>("skip-link"),
+    skipLink: el<HTMLButtonElement>("skip-link"),
     brandLink: el<HTMLAnchorElement>("brand-link"),
     statusText: el("status-text"),
     btnToc: el<HTMLButtonElement>("btn-toc"),
@@ -70,10 +70,6 @@ export function initApp(): void {
     moreMenu: el("more-menu"),
     sessionsCount: el("sessions-count"),
     emptyView: el("empty-view"),
-    emptyKicker: el("empty-kicker"),
-    emptyLead: el("empty-lead"),
-    emptyHint: el("empty-hint"),
-    emptyPrivacy: el("empty-privacy"),
     btnPaste: el<HTMLButtonElement>("btn-paste"),
     btnEmptyManual: el<HTMLButtonElement>("btn-empty-manual"),
     btnEmptySessions: el<HTMLButtonElement>("btn-empty-sessions"),
@@ -238,11 +234,35 @@ export function initApp(): void {
     dom.btnMore.setAttribute("aria-label", strings.more);
     dom.exportMenu.setAttribute("aria-label", strings.export);
     dom.moreMenu.setAttribute("aria-label", strings.more);
-    setText(dom.emptyKicker, strings.emptyKicker);
-    setText(dom.emptyLead, strings.emptyLead);
-    setText(dom.emptyHint, strings.emptyHint);
-    setText(dom.emptyPrivacy, strings.emptyPrivacy);
-    setText(dom.btnPaste, strings.pasteButton);
+    const zh = locale === "zh";
+    const shortcut = /Mac/i.test(navigator.platform) ? "Command + V" : "Ctrl + V";
+    setText(
+      dom.btnPaste,
+      matchMedia("(pointer: coarse), (max-width: 600px)").matches
+        ? zh
+          ? "粘贴"
+          : "Paste"
+        : shortcut,
+    );
+    dom.btnPaste.setAttribute("aria-label", strings.pasteButton + " · " + dom.btnPaste.textContent);
+    setText(el("btn-file"), zh ? "打开本地文件" : "Open local file");
+    setText(el("inspect-label"), zh ? "剪贴板检查器" : "Clipboard inspector");
+    setText(el("inspect-format"), zh ? "格式" : "Format");
+    setText(el("inspect-save"), zh ? "导出原始样本" : "Save raw sample");
+    setText(el("inspect-redact"), zh ? "生成脱敏夹具" : "Create redacted fixture");
+    setText(el("offline-all"), zh ? "下载完整离线资源" : "Download all offline resources");
+    setText(
+      el("layout-label"),
+      zh
+        ? "自动组合语义块（切换后重新解析当前原文）"
+        : "Group semantic blocks (reparse current source)",
+    );
+    setText(
+      el("clean-label"),
+      zh
+        ? "导入时移除 utm_source、utm_campaign、utm_medium"
+        : "Remove utm_source, utm_campaign, utm_medium on import",
+    );
     setText(dom.btnEmptyManual, strings.emptyManual);
     setText(dom.btnEmptySessions, strings.emptySessions);
     setText(dom.tabRendered, strings.tabRendered);
@@ -400,8 +420,10 @@ export function initApp(): void {
     const title = conv.title.trim() || strings.untitled;
     setText(dom.docTitle, title);
     dom.docTitle.title = title;
+    dom.docTitle.hidden = conv.stats.headingCount > 0;
     setText(dom.docBadge, formatName(conv.source.format));
     const parseMs = parseTimings ? parseTimings.totalMs.toFixed(2) : "0";
+    dom.docMeta.hidden = true;
     setText(dom.docMeta, `${strings.metaSource} ${conv.source.adapter} · ${parseMs} ms`);
     const subParts = [
       strings.metaMessages(conv.messages.length),
@@ -409,16 +431,26 @@ export function initApp(): void {
       strings.metaWords(conv.stats.wordCount),
     ];
     if (conv.stats.codeBlockCount) {
-      subParts.push(locale === "zh" ? `${conv.stats.codeBlockCount} 代码块` : `${conv.stats.codeBlockCount} code`);
+      subParts.push(
+        locale === "zh"
+          ? `${conv.stats.codeBlockCount} 代码块`
+          : `${conv.stats.codeBlockCount} code`,
+      );
     }
     if (conv.stats.mathCount) {
-      subParts.push(locale === "zh" ? `${conv.stats.mathCount} 公式` : `${conv.stats.mathCount} math`);
+      subParts.push(
+        locale === "zh" ? `${conv.stats.mathCount} 公式` : `${conv.stats.mathCount} math`,
+      );
     }
     if (conv.stats.mermaidCount) {
-      subParts.push(locale === "zh" ? `${conv.stats.mermaidCount} 图表` : `${conv.stats.mermaidCount} diagrams`);
+      subParts.push(
+        locale === "zh" ? `${conv.stats.mermaidCount} 图表` : `${conv.stats.mermaidCount} diagrams`,
+      );
     }
     if (conv.stats.imageCount) {
-      subParts.push(locale === "zh" ? `${conv.stats.imageCount} 图片` : `${conv.stats.imageCount} images`);
+      subParts.push(
+        locale === "zh" ? `${conv.stats.imageCount} 图片` : `${conv.stats.imageCount} images`,
+      );
     }
     setText(dom.docSubmeta, subParts.join(" · "));
     document.title = `${title} · chat-exportable`;
@@ -475,7 +507,104 @@ export function initApp(): void {
 
   // ---------- Parsing & rendering ----------
 
-  async function handleInput(raw: RawClipboardInput): Promise<boolean> {
+  let formats = new Map<string, string>();
+  let inspectionError = "";
+  function inspectUnsupported(types: Map<string, string>) {
+    formats = types;
+    inspectionError = strings.toastEmptyPaste;
+    showToast(inspectionError);
+  }
+  function refreshInspector() {
+    const select = el<HTMLSelectElement>("inspect-mime");
+    select.replaceChildren(...Array.from(formats.keys(), (key) => new Option(key, key)));
+    el("inspect-raw").textContent = formats.get(select.value) ?? "";
+    const paths: string[] = [];
+    for (const m of conversation?.messages ?? [])
+      walkBlocks(m.blocks, (b) => {
+        if (b.type === "semantic")
+          paths.push(
+            [m.id, b.source, b.rule, b.kind, b.level, b.missing].filter(Boolean).join(" · "),
+          );
+        else if (["mermaid", "math", "table"].includes(b.type)) paths.push(m.id + " · " + b.type);
+      });
+    el("inspect-summary").textContent =
+      inspectionError || [conversation?.source.adapter, ...paths].join("\n");
+    el<HTMLButtonElement>("inspect-save").disabled = !formats.size;
+    el<HTMLButtonElement>("inspect-redact").disabled = !formats.size || !!inspectionError;
+  }
+  el("inspect-mime").addEventListener("change", () => {
+    el("inspect-raw").textContent = formats.get(el<HTMLSelectElement>("inspect-mime").value) ?? "";
+  });
+  for (const redacted of [false, true]) {
+    el(redacted ? "inspect-redact" : "inspect-save").addEventListener("click", async () => {
+      const message = redacted
+        ? locale === "zh"
+          ? "只导出合成的结构夹具？"
+          : "Save synthetic structure only?"
+        : locale === "zh"
+          ? "原始样本可能包含对话、令牌和个人信息。确认仅保存到本机？"
+          : "Raw data may include secrets and private conversations. Save locally?";
+      if (!(await askConfirm(message))) return;
+      // Never include arbitrary MIME names, attributes, links, code or user strings in fixtures.
+      const fixture = {
+        provenance: "synthetic",
+        capturedAt: null,
+        html: conversation?.messages
+          .map(
+            (m) =>
+              "<section>" +
+              m.blocks
+                .map((b) =>
+                  b.type === "heading"
+                    ? "<h2>Heading</h2>"
+                    : b.type === "table"
+                      ? "<table><tr><td>Cell</td></tr></table>"
+                      : b.type === "code"
+                        ? "<pre>Code</pre>"
+                        : "<p>Text</p>",
+                )
+                .join("") +
+              "</section>",
+          )
+          .join(""),
+      };
+      downloadFile({
+        filename: redacted ? "fixture.json" : "private-sample.json",
+        mime: "application/json",
+        content: JSON.stringify(redacted ? fixture : Object.fromEntries(formats), null, 2),
+      });
+    });
+  }
+  el("recover-layout").addEventListener("change", () => {
+    const raw = conversation?.source.raw;
+    if (raw && (raw.html || raw.text)) void handleInput(raw, formats);
+  });
+  const picker = el<HTMLInputElement>("local-file");
+  el("btn-file").addEventListener("click", () => picker.click());
+  picker.addEventListener("change", async () => {
+    const file = picker.files?.[0];
+    picker.value = "";
+    if (!file) return;
+    if (file.size > 4 * LIMITS.maxHtmlChars) {
+      showToast(strings.errorGeneric);
+      return;
+    }
+    const content = await file.text();
+    await handleInput(
+      /\.html?$/i.test(file.name) ? { html: content, text: "" } : { html: "", text: content },
+    );
+  });
+  async function handleInput(
+    raw: RawClipboardInput,
+    types = new Map<string, string>(),
+  ): Promise<boolean> {
+    formats = types;
+    inspectionError = "";
+    if (raw.html && raw.html.length <= LIMITS.maxHtmlChars) formats.set("text/html", raw.html);
+    if (raw.text && raw.text.length <= LIMITS.maxTextChars) formats.set("text/plain", raw.text);
+    el("inspect-raw").textContent = "";
+    el("inspect-summary").textContent = "";
+    dom.irPre.textContent = "";
     if (!raw.html.trim() && !raw.text.trim()) {
       showToast(strings.toastEmptyPaste);
       if (!conversation) showEmptyError(strings.errorEmpty);
@@ -483,9 +612,32 @@ export function initApp(): void {
     }
     let result: ParseResult;
     try {
-      result = buildConversation(raw);
+      result = buildConversation(raw, {
+        recoverLayout: el<HTMLInputElement>("recover-layout").checked,
+      });
+      if (el<HTMLInputElement>("clean-tracking").checked) {
+        for (const message of result.conversation.messages)
+          walkBlocks(message.blocks, (b) => {
+            if (b.type === "paragraph" || b.type === "heading")
+              for (const node of b.children) {
+                if (node.type !== "link" || !/^https?:/.test(node.href)) continue;
+                const [base, fragment] = node.href.split(/#(.*)/s);
+                const q = base.indexOf("?");
+                if (q < 0) continue;
+                const params = base.slice(q + 1).split("&");
+                const kept = params.filter((s) => !/^utm_(?:medium|source|campaign)=/i.test(s));
+                if (kept.length !== params.length)
+                  node.href =
+                    base.slice(0, q) +
+                    (kept.length ? "?" + kept.join("&") : "") +
+                    (fragment === undefined ? "" : "#" + fragment);
+              }
+          });
+      }
     } catch (error) {
-      const message = error instanceof InputLimitError ? limitErrorMessage(error) : strings.errorGeneric;
+      const message =
+        error instanceof InputLimitError ? limitErrorMessage(error) : strings.errorGeneric;
+      inspectionError = message;
       if (conversation) showToast(message);
       else showEmptyError(message);
       return false;
@@ -520,11 +672,12 @@ export function initApp(): void {
   async function renderCurrent(): Promise<void> {
     if (!conversation) return;
     const conv = conversation;
-    const seq = (renderSeq += 1);
+    renderSeq += 1;
+    const seq = renderSeq;
     destroySearch();
     dom.article.setAttribute("aria-busy", "true");
     dom.article.setAttribute("lang", locale === "zh" ? "zh-CN" : "en");
-    let result;
+    let result: Awaited<ReturnType<typeof renderConversationInto>>;
     try {
       result = await renderConversationInto(dom.article, conv, {
         mode: "app",
@@ -538,6 +691,9 @@ export function initApp(): void {
     if (seq !== renderSeq) return;
     renderTimings = result.timings;
     renderIssues = result.issues;
+    for (const issue of renderIssues.list()) {
+      if (!conv.diagnostics.some((d) => d.code === issue.code)) conv.diagnostics.push(issue);
+    }
     dom.article.removeAttribute("aria-busy");
     populateToc();
     updateReadingActions();
@@ -551,6 +707,10 @@ export function initApp(): void {
     renderSeq += 1;
     closeSearch();
     conversation = null;
+    formats.clear();
+    inspectionError = "";
+    refreshInspector();
+    dom.irPre.textContent = "";
     parseTimings = null;
     renderTimings = null;
     renderIssues = new DiagnosticsCollector();
@@ -650,7 +810,10 @@ export function initApp(): void {
       return;
     }
     const total = state.total >= LIMITS.maxSearchHits ? `${state.total}+` : String(state.total);
-    setText(dom.searchCount, strings.searchCount(state.current + 1, state.total) + (total.endsWith("+") ? "+" : ""));
+    setText(
+      dom.searchCount,
+      strings.searchCount(state.current + 1, state.total) + (total.endsWith("+") ? "+" : ""),
+    );
   }
 
   function expandCollapsedForSearch(): void {
@@ -785,7 +948,10 @@ export function initApp(): void {
     ];
     addRow(strings.diagStats, statsParts.join(" · "));
     dom.diagGrid.replaceChildren(grid);
-    renderDiagnosticList(dom.diagParseList, conv.diagnostics);
+    renderDiagnosticList(
+      dom.diagParseList,
+      conv.diagnostics.filter((d) => !renderIssues.list().some((r) => r.code === d.code)),
+    );
     renderDiagnosticList(dom.diagRenderList, renderIssues.list());
   }
 
@@ -869,7 +1035,10 @@ export function initApp(): void {
       button.tabIndex = active ? 0 : -1;
       panel.hidden = !active;
     }
-    if (tab === "diagnostics") renderDiagnostics();
+    if (tab === "diagnostics") {
+      renderDiagnostics();
+      refreshInspector();
+    }
   }
 
   function openInfo(tab: InfoTab = "guide"): void {
@@ -917,7 +1086,8 @@ export function initApp(): void {
     dom.sessionsCount.hidden = count === 0;
     dom.sessionsCount.textContent = String(count);
     dom.btnEmptySessions.hidden = count === 0;
-    dom.btnEmptySessions.textContent = count > 0 ? `${strings.emptySessions} (${count})` : strings.emptySessions;
+    dom.btnEmptySessions.textContent =
+      count > 0 ? `${strings.emptySessions} (${count})` : strings.emptySessions;
   }
 
   function sessionsDialogIsOpen(): boolean {
@@ -980,7 +1150,11 @@ export function initApp(): void {
       return;
     }
     dom.sessionsDialog.close();
+    formats.clear();
+    inspectionError = "";
+    dom.irPre.textContent = "";
     await setConversation(restored.result);
+    refreshInspector();
     showToast(restored.rawHtmlMissing ? strings.toastRestoredNoHtml : strings.toastLoaded);
   }
 
@@ -1108,7 +1282,23 @@ export function initApp(): void {
           const items = await navigator.clipboard.read();
           let html = "";
           let text = "";
-          for (const item of items) {
+          const types = new Map<string, string>();
+          for (const item of items.slice(0, 8)) {
+            for (const type of item.types.slice(0, 32)) {
+              types.set(type, "");
+              if (type === "text/html" || type === "text/plain") continue;
+              try {
+                const blob = await item.getType(type);
+                types.set(
+                  type,
+                  blob.size <= 1000000 && /^(text\/|application\/json)/.test(type)
+                    ? await blob.text()
+                    : blob.size + " B",
+                );
+              } catch {
+                types.set(type, "—");
+              }
+            }
             if (!html && item.types.includes("text/html")) {
               try {
                 html = await (await item.getType("text/html")).text();
@@ -1125,9 +1315,10 @@ export function initApp(): void {
             }
           }
           if (html.trim() || text.trim()) {
-            await handleInput({ html, text });
+            await handleInput({ html, text }, types);
             return;
           }
+          if (types.size) inspectUnsupported(types);
         } catch {
           // fall through to readText or manual dialog
         }
@@ -1140,6 +1331,7 @@ export function initApp(): void {
             return;
           }
           showToast(strings.toastEmptyPaste);
+          openPasteDialog();
           return;
         } catch {
           // fall through to manual dialog
@@ -1169,9 +1361,18 @@ export function initApp(): void {
     if (!data) return;
     const html = data.getData("text/html") || "";
     const text = data.getData("text/plain") || "";
-    if (!html.trim() && !text.trim()) return;
+    const types = new Map<string, string>();
+    for (const type of Array.from(data.types ?? []).slice(0, 32)) {
+      if (type === "text/html" || type === "text/plain") continue;
+      const value = data.getData(type);
+      types.set(type, value.length <= 1000000 ? value : "…");
+    }
+    if (!html.trim() && !text.trim()) {
+      if (types.size) inspectUnsupported(types);
+      return;
+    }
     event.preventDefault();
-    void handleInput({ html, text });
+    void handleInput({ html, text }, types);
   });
 
   document.addEventListener("keydown", (event) => {
@@ -1198,7 +1399,11 @@ export function initApp(): void {
 
   document.addEventListener("click", (event) => {
     const target = event.target as Node;
-    if (!dom.exportMenu.hidden && !dom.exportMenu.contains(target) && !dom.btnExport.contains(target)) {
+    if (
+      !dom.exportMenu.hidden &&
+      !dom.exportMenu.contains(target) &&
+      !dom.btnExport.contains(target)
+    ) {
       dom.exportMenu.hidden = true;
       dom.btnExport.setAttribute("aria-expanded", "false");
     }
@@ -1231,6 +1436,7 @@ export function initApp(): void {
     });
   }
 
+  dom.skipLink.addEventListener("click", () => el("main").focus());
   dom.btnInfo.addEventListener("click", () => openInfo("guide"));
   dom.btnToc.addEventListener("click", openToc);
   dom.btnSearch.addEventListener("click", () => {
@@ -1276,7 +1482,9 @@ export function initApp(): void {
 
   for (const menu of [dom.exportMenu, dom.moreMenu]) {
     menu.addEventListener("keydown", (event) => {
-      const items = Array.from(menu.querySelectorAll<HTMLButtonElement>(".menu-item:not(:disabled)"));
+      const items = Array.from(
+        menu.querySelectorAll<HTMLButtonElement>(".menu-item:not(:disabled)"),
+      );
       if (!items.length) return;
       const index = items.indexOf(document.activeElement as HTMLButtonElement);
       if (event.key === "ArrowDown") {
@@ -1302,13 +1510,7 @@ export function initApp(): void {
     });
   }
 
-  dom.emptyView.addEventListener("click", (event) => {
-    const target = event.target as Element | null;
-    if (target?.closest("#btn-paste")) void pasteFromClipboard();
-    else if (target?.closest("#btn-empty-manual")) openPasteDialog();
-    else if (target?.closest("#btn-empty-sessions")) openSessionsDialog();
-  });
-
+  dom.btnEmptySessions.addEventListener("click", openSessionsDialog);
   dom.btnPaste.addEventListener("click", () => void pasteFromClipboard());
   dom.btnEmptyManual.addEventListener("click", openPasteDialog);
   dom.btnReplace.addEventListener("click", () => void pasteFromClipboard());
@@ -1359,7 +1561,9 @@ export function initApp(): void {
   });
 
   dom.tocList.addEventListener("click", (event) => {
-    const button = (event.target as Element | null)?.closest<HTMLButtonElement>("[data-ce-toc-target]");
+    const button = (event.target as Element | null)?.closest<HTMLButtonElement>(
+      "[data-ce-toc-target]",
+    );
     if (!button) return;
     const id = button.dataset.ceTocTarget;
     dom.tocDialog.close();
@@ -1436,7 +1640,9 @@ export function initApp(): void {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
     const order: InfoTab[] = ["guide", "diagnostics", "about"];
-    const nextIndex = (order.indexOf(infoTab) + (event.key === "ArrowRight" ? 1 : -1) + order.length) % order.length;
+    const nextIndex =
+      (order.indexOf(infoTab) + (event.key === "ArrowRight" ? 1 : -1) + order.length) %
+      order.length;
     const next = order[nextIndex];
     selectInfoTab(next);
     document.getElementById(`info-tab-${next}`)?.focus();
@@ -1470,7 +1676,9 @@ export function initApp(): void {
 
   // Sessions dialog
   dom.sessionsList.addEventListener("click", (event) => {
-    const button = (event.target as Element | null)?.closest<HTMLButtonElement>("[data-session-action]");
+    const button = (event.target as Element | null)?.closest<HTMLButtonElement>(
+      "[data-session-action]",
+    );
     if (!button) return;
     const id = button.dataset.sessionId;
     if (!id) return;
@@ -1514,6 +1722,16 @@ export function initApp(): void {
     if (offlineReady) setText(dom.statusText, strings.statusOfflineReady);
   });
 
+  let closedDetails: HTMLDetailsElement[] = [];
+  window.addEventListener("beforeprint", () => {
+    closedDetails = Array.from(
+      dom.article.querySelectorAll<HTMLDetailsElement>("details:not([open])"),
+    );
+    for (const item of closedDetails) item.open = true;
+  });
+  window.addEventListener("afterprint", () => {
+    for (const item of closedDetails) item.open = false;
+  });
   // Initial paint
   updateStaticTexts();
   showEmptyViewState();

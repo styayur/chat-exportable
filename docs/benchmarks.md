@@ -1,5 +1,28 @@
 # Benchmarks
 
+## Veracity comparison · 2026-12-21
+
+Windows x64, AMD Ryzen 7 H 255 with Radeon 780M Graphics, 22.8 GB, Node 26.14.0, Playwright 1.66.1 and Chromium 161.0.8219.4. Same machine and synthetic inputs, three paired runs. Values are medians of reported total parse + render milliseconds. Ordinary workloads used npm run bench and npm run bench:browser during development. The final rich benchmark used npm run bench:rich with a built v0.4.0 root argument and then the current build.
+
+| Workload | 10 KB old → new | 100 KB old → new | 1 MB old → new |
+| --- | --- | --- | --- |
+| jsdom Markdown | 41.72 → 41.94 | 163.82 → 172.13 | 1246.46 → 1165.53 |
+| jsdom HTML | 23.84 → 23.22 | 61.63 → 64.25 | 445.61 → 452.61 |
+| Chromium Markdown | 12.9 → 11.2 | 54.9 → 48.2 | 419.9 → 433.4 |
+
+| Chromium workload | Total ms old → new | Offline HTML bytes old → new |
+| --- | --- | --- |
+| 25 stacked charts of 24 rows | 26.1 → 52.9 | 96922 → 291542 |
+| 175054-byte leaked CSS case | 41.0 → 10.9 | 199562 → 27373 |
+| 80 display integrals | 101.7 → 115.6 | 643226 → 645914 |
+| 1500-row table | 35.7 → 39.7 | 189294 → 191982 |
+
+Chart time exceeds the 15% target. The old output only had tables. Rendering 1200 additional labeled segments plus category rows accounts for extra DOM and markup. Shared CSS classes and bounded chart sizes limit the cost. The original table stays accessible. Machine load and garbage collection affect individual measurements.
+
+Cold local preview time to the first app hook after DOMContentLoaded changed from 118 to 85.8 ms. The offline-ready event changed from 1333.5 to 185.3 ms. The new event covers the shell, with optional modules downloaded separately. Workbox initial precache went from 324 entries to 17 (1244.12 KiB). Maximum sampled JS heap across four post-render points went from 16217796 to 14061521 bytes. Transient peaks and process memory are outside this measure.
+
+## Historical Portability measurements
+
 All numbers below come from actual runs of `npm run bench` and `npm run bench:browser` on the recorded machine; none are estimated. The corpora are **synthetic** (no real ChatGPT clipboard capture was available) and mix headings, Chinese/English prose, lists, tables, inline/block math, fenced TypeScript code and blockquotes. Each tool runs 3 iterations per size and reports the median.
 
 ## Environment (both runs)
