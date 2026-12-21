@@ -57,3 +57,5 @@ Generated evidence lives outside git or in documented locations:
 - `docs/screenshots/` — UI and export screenshots.
 - `docs/releases/vX.Y.Z.md` — release notes.
 - `docs/testing.md` (this file) — describes checks; actual run outputs are reported in the final delivery report and release notes.
+
+See [CFB v2](cfb-v2.md) for formula, sampler, security, browser and performance checks.

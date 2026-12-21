@@ -82,3 +82,7 @@ Format detection ──► Adapter ──► Recovery ──► Normalization �
 - Parse timings (`detectMs`, `parseMs`, `normalizeMs`, `totalMs`) and render timings (`renderMs`, code/math/mermaid counts) are real `performance.now()` measurements surfaced in diagnostics and `window.__chatExportable.getState()`.
 - External image placeholder carries `data-ce-src` in app mode only; clicking it creates a lazy `<img referrerpolicy="no-referrer">` inside the placeholder. Export mode intentionally omits this affordance.
 - Printing uses the same rendered DOM; `document.css` contains `@media print` rules for page margins, heading breaks, table wrapping, code wrapping and colors.
+
+## Reanimation
+
+HTML math recovery runs after adapters. Interaction recovery then groups contiguous evidence within one message. Semantic blocks optionally carry [Interaction IR v1](reanimation.md). Normalization enforces a document budget. The renderer binds a validated dependency graph to native controls. Exports reuse the same evaluator for snapshots. Build preparation emits a separate, lazy offline reader from the import-free runtime source. The mobile drawer and desktop navigation share one list and stable heading IDs.

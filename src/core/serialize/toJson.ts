@@ -1,3 +1,4 @@
+import { validateModel } from "../interaction/runtime";
 import { walkBlocks } from "../ir";
 import { createDiagram } from "../geometry";
 import { semanticKinds, type SemanticBlock } from "../types";
@@ -38,7 +39,7 @@ export interface ExportedConversation {
 
 export interface ConversationExport {
   format: "chat-exportable/conversation";
-  schemaVersion: 1 | 2;
+  schemaVersion: 1 | 2 | 3;
   exportedAt: string;
   conversation: ExportedConversation;
 }
@@ -47,14 +48,16 @@ export function buildConversationExport(
   conversation: Conversation,
   exportedAt: string = new Date().toISOString(),
 ): ConversationExport {
-  let rich = false;
+  let rich = false,
+    interactive = false;
   for (const message of conversation.messages)
     walkBlocks(message.blocks, (b) => {
       if (b.type === "semantic") rich = true;
+      if (b.type === "semantic" && b.interaction) interactive = true;
     });
   return {
     format: "chat-exportable/conversation",
-    schemaVersion: rich ? 2 : 1,
+    schemaVersion: interactive ? 3 : rich ? 2 : 1,
     exportedAt,
     conversation: {
       irVersion: 1,
@@ -247,6 +250,9 @@ function validateBlocks(value: unknown, path: string): Block[] {
           source: expectString(block.source, at),
           ...(missing ? { missing } : {}),
           ...(geometry ? { geometry } : {}),
+          ...(block.interaction !== undefined
+            ? { interaction: validateModel(block.interaction) }
+            : {}),
           blocks: validateBlocks(block.blocks, at),
         };
       }
@@ -383,7 +389,8 @@ export function parseConversationJson(text: string): ConversationExport {
   if (!isRecord(raw)) fail("$", "object");
   if (raw.format !== "chat-exportable/conversation")
     fail("$.format", '"chat-exportable/conversation"');
-  if (raw.schemaVersion !== 1 && raw.schemaVersion !== 2) fail("$.schemaVersion", "1 or 2");
+  if (raw.schemaVersion !== 1 && raw.schemaVersion !== 2 && raw.schemaVersion !== 3)
+    fail("$.schemaVersion", "1, 2 or 3");
   // Bound recursive validation before descending into untrusted objects.
   const pending: [unknown, number][] = [[raw, 0]];
   while (pending.length) {

@@ -1,5 +1,6 @@
 import { chartRows } from "../core/recovery";
 import { createDiagram } from "../core/geometry";
+import { mount } from "../core/interaction/runtime";
 import type { RenderLabels, RenderMode } from "./labels";
 import { getRenderLabels } from "./labels";
 import { DiagnosticsCollector } from "../core/diagnostics";
@@ -316,6 +317,12 @@ function renderBlock(
     case "semantic": {
       const box = make(doc, "div", "ce-rich ce-" + block.kind);
       box.dataset.recovery = block.kind + ":" + block.level;
+      if (block.interaction) {
+        const root = make(doc, "div");
+        mount(root, block.interaction, ctx.mode === "app", ctx.locale === "zh");
+        if (ctx.mode === "export") root.dataset.ceWidget = "";
+        box.append(root);
+      }
       if (block.geometry) {
         const svg = createDiagram(doc, block.geometry);
         if (svg) box.append(svg);
@@ -352,6 +359,19 @@ function renderBlock(
             });
             row.append(track, make(doc, "span", "ce-bar-values", values.join(" / ")));
             chart.append(row);
+          }
+          if (ctx.mode === "app" && rows.length > 1) {
+            const filter = make(doc, "input");
+            filter.type = "search";
+            filter.placeholder = ctx.locale === "zh" ? "筛选图表" : "Filter chart";
+            filter.setAttribute("aria-label", filter.placeholder);
+            filter.addEventListener("input", () => {
+              const query = filter.value.trim().toLowerCase();
+              chart.querySelectorAll<HTMLElement>(".ce-bar-row").forEach((row, i) => {
+                row.hidden = !rows[i][0].toLowerCase().includes(query);
+              });
+            });
+            box.append(filter);
           }
           box.append(chart);
         }

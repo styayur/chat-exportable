@@ -128,6 +128,7 @@ async function main() {
   page.on("pageerror", (error) => errors.push(String(error)));
   await page.goto(BASE_URL, { waitUntil: "networkidle" });
 
+  const version=await page.evaluate(()=>window.__chatExportable.version);
   const rows = [];
   let docIndex = 0;
   for (const size of SIZES) {
@@ -239,7 +240,7 @@ async function main() {
     process.exitCode = 1;
   }
   console.log("");
-  console.log("JSON_RESULT " + JSON.stringify({ env, rows }));
+  console.log("JSON_RESULT " + JSON.stringify({ version,env, rows }));
   process.exit(process.exitCode ?? 0);
 }
 

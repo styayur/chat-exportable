@@ -21,7 +21,7 @@ const MARKDOWN_SIGNALS: Array<{ name: string; pattern: RegExp }> = [
   { name: "table", pattern: /(?:^|\n)[^\n]*\|[^\n]*\n[ \t]*\|?[ \t]*:?-{2,}:?[ \t]*\|/ },
   { name: "display-math", pattern: /\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]/ },
   { name: "latex-env", pattern: /\\begin\{(?:aligned|cases|[bpvVB]?matrix|equation|align|gather|multline|eqnarray)\*?\}/ },
-  { name: "inline-math", pattern: /\\\([^\n]+?\\\)|(?:^|[\s(])\$(?!\s)[^$\n]+?\$(?=$|[\s).,;:!?])/m },
+  { name: "inline-math", pattern: /\\\([\s\S]{1,6000}?\\\)|(?:^|[\s(])\$(?!\s)[^$\n]+?\$(?=$|[\s).,;:!?])/m },
   { name: "emphasis", pattern: /(?:\*\*|__)[^\n]+?(?:\*\*|__)|(?:^|[\s(])\*[^*\n]+\*(?=$|[\s).,;:!?])/m },
   { name: "link", pattern: /!?\[[^\]\n]*\]\([^)\n]+\)/ },
   { name: "inline-code", pattern: /`[^`\n]+`/ },

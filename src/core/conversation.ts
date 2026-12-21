@@ -7,6 +7,8 @@ import { detectFormat, hasMarkdownSignals } from "./detect";
 import { DiagnosticsCollector } from "./diagnostics";
 import { computeStats, deriveTitle } from "./ir";
 import { InputLimitError, LIMITS } from "./limits";
+import { recoverInteractions } from "./interaction/recover";
+import { recoverMath } from "./mathRecovery";
 import { recover } from "./recovery";
 import { normalizeMessages } from "./normalize";
 import { parseConversationJson, type ConversationExport } from "./serialize/toJson";
@@ -50,6 +52,11 @@ function tryParseJsonImport(text: string): ConversationExport | null {
     return parseConversationJson(trimmed);
   } catch (error) {
     if (error instanceof InputLimitError) throw error;
+    if (trimmed.includes('"interaction"'))
+      throw new InputLimitError(
+        "interaction-rejected",
+        "Invalid interaction JSON / 交互模型校验失败",
+      );
     return null;
   }
 }
@@ -158,8 +165,26 @@ export function buildConversation(
   } else {
     parsed = parseTextContent(text, diagnostics);
   }
-  if (options.recoverLayout !== false)
-    for (const item of parsed) item.blocks = recover(item.blocks, diagnostics);
+  const source = html || text;
+  const candidates =
+    source.includes("ce-model") ||
+    source.includes("ce-interaction") ||
+    source.includes("range ") ||
+    source.includes("number ") ||
+    source.includes("\\le") ||
+    source.includes("<=") ||
+    source.includes("≤") ||
+    Boolean(html && /<input\b|role=["']slider/i.test(html));
+  const mathCandidates =
+    html &&
+    detection.format.startsWith("html") &&
+    (html.includes("\\") || html.includes("$") || text.includes("\\"));
+  for (const item of parsed) {
+    if (mathCandidates)
+      item.blocks = recoverMath(item.blocks, parsed.length === 1 ? text : "", diagnostics);
+    if (candidates) item.blocks = recoverInteractions(item.blocks, diagnostics);
+    if (options.recoverLayout !== false) item.blocks = recover(item.blocks, diagnostics);
+  }
   const t2 = now();
 
   const messages = normalizeMessages(parsed, diagnostics);

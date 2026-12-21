@@ -7,7 +7,7 @@ import { chromium } from "@playwright/test";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = process.env.CE_SITE_URL || "https://styayur.github.io/chat-exportable/";
-const EXPECTED_VERSION = process.env.CE_EXPECTED_VERSION || "0.5.0";
+const EXPECTED_VERSION = process.env.CE_EXPECTED_VERSION || "0.6.0";
 const FIXTURES = path.join(ROOT, "tests", "fixtures");
 
 const results = [];

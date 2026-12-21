@@ -75,6 +75,7 @@ function transformMathSegment(segment: string): string {
 }
 
 function escapeCurrencyPairs(text: string): string {
+  if(text.includes("${")||text.includes("/$"))text=text.replace(/(?<!\\)\$(?=\{[\w.]+\})|(?<=\/)\$(?=[,.\s]|$)/g,"\\$");
   // "$5 to $10" is a price range, not inline math. Keep both dollars literal.
   return text.replace(
     /(?<!\\)\$(?=\d[\d,.]*(?:\s|[A-Za-z]))([^$\n]*?)(?<!\\)\$(?=\d)/g,

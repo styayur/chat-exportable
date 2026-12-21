@@ -2,6 +2,14 @@
 
 All notable changes to chat-exportable are documented here. Each version corresponds to a real Git tag and GitHub Release.
 
+## [v0.6.0] — Reanimation — 2026-12-21
+
+- Persistent desktop contents and a mobile drawer with heading tracking.
+- Split HTML math recovery, bounded formula reconstruction and discrete replay.
+- Interactive HTML with an offline project reader. Script-free archives remain the default.
+- Schema 3, CFB v2, manual sampler preview and versioned offline cache.
+- [Usage and limitations](docs/reanimation.md) · [Performance](docs/cfb-v2.md)
+
 ## [v0.5.0] — Veracity — 2026-12-21
 
 - Recover grouped metrics, explicit comparisons, citations, static controls, supported geometry and data-backed charts. Preserve partial labels with diagnostics.

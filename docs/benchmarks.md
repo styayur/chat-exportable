@@ -74,3 +74,5 @@ Notes:
 - Built `dist/` on disk: **7.15 MiB** (includes the full PWA precache: app shell, KaTeX fonts/CSS, and all Shiki language chunks + Mermaid renderer chunks so offline rendering does not depend on an online lazy fetch).
 - `dist/sw.js` Workbox precache manifest: 324 entries, ~7.1 MiB (7288.69 KiB) (from the `npm run build` log of this build).
 - `renderer` and language chunks are still split by Vite for first-load efficiency; the service worker precaches them after first visit.
+
+See [v0.6.0 measurements and gate](cfb-v2.md).

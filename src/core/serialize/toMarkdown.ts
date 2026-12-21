@@ -1,3 +1,4 @@
+import {snapshot} from "../interaction/runtime";
 import { roleLabel } from "../ir";
 import type { Block, Conversation, Inline, Message } from "../types";
 
@@ -226,6 +227,7 @@ function blockToMarkdown(block: Block): string {
     case "list":
       return listToMarkdown(block);
     case "semantic": {
+      if(block.interaction)return [blocksToMarkdown(block.blocks),"> "+escapeText(snapshot(block.interaction),false)].filter(Boolean).join("\n\n");
       const note = block.geometry ? "SVG → HTML / JSON" : block.missing;
       return [blocksToMarkdown(block.blocks), note ? "> " + escapeText(note, false) : ""].filter(Boolean).join("\n\n");
     }

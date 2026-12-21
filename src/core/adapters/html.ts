@@ -1,3 +1,4 @@
+import { validateModel } from "../interaction/runtime";
 import { DiagnosticsCollector } from "../diagnostics";
 import { group, chartRows } from "../recovery";
 import { readGeometry } from "../geometry";
@@ -644,13 +645,18 @@ function flowFromChildren(parent: Node, state: HtmlConvertState, depth: number):
         (inputType === "range" ||
           inputType === "number" ||
           (inputType === "checkbox" && !el.closest("li")))) ||
-      (el.getAttribute("role") === "slider" && !SKIP_TAGS.has(tag) && tag !== "svg") ||
+      ((el.getAttribute("role") === "slider" ||
+        (el.getAttribute("role") === "switch" &&
+          ["true", "false"].includes(el.getAttribute("aria-checked") ?? ""))) &&
+        !SKIP_TAGS.has(tag) &&
+        tag !== "svg") ||
       tag === "canvas"
     ) {
       if (hasHiddenMarker(el)) continue;
       flush();
       const fields = [
         "aria-label",
+        "aria-checked",
         "aria-valuetext",
         "aria-valuenow",
         "aria-valuemin",
@@ -668,7 +674,46 @@ function flowFromChildren(parent: Node, state: HtmlConvertState, depth: number):
       const blocks = flowFromChildren(el, state, depth + 1);
       if (fields.length)
         blocks.unshift(makeParagraph([{ type: "text", value: fields.join(" · ") }]));
-      out.push(group("snapshot", blocks, "control-attributes", inputType || tag, missing));
+      const snapshot = group("snapshot", blocks, "control-attributes", inputType || tag, missing);
+      if (tag !== "canvas") {
+        const checkbox = inputType === "checkbox" || el.getAttribute("role") === "switch";
+        const number = (name: string, aria: string) => {
+          const s = el.getAttribute(name) ?? el.getAttribute("aria-value" + aria);
+          return s?.trim() ? Number(s) : NaN;
+        };
+        const value = checkbox
+          ? Number(el.hasAttribute("checked") || el.getAttribute("aria-checked") === "true")
+          : number("value", "now");
+        try {
+          snapshot.interaction = validateModel({
+            version: 1,
+            evidence: fields.join(" · ") || "checkbox",
+            loss: "State only / 仅控件状态，未知原始逻辑",
+            outputs: [],
+            controls: [
+              {
+                id: el.getAttribute("aria-label") || el.getAttribute("name") || "value",
+                kind: checkbox
+                  ? inputType === "checkbox"
+                    ? "checkbox"
+                    : "switch"
+                  : inputType === "number"
+                    ? "number"
+                    : "range",
+                min: checkbox ? 0 : number("min", "min"),
+                max: checkbox ? 1 : number("max", "max"),
+                step: checkbox ? 1 : number("step", "step"),
+                initial: value,
+                value,
+              },
+            ],
+          });
+          state.diagnostics.info("interaction-state", "I1 · 控件状态");
+        } catch {
+          /* Incomplete controls remain static with snapshot-partial. */
+        }
+      }
+      out.push(snapshot);
       continue;
     }
     if (shouldSkipElement(el, state)) continue;

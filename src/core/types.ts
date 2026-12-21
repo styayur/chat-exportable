@@ -199,6 +199,7 @@ export interface SemanticBlock {
   missing?: string;
   blocks: Block[];
   geometry?: string;
+  interaction?: import("./interaction/runtime").Model;
 }
 
 export type Block =

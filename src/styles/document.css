@@ -1203,3 +1203,14 @@ h6.ce-heading {
   .ce-doc .ce-table { table-layout:fixed; width:100%; min-width:0; overflow-wrap:anywhere; }
   .ce-doc .ce-table-wrap { overflow:visible; }
 }
+
+.ce-bar-row[hidden]{display:none}
+.ce-interaction {display:grid;gap:.6rem;grid-template-columns:minmax(0,1fr);font-variant-numeric:tabular-nums;break-inside:avoid}
+.ce-interaction small {color:var(--muted);font-size:.84em}
+.ce-interaction label {margin-inline:.5em;cursor:pointer}
+.ce-interaction input {accent-color:var(--accent);vertical-align:middle;max-width:78%}
+.ce-interaction input[type=range] {width:26rem}
+.ce-interaction svg {display:block;width:min(100%,320px);margin:auto;color:var(--accent)}
+.ce-interaction button,.ce-tab {justify-self:start;border:1px solid var(--line);border-radius:6px;background:transparent;padding:.35rem .8rem;color:var(--ink);cursor:pointer}
+.ce-tab:has(:checked) {background:var(--accent-soft)}
+@media print {.ce-interaction button,.ce-interaction label {display:none}}

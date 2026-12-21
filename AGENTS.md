@@ -27,7 +27,7 @@ chat-exportable is a local-first Vue-free static web app (TypeScript + Vite) tha
 - Treat all pasted input as untrusted. Never inject unsanitized HTML: use `sanitizeHref`, `sanitizeMathHtml`, `sanitizeHighlightHtml`, `sanitizeMermaidSvg`, or text nodes/DOM APIs.
 - No execution of pasted JavaScript, no event handler attributes, no `<script>`/`<iframe>`/`<object>`/`<embed>`/`<form>` from input, no raw SVG from input.
 - Remote resources are never fetched automatically. Remote images render as placeholders; only the explicit “load image” click creates an `<img>` with `referrerPolicy="no-referrer"`. Fonts/styles must not be loaded from remote origins.
-- Offline HTML exports: inline CSS only, no scripts, no external subresource `src`, CSP `default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'`, and `assertSafeExportTree` must pass.
+- Archive HTML exports: inline CSS only, no scripts, no external subresource `src`, CSP `default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'`, and `assertSafeExportTree` must pass.
 - Respect `LIMITS` in `src/core/limits.ts`; large/hostile inputs must degrade or throw `InputLimitError`, not hang.
 - Do not add analytics, telemetry, remote fonts, CDNs, or backend calls. The app CSP (`vite.config.ts`) forbids scripts from other origins and network connections except self.
 
@@ -47,5 +47,7 @@ chat-exportable is a local-first Vue-free static web app (TypeScript + Vite) tha
 ## Release process
 
 - Versions follow SemVer; every version gets a real tag (`vX.Y.Z`), release notes in `docs/releases/vX.Y.Z.md`, a GitHub Release with built site assets, and passing CI.
-- `v0.4.0` is the latest stable release. Never move or delete a published tag; if a release pipeline fails after tagging, fix forward with a new patch/minor version.
+- Keep the current GitHub Latest stable until the new release passes all gates. Never move or delete a published tag; if a release pipeline fails after tagging, fix forward with a new patch/minor version.
 - GitHub Pages deploys from `main` via Actions (`pages` build type); production must match the final release commit.
+
+Interactive HTML must preserve the archive audit and only run the project reader with nonce CSP. Never include input in script source. See docs/reanimation.md.
