@@ -224,7 +224,7 @@ describe("JSON serialization and round-trip", () => {
   it("rejects malformed JSON with clear errors", () => {
     expect(() => parseConversationJson("not json")).toThrow(/Invalid conversation JSON/);
     expect(() =>
-      parseConversationJson(JSON.stringify({ format: "chat-exportable/conversation", schemaVersion: 2 })),
+      parseConversationJson(JSON.stringify({ format: "chat-exportable/conversation", schemaVersion: 3 })),
     ).toThrow(/schemaVersion/);
     expect(() =>
       parseConversationJson(

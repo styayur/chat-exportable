@@ -7,6 +7,7 @@ import { detectFormat, hasMarkdownSignals } from "./detect";
 import { DiagnosticsCollector } from "./diagnostics";
 import { computeStats, deriveTitle } from "./ir";
 import { InputLimitError, LIMITS } from "./limits";
+import { recover } from "./recovery";
 import { normalizeMessages } from "./normalize";
 import { parseConversationJson, type ConversationExport } from "./serialize/toJson";
 import type {
@@ -25,10 +26,7 @@ function roundMs(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-function parseMarkdownMessage(
-  text: string,
-  diagnostics: DiagnosticsCollector,
-): ParsedMessage[] {
+function parseMarkdownMessage(text: string, diagnostics: DiagnosticsCollector): ParsedMessage[] {
   diagnostics.info("markdown-detected", "Markdown syntax signals found; parsed as Markdown.");
   const htmlState = createHtmlState(diagnostics, document);
   const blocks = markdownToBlocks(text, createMarkdownContext(diagnostics, htmlState));
@@ -50,12 +48,16 @@ function tryParseJsonImport(text: string): ConversationExport | null {
   if (!trimmed.startsWith("{") || !trimmed.includes("chat-exportable/conversation")) return null;
   try {
     return parseConversationJson(trimmed);
-  } catch {
+  } catch (error) {
+    if (error instanceof InputLimitError) throw error;
     return null;
   }
 }
 
-export function buildConversation(input: RawClipboardInput): ParseResult {
+export function buildConversation(
+  input: RawClipboardInput,
+  options: { recoverLayout?: boolean } = {},
+): ParseResult {
   const html = typeof input.html === "string" ? input.html : "";
   const text = typeof input.text === "string" ? input.text : "";
 
@@ -125,6 +127,12 @@ export function buildConversation(input: RawClipboardInput): ParseResult {
   const detection = detectFormat({ html, text });
   const t1 = now();
   const diagnostics = new DiagnosticsCollector();
+  if (/[^\P{Cc}\t\n\r]/u.test(html || text)) {
+    diagnostics.warn(
+      "control-characters",
+      "输入含控制字符，浏览器解析或规范化可能删除或替换这些字符。",
+    );
+  }
   let parsed: ParsedMessage[] = [];
 
   if (detection.format === "html-chatgpt") {
@@ -150,6 +158,8 @@ export function buildConversation(input: RawClipboardInput): ParseResult {
   } else {
     parsed = parseTextContent(text, diagnostics);
   }
+  if (options.recoverLayout !== false)
+    for (const item of parsed) item.blocks = recover(item.blocks, diagnostics);
   const t2 = now();
 
   const messages = normalizeMessages(parsed, diagnostics);

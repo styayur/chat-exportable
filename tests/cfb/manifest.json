@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "synthetic": {
+    "file": "expected.json",
+    "provenance": "Synthetic input with manually specified reference fields",
+    "license": "MIT",
+    "capturedAt": null,
+    "sha256": "dc0e2724657fbb4db7279c26d1505612f797e809232259545303196c2d27b65d"
+  },
+  "standards": {
+    "url": "https://spec.commonmark.org/0.31.2/spec.json",
+    "license": "CC BY-SA 4.0",
+    "sha256": "d431b29d97b6f73e69d547109cf5081578fac931e72afe95639ebe766c1b2a20"
+  },
+  "datasets": {
+    "url": "https://huggingface.co/datasets/allenai/WildChat-1M",
+    "revision": "f12f35c1a0a6084770f68fa40a6167d36b1984e1",
+    "license": "ODC-BY",
+    "sha256": "b4ea8cb41ddcafeda356abf473d8d35ee0541ede37b034283abd8cd339a6eb41",
+    "capturedAt": "2026-12-21",
+    "provenance": "Local text-only projection, synthetic role wrapper. No dataset distributed."
+  },
+  "captures": []
+}

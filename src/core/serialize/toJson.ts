@@ -1,3 +1,7 @@
+import { walkBlocks } from "../ir";
+import { createDiagram } from "../geometry";
+import { semanticKinds, type SemanticBlock } from "../types";
+import { LIMITS, InputLimitError } from "../limits";
 import type {
   Align,
   Block,
@@ -34,7 +38,7 @@ export interface ExportedConversation {
 
 export interface ConversationExport {
   format: "chat-exportable/conversation";
-  schemaVersion: 1;
+  schemaVersion: 1 | 2;
   exportedAt: string;
   conversation: ExportedConversation;
 }
@@ -43,9 +47,14 @@ export function buildConversationExport(
   conversation: Conversation,
   exportedAt: string = new Date().toISOString(),
 ): ConversationExport {
+  let rich = false;
+  for (const message of conversation.messages)
+    walkBlocks(message.blocks, (b) => {
+      if (b.type === "semantic") rich = true;
+    });
   return {
     format: "chat-exportable/conversation",
-    schemaVersion: 1,
+    schemaVersion: rich ? 2 : 1,
     exportedAt,
     conversation: {
       irVersion: 1,
@@ -135,7 +144,8 @@ function validateInlines(value: unknown, path: string): Inline[] {
       }
       case "image": {
         const kind = node.kind;
-        if (kind !== "remote" && kind !== "data" && kind !== "blocked") fail(`${at}.kind`, "image kind");
+        if (kind !== "remote" && kind !== "data" && kind !== "blocked")
+          fail(`${at}.kind`, "image kind");
         const title = expectOptionalString(node.title, `${at}.title`);
         return {
           type: "image",
@@ -176,7 +186,7 @@ function validateInlines(value: unknown, path: string): Inline[] {
           children: validateInlines(node.children, `${at}.children`),
         };
       default:
-        fail(`${at}.type`, "known inline type");
+        return fail(`${at}.type`, "known inline type");
     }
   });
 }
@@ -220,6 +230,26 @@ function validateBlocks(value: unknown, path: string): Block[] {
           items,
         };
       }
+      case "semantic": {
+        const kind = expectString(block.kind, at) as SemanticBlock["kind"];
+        const level = block.level;
+        if (!semanticKinds.includes(kind)) fail(at, "semantic kind");
+        if (level !== "exact" && level !== "reconstructed" && level !== "partial")
+          fail(at, "recovery level");
+        const missing = expectOptionalString(block.missing, at);
+        const geometry = expectOptionalString(block.geometry, at);
+        if (geometry && !createDiagram(document, geometry)) fail(at, "safe diagram");
+        return {
+          type,
+          kind,
+          level,
+          rule: expectString(block.rule, at),
+          source: expectString(block.source, at),
+          ...(missing ? { missing } : {}),
+          ...(geometry ? { geometry } : {}),
+          blocks: validateBlocks(block.blocks, at),
+        };
+      }
       case "blockquote":
         return { type: "blockquote", blocks: validateBlocks(block.blocks, `${at}.blocks`) };
       case "code": {
@@ -253,27 +283,33 @@ function validateBlocks(value: unknown, path: string): Block[] {
         const rows: TableRow[] = expectArray(block.rows, `${at}.rows`).map((row, rowIndex) => {
           const rowAt = `${at}.rows[${rowIndex}]`;
           if (!isRecord(row)) fail(rowAt, "table row object");
-          const cells: TableCell[] = expectArray(row.cells, `${rowAt}.cells`).map((cell, cellIndex) => {
-            const cellAt = `${rowAt}.cells[${cellIndex}]`;
-            if (!isRecord(cell)) fail(cellAt, "table cell object");
-            const colspan =
-              cell.colspan === undefined ? undefined : expectNumber(cell.colspan, `${cellAt}.colspan`);
-            const rowspan =
-              cell.rowspan === undefined ? undefined : expectNumber(cell.rowspan, `${cellAt}.rowspan`);
-            return {
-              header: expectBoolean(cell.header, `${cellAt}.header`),
-              align: validateAlign(cell.align, `${cellAt}.align`),
-              ...(colspan !== undefined ? { colspan } : {}),
-              ...(rowspan !== undefined ? { rowspan } : {}),
-              blocks: validateBlocks(cell.blocks, `${cellAt}.blocks`),
-            };
-          });
+          const cells: TableCell[] = expectArray(row.cells, `${rowAt}.cells`).map(
+            (cell, cellIndex) => {
+              const cellAt = `${rowAt}.cells[${cellIndex}]`;
+              if (!isRecord(cell)) fail(cellAt, "table cell object");
+              const colspan =
+                cell.colspan === undefined
+                  ? undefined
+                  : expectNumber(cell.colspan, `${cellAt}.colspan`);
+              const rowspan =
+                cell.rowspan === undefined
+                  ? undefined
+                  : expectNumber(cell.rowspan, `${cellAt}.rowspan`);
+              return {
+                header: expectBoolean(cell.header, `${cellAt}.header`),
+                align: validateAlign(cell.align, `${cellAt}.align`),
+                ...(colspan !== undefined ? { colspan } : {}),
+                ...(rowspan !== undefined ? { rowspan } : {}),
+                blocks: validateBlocks(cell.blocks, `${cellAt}.blocks`),
+              };
+            },
+          );
           return { header: expectBoolean(row.header, `${rowAt}.header`), cells };
         });
         return { type: "table", align, rows };
       }
       default:
-        fail(`${at}.type`, "known block type");
+        return fail(`${at}.type`, "known block type");
     }
   });
 }
@@ -345,8 +381,19 @@ export function parseConversationJson(text: string): ConversationExport {
     throw new Error(`Invalid conversation JSON: ${(error as Error).message}`);
   }
   if (!isRecord(raw)) fail("$", "object");
-  if (raw.format !== "chat-exportable/conversation") fail("$.format", '"chat-exportable/conversation"');
-  if (raw.schemaVersion !== 1) fail("$.schemaVersion", "1");
+  if (raw.format !== "chat-exportable/conversation")
+    fail("$.format", '"chat-exportable/conversation"');
+  if (raw.schemaVersion !== 1 && raw.schemaVersion !== 2) fail("$.schemaVersion", "1 or 2");
+  // Bound recursive validation before descending into untrusted objects.
+  const pending: [unknown, number][] = [[raw, 0]];
+  while (pending.length) {
+    const [item, depth] = pending.pop()!;
+    if (depth > LIMITS.maxDomDepth)
+      throw new InputLimitError("nesting-limit", "JSON nesting limit");
+    if (item && typeof item === "object") {
+      for (const child of Object.values(item)) pending.push([child, depth + 1]);
+    }
+  }
   const exportedAt = expectString(raw.exportedAt, "$.exportedAt");
   if (!isRecord(raw.conversation)) fail("$.conversation", "object");
   const conv = raw.conversation;
@@ -360,7 +407,7 @@ export function parseConversationJson(text: string): ConversationExport {
   );
   return {
     format: "chat-exportable/conversation",
-    schemaVersion: 1,
+    schemaVersion: raw.schemaVersion,
     exportedAt,
     conversation: {
       irVersion: 1,

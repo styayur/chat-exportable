@@ -133,7 +133,7 @@ function blockPlainForCell(block: Block): string {
       for (const li of item.items) {
         lines.push(li.blocks.map(blockPlainForCell).join(" "));
       }
-    } else if (item.type === "blockquote") {
+    } else if (item.type === "blockquote" || item.type === "semantic") {
       lines.push(item.blocks.map(blockPlainForCell).join(" "));
     } else if (item.type === "code" || item.type === "mermaid") {
       lines.push(item.code.replace(/\n/g, " "));
@@ -225,6 +225,10 @@ function blockToMarkdown(block: Block): string {
       return `${"#".repeat(block.level)} ${inlineToMarkdown(block.children)}`;
     case "list":
       return listToMarkdown(block);
+    case "semantic": {
+      const note = block.geometry ? "SVG → HTML / JSON" : block.missing;
+      return [blocksToMarkdown(block.blocks), note ? "> " + escapeText(note, false) : ""].filter(Boolean).join("\n\n");
+    }
     case "blockquote": {
       const inner = blocksToMarkdown(block.blocks);
       return inner

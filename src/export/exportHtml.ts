@@ -9,7 +9,7 @@ import documentCss from "../styles/document.css?raw";
 import tokensCss from "../styles/tokens.css?raw";
 import katexCss from "../generated/katex-inline.css?raw";
 
-export const APP_VERSION = "0.4.0";
+export const APP_VERSION = "0.5.0";
 export const EXPORT_FORMAT = "chat-exportable/offline-html";
 
 export interface OfflineHtmlOptions {

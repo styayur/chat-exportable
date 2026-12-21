@@ -185,6 +185,7 @@ test.describe("reading tools", () => {
 
     await page.reload();
     await expect(page.locator("#empty-view")).toBeVisible();
+  await page.locator("#btn-info").click();
     const emptySessions = page.locator("#btn-empty-sessions");
     await expect(emptySessions).toBeVisible();
     await expect(emptySessions).toContainText("1");
@@ -213,14 +214,14 @@ test.describe("reading tools", () => {
     await page.locator("[data-info-tab='about']").click();
     await page.locator("[data-locale='en']").click();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page.locator("#about-version-value")).toHaveText("0.4.0");
+    await expect(page.locator("#about-version-value")).toHaveText("0.5.0");
     await page.locator("[data-locale='zh']").click();
     await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
     await page.locator("[data-locale='en']").click();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page.locator("#btn-paste")).toHaveText(/Paste/i);
+    await expect(page.locator("#btn-paste")).toHaveAccessibleName(/Paste/i);
     await page.locator("#btn-info").click();
     await page.locator("[data-info-tab='about']").click();
     await page.locator("[data-locale='zh']").click();

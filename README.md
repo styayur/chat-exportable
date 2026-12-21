@@ -2,12 +2,18 @@
 
 [中文说明](./README.zh-CN.md) · [Live demo](https://styayur.github.io/chat-exportable/) · [Releases](https://github.com/styayur/chat-exportable/releases)
 
-A local-first web renderer and exporter for AI conversations. Copy an AI answer or a whole thread, open the page, press **Ctrl / ⌘ + V**, and read it as a clean, structurally complete document that you can export.
+A local-first web renderer and exporter for AI conversations. Copy an AI answer or a whole thread, open the page, press **Ctrl / ⌘ + V**, and read it as a clean document that you can export.
 
 - No login, no browser extension, no AI API, no backend.
 - Your clipboard never leaves the browser tab: parsing, rendering and export all run locally.
 - No ChatGPT private endpoints are called. Pasted content is treated as untrusted input.
 - Portable exports: self-contained offline HTML, standard Markdown, structured JSON, and print-to-PDF.
+
+## v0.5.0 · Veracity
+
+Scores, explicit comparisons, paper links, layers and timelines can be grouped from evidence in the source. Open **ⓘ → Diagnostics → Clipboard inspector** to review formats, raw text, recovery rules and missing information. Raw samples require confirmation before download. Guide offers manual paste and local import. About lets you turn grouping off, opt into tracking parameter removal or download all offline resources.
+
+Charts require explicit data. Axis ticks, unbound labels and unavailable interactions have annotated static fallbacks. See the [recovery rules and test scope](docs/veracity.md).
 
 ## Highlights
 
@@ -21,9 +27,9 @@ A local-first web renderer and exporter for AI conversations. Copy an AI answer 
 - **Local history** (opt-in): save conversations to `localStorage`, reopen or delete them individually or all at once. HTML raw source is not saved; restored records say so honestly.
 - **Exports**:
   - Self-contained offline `.html` (inline CSS, KaTeX CSS + fonts, highlighted code, sanitized Mermaid SVG; zero scripts; strict CSP; no automatic network requests).
-  - Standard `.md` and `.json` (round-trippable).
+  - Standard `.md` and `.json` (schema 1 or 2).
   - Browser print / Save as PDF with print-optimized pagination, overflow handling and colors.
-- **PWA**: installable and works offline after the first load; the UI privacy copy reflects actual browser behaviour.
+- **PWA**: the shell is available first. Mermaid and uncommon languages cache on demand.
 - **Bilingual UI** (中文 / English), system dark mode, keyboard and screen-reader affordances, mobile-friendly layout.
 
 ## Quick start
@@ -77,12 +83,13 @@ Other scripts:
 | `v0.2.0` | Fidelity | ChatGPT clipboard adapter, deterministic KaTeX/MathML extraction, tables/lists/code fidelity, Mermaid, images/attachments handling, diagnostics, raw/IR views, security hardening |
 | `v0.3.0` | Dialogue | Multi-turn roles, TOC, full-text search, collapse/copy messages, local sessions, JSON import/export, adapter interface |
 | `v0.4.0` | Portability | Self-contained offline HTML, Markdown/JSON/PDF exports, print styles, PWA offline, cross-browser tests, benchmarks, release verification and online acceptance |
+| `v0.5.0` | Veracity | Semantic recovery, math normalization, inspector, tiered offline support and CFB v1 |
 
 See [CHANGELOG.md](./CHANGELOG.md) and [docs/releases](./docs/releases) for details.
 
 ## Security and privacy
 
-All pasted content is treated as untrusted input. The pipeline strips scripts, frames, objects, forms, dangerous attributes and `javascript:`/`data:`/`vbscript:` URLs; removes raw SVG (except sanitized Mermaid output); neutralizes DOM clobbering names/ids; never evaluates pasted JavaScript; blocks remote resource loading by default; enforces input and rendering size limits; and refuses to export unsafe trees. The offline HTML export contains no scripts and a `default-src 'none'` CSP.
+All pasted content is treated as untrusted input. The pipeline strips scripts, frames, objects, forms, dangerous attributes and `javascript:`/`data:`/`vbscript:` URLs; rebuilds supported SVG primitives through a closed vocabulary and sanitizes Mermaid output; neutralizes DOM clobbering names/ids; never evaluates pasted JavaScript; blocks remote resource loading by default; enforces input and rendering size limits; and refuses to export unsafe trees. The offline HTML export contains no scripts and a `default-src 'none'` CSP.
 
 See [SECURITY.md](./SECURITY.md) and [docs/security-privacy.md](./docs/security-privacy.md) for the full threat model and privacy statement.
 

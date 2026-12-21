@@ -57,7 +57,7 @@ export function diagnosticCodes(conversation: Conversation): string[] {
 }
 
 export function createFakeHighlighter(): Highlighter {
-  const escape = (value: string): string =>
+  const escapeHtml = (value: string): string =>
     value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   return {
     supports: (lang) => resolveHighlightLang(lang) !== null,
@@ -67,7 +67,7 @@ export function createFakeHighlighter(): Highlighter {
         ? null
         : `<pre class="shiki" data-language="${lang}"><code>${code
             .split("\n")
-            .map((line) => `<span class="line">${escape(line)}</span>`)
+            .map((line) => `<span class="line">${escapeHtml(line)}</span>`)
             .join("\n")}</code></pre>`,
   };
 }

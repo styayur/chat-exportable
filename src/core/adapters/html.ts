@@ -1,5 +1,7 @@
 import { DiagnosticsCollector } from "../diagnostics";
-import { LIMITS } from "../limits";
+import { group, chartRows } from "../recovery";
+import { readGeometry } from "../geometry";
+import { InputLimitError, LIMITS } from "../limits";
 import {
   classifyAttachment,
   classifyImageSrc,
@@ -30,13 +32,25 @@ export interface HtmlConvertState {
   mediaWarned: boolean;
 }
 
-export function createHtmlState(diagnostics: DiagnosticsCollector, doc: Document): HtmlConvertState {
+export function createHtmlState(
+  diagnostics: DiagnosticsCollector,
+  doc: Document,
+): HtmlConvertState {
   return { diagnostics, doc, tableCells: 0, svgWarned: false, mediaWarned: false };
 }
 
 export function parseHtmlDocument(html: string): Document {
   const parser = new DOMParser();
-  return parser.parseFromString(html, "text/html");
+  const doc = parser.parseFromString(html, "text/html");
+  const stack: [Element, number][] = [[doc.documentElement, 0]];
+  while (stack.length) {
+    const [el, depth] = stack.pop()!;
+    if (depth > LIMITS.maxDomDepth)
+      throw new InputLimitError("nesting-limit", "HTML nesting limit");
+    for (let child = el.firstElementChild; child; child = child.nextElementSibling)
+      stack.push([child, depth + 1]);
+  }
+  return doc;
 }
 
 const SKIP_TAGS = new Set([
@@ -216,7 +230,10 @@ function extractMath(el: Element, state: HtmlConvertState): MathExtraction | nul
   } else if (isMath) {
     display = el.getAttribute("display") === "block";
     const parent = el.parentElement;
-    if (parent && (parent.classList.contains("katex-display") || tagOf(parent) === "mjx-container")) {
+    if (
+      parent &&
+      (parent.classList.contains("katex-display") || tagOf(parent) === "mjx-container")
+    ) {
       display = display || parent.classList.contains("katex-display");
     }
   } else {
@@ -233,7 +250,11 @@ function extractMath(el: Element, state: HtmlConvertState): MathExtraction | nul
   state.diagnostics.warn(
     "math-annotation-missing",
     "公式缺少可提取的 LaTeX 源码，已按可见文本保留，未推断或重写公式。",
-    isKatex ? "KaTeX without annotation" : isMjx ? "MathJax without annotation" : "MathML without annotation",
+    isKatex
+      ? "KaTeX without annotation"
+      : isMjx
+        ? "MathJax without annotation"
+        : "MathML without annotation",
   );
   return null;
 }
@@ -547,17 +568,10 @@ function paragraphBlocks(inlines: Inline[]): Block[] {
   return parts.map((children) => makeParagraph(children));
 }
 
-function flowFromChildren(
-  parent: Node,
-  state: HtmlConvertState,
-  depth: number,
-): Block[] {
+function flowFromChildren(parent: Node, state: HtmlConvertState, depth: number): Block[] {
   if (depth > LIMITS.maxNestingDepth) {
     const text = deepText(parent as Element);
-    state.diagnostics.warn(
-      "nesting-limit",
-      "内容嵌套层级过深，超出部分已降级为纯文本。",
-    );
+    state.diagnostics.warn("nesting-limit", "内容嵌套层级过深，超出部分已降级为纯文本。");
     return text ? [makeParagraph([{ type: "text", value: text }])] : [];
   }
   const out: Block[] = [];
@@ -595,6 +609,68 @@ function flowFromChildren(
       continue;
     }
 
+    const mermaidSource = el.getAttribute("data-mermaid-source")?.trim();
+    if (mermaidSource && tag === "svg" && !hasHiddenMarker(el)) {
+      flush();
+      out.push({ type: "mermaid", code: mermaidSource });
+      state.diagnostics.info("diagram-source", "优先使用图示源码，未保留备用图形与布局。");
+      continue;
+    }
+    if (tag === "svg" && !hasHiddenMarker(el)) {
+      flush();
+      const geometry = readGeometry(el);
+      const labels =
+        Array.from(el.querySelectorAll("title,text,desc"), deepText).filter(Boolean).join(" · ") ||
+        el.getAttribute("aria-label");
+      if (!geometry) shouldSkipElement(el, state);
+      if (geometry || labels) {
+        const block = group(
+          "diagram",
+          labels ? [makeParagraph([{ type: "text", value: labels }])] : [],
+          "svg-primitives",
+          "svg",
+          geometry ? undefined : "图形超出安全子集，仅保留标签。",
+          true,
+        );
+        if (geometry) block.geometry = geometry;
+        out.push(block);
+      }
+      continue;
+    }
+    if (tag === "input" && el.closest("li") && el.getAttribute("type") === "checkbox") continue;
+    const inputType = el.getAttribute("type");
+    if (
+      (tag === "input" &&
+        (inputType === "range" ||
+          inputType === "number" ||
+          (inputType === "checkbox" && !el.closest("li")))) ||
+      el.getAttribute("role") === "slider" ||
+      tag === "canvas"
+    ) {
+      if (hasHiddenMarker(el)) continue;
+      flush();
+      const fields = [
+        "aria-label",
+        "aria-valuetext",
+        "aria-valuenow",
+        "aria-valuemin",
+        "aria-valuemax",
+        "min",
+        "max",
+        "step",
+        "value",
+      ]
+        .filter((name) => el.hasAttribute(name))
+        .map((name) => name + " = " + el.getAttribute(name));
+      if (inputType === "checkbox") fields.push(el.hasAttribute("checked") ? "[x]" : "[ ]");
+      const missing = "静态快照，仅保留已提供的状态，交互逻辑不可用。";
+      state.diagnostics.warn("snapshot-partial", missing);
+      const blocks = flowFromChildren(el, state, depth + 1);
+      if (fields.length)
+        blocks.unshift(makeParagraph([{ type: "text", value: fields.join(" · ") }]));
+      out.push(group("snapshot", blocks, "control-attributes", inputType || tag, missing));
+      continue;
+    }
     if (shouldSkipElement(el, state)) continue;
 
     if (tag === "br") {
@@ -614,7 +690,18 @@ function flowFromChildren(
     }
     if (tag === "table") {
       flush();
-      out.push(blockFromTable(el, state, depth + 1));
+      const table = blockFromTable(el, state, depth + 1);
+      const kind = el.getAttribute("data-chart");
+      const caption = directChildren(el, "caption")[0];
+      if (caption) out.push(...flowFromChildren(caption, state, depth + 1));
+      if (kind === "stacked" || kind === "bar") {
+        const missing =
+          table.type === "table" && chartRows(table)
+            ? undefined
+            : "缺少明确的分类、表头或受支持的数值，仅保留表格。";
+        if (missing) state.diagnostics.warn("chart-partial", missing);
+        out.push(group(kind, [table], "labelled-table", "table[data-chart]", missing));
+      } else out.push(table);
       continue;
     }
     if (tag === "ul" || tag === "ol") {
@@ -636,17 +723,37 @@ function flowFromChildren(
     }
     if (tag === "dl") {
       flush();
-      out.push(...blocksFromDefinitionList(el, state, depth + 1));
+      const entries = blocksFromDefinitionList(el, state, depth + 1);
+      if (el.hasAttribute("data-metrics"))
+        out.push(group("grid", entries, "definition-list", "dl", undefined, true));
+      else out.push(...entries);
       continue;
     }
     if (tag === "details") {
       flush();
-      out.push(...blocksFromDetails(el, state, depth + 1));
+      out.push(
+        group(
+          "details",
+          blocksFromDetails(el, state, depth + 1),
+          "disclosure",
+          el.hasAttribute("open") ? "details[open]" : "details",
+          undefined,
+          true,
+        ),
+      );
       continue;
     }
-    if (tag === "figure") {
+    if (tag === "label" && el.querySelector("input")) {
       flush();
       out.push(...flowFromChildren(el, state, depth + 1));
+      continue;
+    }
+    if (tag === "figure" || el.getAttribute("data-layout") === "columns" || tag === "cite") {
+      flush();
+      const kind = tag === "figure" ? "figure" : tag === "cite" ? "reference" : "columns";
+      out.push(
+        group(kind, flowFromChildren(el, state, depth + 1), "html-layout", tag, undefined, true),
+      );
       continue;
     }
     if (CONTAINER_TAGS.has(tag)) {
@@ -660,7 +767,11 @@ function flowFromChildren(
   return out;
 }
 
-export function blocksFromHtmlRoot(root: Node, diagnostics: DiagnosticsCollector, doc: Document): Block[] {
+export function blocksFromHtmlRoot(
+  root: Node,
+  diagnostics: DiagnosticsCollector,
+  doc: Document,
+): Block[] {
   const state = createHtmlState(diagnostics, doc);
   return flowFromChildren(root, state, 0);
 }
@@ -725,15 +836,15 @@ export function inlineFromHtmlFragment(html: string, state: HtmlConvertState): I
   return mergeAndTrimInlines(out);
 }
 
-export function blocksFromHtmlElement(
-  el: Element,
-  state: HtmlConvertState,
-  depth = 0,
-): Block[] {
+export function blocksFromHtmlElement(el: Element, state: HtmlConvertState, depth = 0): Block[] {
   return flowFromChildren(el, state, depth);
 }
 
-function blockFromHeading(el: Element, state: HtmlConvertState, depth: number): HeadingBlock | null {
+function blockFromHeading(
+  el: Element,
+  state: HtmlConvertState,
+  depth: number,
+): HeadingBlock | null {
   const inlines = mergeAndTrimInlines(inlineFromChildren(el, state, depth));
   if (!inlines.length) return null;
   const level = Math.min(6, Math.max(1, Number(tagOf(el).slice(1)))) as HeadingBlock["level"];
@@ -779,7 +890,10 @@ function extractPreText(pre: Element, code: Element | null): string {
   } else {
     text = target.textContent ?? "";
   }
-  text = text.replace(/\r\n?/g, "\n").replace(/\u00a0/g, " ").replace(/^\uFEFF/, "");
+  text = text
+    .replace(/\r\n?/g, "\n")
+    .replace(/\u00a0/g, " ")
+    .replace(/^\uFEFF/, "");
   if (text.endsWith("\n")) text = text.slice(0, -1);
   return text;
 }
@@ -861,10 +975,7 @@ function blockFromTable(el: Element, state: HtmlConvertState, depth: number): Bl
   let totalCells = 0;
   for (const tr of rowEls) totalCells += directChildren(tr, "td", "th").length;
   if (state.tableCells + totalCells > LIMITS.maxTableCells) {
-    state.diagnostics.warn(
-      "table-limit",
-      "表格单元格总数超过处理上限，已按纯文本保留该表格。",
-    );
+    state.diagnostics.warn("table-limit", "表格单元格总数超过处理上限，已按纯文本保留该表格。");
     const text = deepText(el);
     return text ? makeParagraph([{ type: "text", value: text }]) : { type: "thematicBreak" };
   }

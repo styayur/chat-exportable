@@ -13,7 +13,9 @@
 
 ## Conversation IR (`ConversationExport`)
 
-JSON export envelope:
+Simple exports retain schema 1. Rich exports use schema 2 and add a recursive `semantic` block with `kind`, `level`, versioned `rule`, `source`, child `blocks`, optional `missing` reason and optional closed geometry data. Both envelopes use IR version 1. See [recovery and fallbacks](veracity.md).
+
+Schema 1 example
 
 ```json
 {

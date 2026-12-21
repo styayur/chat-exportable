@@ -6,8 +6,8 @@ The visual language is derived from [Terics](https://github.com/styayur/terics) 
 
 ## Principles applied
 
-- **No marketing homepage.** The initial screen shows only the brand, a short lead, the paste entry, privacy note and the top-right `i` info button. Secondary features live behind the `i` dialog or the `···` menu.
-- **Reading-first state.** After paste, the empty state is replaced by a document sheet with a slim toolbar (source badge, metadata, 阅读/原文 tabs), a document title, metadata line, and the rendered article. Toolbar actions (目录, 搜索, 导出, ···) appear only in reading state.
+- **No marketing homepage.** The initial screen has a brand, a centered paste button and a circular information button. Secondary actions live in the native dialog, following the [Terics interface specification](https://github.com/styayur/terics/blob/main/.interface-design/system.md) and [stylesheet](https://github.com/styayur/terics/blob/main/src/styles.css). Secondary features live behind the `i` dialog or the `···` menu.
+- **Reading-first state.** After paste, the empty state is replaced by a document sheet with a slim toolbar (source badge, metadata, 阅读/原文 tabs), a title when the document lacks headings, metadata, and the rendered article. Toolbar actions (目录, 搜索, 导出, ···) appear only in reading state.
 - **Calm palette.** Paper background `#f8faf6`-like surface and deep green accent (`#315b50`), muted ink and borders from `styles/tokens.css`; dark mode follows `prefers-color-scheme` with ink-on-deep-green tokens. No gradients, no heavy shadows, no decorative cards inside the document.
 - **Typography.** System serif stack for document body text, system sans stack for UI chrome, monospace stack for code, with CJK-aware line height and reading-width constraints (`.ce-doc`). Headings use a tighter scale; tables and code use horizontal scroll containers with keyboard-focusable regions.
 - **Motion restraint.** Only subtle state transitions (menus, dialogs, toast); no animation on content itself; `prefers-reduced-motion` respected.

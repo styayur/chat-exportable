@@ -1,20 +1,18 @@
+import { createServer } from "node:http";
 import { expect, test } from "@playwright/test";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import {
-  openExportMenu,
-  pasteAndWait,
-  readFixture,
-  waitForMermaid,
-} from "./helpers";
+import { openExportMenu, pasteAndWait, readFixture, waitForMermaid } from "./helpers";
 
 const PNG_1X1 = Buffer.from(
-  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAFgwJ/lK3Q6wAAAABJRU5ErkJggg==",
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAX+XDSwAAAABJRU5ErkJggg==",
   "base64",
 );
 
 test.describe("untrusted paste input", () => {
-  test("malicious HTML paste executes no script and triggers no external requests", async ({ page }) => {
+  test("malicious HTML paste executes no script and triggers no external requests", async ({
+    page,
+  }) => {
     const externalRequests: string[] = [];
     page.on("request", (request) => {
       const url = request.url();
@@ -24,9 +22,10 @@ test.describe("untrusted paste input", () => {
     });
     await page.route(/^https?:\/\/(?!127\.0\.0\.1:4173\/)/, (route) => route.abort());
     await page.goto("/");
-    await expect(
-      page.locator('meta[http-equiv="Content-Security-Policy"]'),
-    ).toHaveAttribute("content", /script-src 'self'/);
+    await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute(
+      "content",
+      /script-src 'self'/,
+    );
     const csp = await page
       .locator('meta[http-equiv="Content-Security-Policy"]')
       .getAttribute("content");
@@ -45,7 +44,10 @@ test.describe("untrusted paste input", () => {
           if (attr.name === "href" && !/^(?:https?:|mailto:|#)/i.test(attr.value)) {
             attrViolations.push(`href=${attr.value}`);
           }
-          if (attr.name === "src" && !/^data:image\/(?:png|jpe?g|gif|webp|avif);base64,/i.test(attr.value)) {
+          if (
+            attr.name === "src" &&
+            !/^data:image\/(?:png|jpe?g|gif|webp|avif);base64,/i.test(attr.value)
+          ) {
             attrViolations.push(`src=${attr.value}`);
           }
         }
@@ -56,7 +58,9 @@ test.describe("untrusted paste input", () => {
         pwned: (window as unknown as { __pwned?: boolean }).__pwned,
         clobbered: (window as unknown as { __clobbered?: boolean }).__clobbered,
         scripts: article.querySelectorAll("script").length,
-        frames: article.querySelectorAll("iframe, object, embed, form, input, button[type='submit']").length,
+        frames: article.querySelectorAll(
+          "iframe, object, embed, form, input, button[type='submit']",
+        ).length,
         svgs: article.querySelectorAll("svg").length,
         attrViolations,
         links: [...article.querySelectorAll("a")].map((a) => a.getAttribute("href")),
@@ -82,9 +86,9 @@ test.describe("untrusted paste input", () => {
       "",
       "正文段落。",
       "",
-      "<script>window.__mdPwned = true;</script><img src=\"x\" onerror=\"window.__mdPwned = true\">",
+      '<script>window.__mdPwned = true;</script><img src="x" onerror="window.__mdPwned = true">',
       "",
-      "<iframe src=\"https://evil.example/\"></iframe>",
+      '<iframe src="https://evil.example/"></iframe>',
       "",
       "[危险](javascript:alert(1)) 与 [数据](data:text/html,<script>alert(1)</script>) 与 [正常](https://example.com/ok)",
     ].join("\n");
@@ -117,29 +121,41 @@ test.describe("untrusted paste input", () => {
     page,
   }) => {
     const imageRequests: Array<{ url: string; referer?: string }> = [];
-    await page.route("https://img.example.test/**", async (route) => {
-      const request = route.request();
+    // Exercise a real second origin. WebKit service workers can bypass Playwright routing.
+    const server = createServer((req, res) => {
       imageRequests.push({
-        url: request.url(),
-        referer: request.headers()["referer"],
+        url: "http://" + req.headers.host + req.url,
+        referer: req.headers.referer,
       });
-      await route.fulfill({ status: 200, contentType: "image/png", body: PNG_1X1 });
+      res.writeHead(200, { "Content-Type": "image/png" });
+      res.end(PNG_1X1);
     });
-    await page.goto("/");
-    await pasteAndWait(page, { text: "# 图片测试\n\n![远程像素](https://img.example.test/pixel.png)" });
-    const placeholder = page.locator(".ce-image--external");
-    await expect(placeholder).toBeVisible();
-    await expect(placeholder.locator("img")).toHaveCount(0);
-    await expect(placeholder).toContainText("https://img.example.test/pixel.png");
-    await page.waitForTimeout(200);
-    expect(imageRequests).toEqual([]);
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const address = server.address();
+    if (!address || typeof address === "string") throw Error("Missing loopback listener");
+    const src = "http://127.0.0.1:" + address.port + "/pixel.png";
+    try {
+      await page.goto("/");
+      await pasteAndWait(page, { text: "# 图片测试\n\n![远程像素](" + src + ")" });
+      const placeholder = page.locator(".ce-image--external");
+      await expect(placeholder).toBeVisible();
+      await expect(placeholder.locator("img")).toHaveCount(0);
+      await expect(placeholder).toContainText(src);
+      await page.waitForTimeout(200);
+      expect(imageRequests).toEqual([]);
 
-    await placeholder.locator("[data-ce-image-load]").click();
-    await expect(placeholder.locator("img.ce-img")).toHaveCount(1);
-    expect(imageRequests).toHaveLength(1);
-    expect(imageRequests[0].url).toBe("https://img.example.test/pixel.png");
-    expect(imageRequests[0].referer ?? "").not.toContain("127.0.0.1");
-    await expect(placeholder.locator("img.ce-img")).toHaveAttribute("referrerpolicy", "no-referrer");
+      await placeholder.locator("[data-ce-image-load]").click();
+      await expect(placeholder.locator("img.ce-img")).toHaveCount(1);
+      expect(imageRequests).toHaveLength(1);
+      expect(imageRequests[0].url).toBe(src);
+      expect(imageRequests[0].referer ?? "").not.toContain("127.0.0.1");
+      await expect(placeholder.locator("img.ce-img")).toHaveAttribute(
+        "referrerpolicy",
+        "no-referrer",
+      );
+    } finally {
+      server.close();
+    }
   });
 
   test("oversized paste is rejected without freezing the app", async ({ page }) => {

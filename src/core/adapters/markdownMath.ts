@@ -1,16 +1,36 @@
 const DISPLAY_ENV_RE =
-  /^[ \t]*\\begin\{(equation\*?|align\*?|gather\*?|multline\*?|eqnarray\*?)\}/;
+  /^[ \t]*\\begin\{(aligned|cases|[bpvVB]?matrix|equation\*?|align\*?|gather\*?|multline\*?|eqnarray\*?)\}/;
 
 function transformMathSegment(segment: string): string {
-  let text = segment;
-  text = text.replace(/\\\[([\s\S]*?)\\\]/g, (_match, body: string) => {
-    const trimmed = body.trim();
-    return trimmed ? `\n\n$$\n${trimmed}\n$$\n\n` : "";
-  });
-  text = text.replace(/\\\(([\s\S]*?)\\\)/g, (_match, body: string) => {
-    const trimmed = body.trim();
-    return trimmed ? `$${trimmed}$` : "";
-  });
+  // Transport escaping affects delimiters independently of TeX row breaks.
+  let text = segment.replace(
+    /(?<!\\)(?<!\b[A-Za-z]:)(\\\\)(\[|\()([\s\S]{1,6000}?)\1(\]|\))/g,
+    (raw, _slashes, open, body: string, close) => {
+      if ((open === "[") !== (close === "]")) return raw;
+      const normalized = body
+        .replace(/\\\\(?=(?:begin|end|frac|sqrt|int|sum|mathrm|text|left|right)\b)/g, "\\")
+        .replace(/\\\\\\\\(?=\s)/g, "\\\\");
+      return "\\" + open + normalized + "\\" + close;
+    },
+  );
+  text = text.replace(
+    /(?<!\\)(?<!\b[A-Za-z]:)\\\[([\s\S]{0,6000}?)\\\]/g,
+    (_match, body: string) => {
+      const trimmed = body.trim();
+      return trimmed ? `\n\n$$\n${trimmed}\n$$\n\n` : "";
+    },
+  );
+  text = text.replace(
+    /(?<!\\)(?<!\b[A-Za-z]:)\\\(([\s\S]{0,6000}?)\\\)/g,
+    (_match, body: string) => {
+      const trimmed = body.trim();
+      return trimmed ? `$${trimmed}$` : "";
+    },
+  );
+  text = text.replace(
+    /^ {0,3}\$\$([^\n$]+)\$\$[ \t]*$/gm,
+    (_raw, body: string) => "\n$$\n" + body.trim() + "\n$$\n",
+  );
   text = escapeCurrencyPairs(text);
 
   const lines = text.split("\n");
@@ -27,6 +47,11 @@ function transformMathSegment(segment: string): string {
         if (begin) {
           env = begin[1];
           envBuffer = [line];
+          if (line.includes("\\end{" + env + "}")) {
+            out.push("$$", line, "$$");
+            env = null;
+            envBuffer = [];
+          }
           continue;
         }
       }
@@ -92,6 +117,11 @@ export function preprocessMarkdownMath(source: string): string {
     if (match) {
       flushSegment();
       fence = { char: match[1][0], length: match[1].length };
+      out.push(line);
+      continue;
+    }
+    if (/^(?: {4}|\t)/.test(line) && (!segment.length || !segment.at(-1)?.trim())) {
+      flushSegment();
       out.push(line);
       continue;
     }

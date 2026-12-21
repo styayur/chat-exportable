@@ -20,6 +20,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run cfb
       - run: npm test
       - run: npm run build
       - name: Dependency audit

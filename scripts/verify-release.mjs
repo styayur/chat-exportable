@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
 
 const REPO = "styayur/chat-exportable";
-const tag = process.argv[2] || "v0.4.0";
+const tag = process.argv[2] || "v0.5.0";
 const API = `https://api.github.com/repos/${REPO}`;
 const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "";
 const HEADERS = {
@@ -64,7 +64,7 @@ async function main() {
 
   const latest = JSON.parse((await fetchBuffer(`${API}/releases/latest`)).toString("utf8"));
   console.log(`- Latest release tag: ${latest.tag_name}`);
-  if (tag === "v0.4.0" && latest.tag_name !== tag) fail(`expected ${tag} to be Latest, got ${latest.tag_name}`);
+  if (tag === "v0.5.0" && latest.tag_name !== tag) fail(`expected ${tag} to be Latest, got ${latest.tag_name}`);
 
   const assets = release.assets ?? [];
   const assetNames = assets.map((asset) => asset.name);

@@ -8,7 +8,7 @@ chat-exportable is a static single-page application with no server runtime. All 
 Clipboard (HTML + plain text)
         │
         ▼
-Format detection ──► Adapter ──► Parsed messages ──► Normalization ──► Conversation IR
+Format detection ──► Adapter ──► Recovery ──► Normalization ──► Conversation IR
 (src/core/detect.ts) (src/core/adapters)               (src/core/normalize.ts) (src/core/types.ts)
                                                                               │
                          ┌────────────────────────────────────────────────────┤
@@ -29,14 +29,15 @@ Format detection ──► Adapter ──► Parsed messages ──► Normaliza
 - **detect.ts** — classifies raw clipboard input into `html-chatgpt`, `html-generic`, `markdown`, or `plain` (with `plain-dialogue` / `plain-text` adapter choice). Markdown signals are only checked when HTML is not substantive. Zero-width characters are stripped before detection; HTML comments/`<head>` only do not count as substance.
 - **adapters/**
   - `chatgpt.ts` — ChatGPT clipboard DOM paths: explicit `[data-message-author-role]` nodes, fallback to `conversation-turn` articles, fallback to `.markdown`/`[data-testid="user-message"]` blocks, and finally generic body extraction with an explicit diagnostic. Never guesses roles without evidence.
-  - `html.ts` — DOM-to-IR conversion for block/inline elements, KaTeX/MathML/MathJax extraction, code blocks (`.line` spans, language, indentation), tables (`colspan`, `rowspan`, alignment), lists and checkbox tasks, definitions/details, images, links and attachments, with skip rules for SVG/dangerous/media tags.
+  - `html.ts` — DOM-to-IR conversion for block/inline elements, KaTeX/MathML/MathJax extraction, code blocks (`.line` spans, language, indentation), tables (`colspan`, `rowspan`, alignment), lists and checkbox tasks, definitions/details, images, links and attachments, with a closed SVG primitive vocabulary and skip rules for unsafe elements.
+  - `recovery.ts` groups adapter blocks before normalization. See [Veracity](veracity.md).
   - `markdown.ts` + `markdownMath.ts` — unified/remark + remark-gfm + remark-math. Preprocessing normalizes `\[...\]`, `\(...\)`, LaTeX display environments and preserves currency pairs like `$5 to $10`; fenced code and inline code are not rewritten.
   - `plain.ts` — explicit-role plain dialogue splitting (`你说：`, `ChatGPT 说：`, `用户：`, `助手：`, `系统：`, `You said:`, etc.), fence-aware so pseudo markers inside code blocks are ignored; unmarked text stays literal with preserved line breaks.
   - `types.ts` — the Conversation IR: `Conversation → messages → blocks` (paragraph, heading, list, blockquote, code, math, table, thematicBreak, mermaid) and inline nodes (text, strong, emphasis, delete, inlineCode, math, link, image, break, sub, sup, mark, kbd, attachment).
   - `normalize.ts` — enforces limits, normalizes language aliases, converts `mermaid` code to mermaid blocks (or degrades to plain code at limits), marks oversized code/formulas, sanitizes links/images/attachments, merges adjacent text, trims edges, and flattens overly deep nesting.
   - `sanitize.ts` — URL scheme allowlist, image/attachment classification, language normalization, DOMPurify-based sanitizers for math, highlighted code, and Mermaid SVG.
   - `limits.ts` — all input/output caps in one place plus `InputLimitError`.
-  - `serialize/toJson.ts` — versioned export envelope (`chat-exportable/conversation`, `schemaVersion: 1`) with a strict validator/parser that rejects unknown fields and re-normalizes on import.
+  - `serialize/toJson.ts` — versioned export envelope (`chat-exportable/conversation`, `schemaVersion: 1 | 2`) with a validator that projects known fields and re-normalizes on import.
   - `serialize/toMarkdown.ts` — deterministic Markdown serializer that escapes text, preserves math/code/tables/lists/images, and marks unavailable attachments explicitly.
   - `conversation.ts` — orchestrator `buildConversation(raw)` returning IR + parse timings; handles JSON import short-circuit.
 
@@ -74,7 +75,7 @@ Format detection ──► Adapter ──► Parsed messages ──► Normaliza
 - **No framework runtime** — DOM rendering uses plain `document.createElement`/text nodes, keeping the app tiny and avoiding innerHTML injection surfaces for untrusted content.
 - **Lazy heavy dependencies** — Shiki language grammars and Mermaid load on demand; the initial shell stays light.
 - **Deterministic security boundaries** — sanitizers and URL checks live in `src/core/sanitize.ts` and are reused by renderer, exporter and JSON import.
-- **PWA with honest privacy copy** — service worker caches only app-shell assets listed by Workbox glob; clipboard data is never cached/sent. UI text updates when offline readiness is confirmed.
+- **PWA with honest privacy copy** — Workbox precaches the shell and caches local static assets on demand; clipboard data is never cached/sent. UI text updates when offline readiness is confirmed.
 
 ## Data flow notes
 

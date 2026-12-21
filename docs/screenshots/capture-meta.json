@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-20T19:02:29.723Z",
+  "capturedAt": "2026-12-21T04:24:48.920Z",
   "environment": {
     "browser": "Playwright Chromium (headless)",
     "platform": "win32 x64",
@@ -13,6 +13,7 @@
     "desktop-reading.png",
     "desktop-diagnostics.png",
     "export-offline.png",
+    "mobile-empty.png",
     "mobile-reading.png",
     "dark-reading.png"
   ]

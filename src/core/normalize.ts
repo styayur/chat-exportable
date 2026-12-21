@@ -1,7 +1,7 @@
 import { DiagnosticsCollector } from "./diagnostics";
 import { inlineToPlainText } from "./ir";
 import { InputLimitError, LIMITS } from "./limits";
-import { normalizeLang, sanitizeHref } from "./sanitize";
+import { classifyImageSrc, normalizeLang, sanitizeHref } from "./sanitize";
 import type { Block, Inline, Message, TableCell, TableRow } from "./types";
 import type { ParsedMessage } from "./adapters/types";
 
@@ -80,7 +80,7 @@ function flattenBlocksToText(blocks: readonly Block[]): string {
         parts.push(inlineToPlainText(block.children));
       } else if (block.type === "list") {
         for (const item of block.items) visit(item.blocks);
-      } else if (block.type === "blockquote") {
+      } else if (block.type === "blockquote" || block.type === "semantic") {
         visit(block.blocks);
       } else if (block.type === "table") {
         for (const row of block.rows) {
@@ -132,6 +132,11 @@ function normalizeBlock(
         tight: block.tight,
         items,
       };
+    }
+    case "semantic": {
+      const blocks = normalizeBlocks(block.blocks, diagnostics, counters, depth + 1);
+      countBlock(counters);
+      return { ...block, blocks };
     }
     case "blockquote": {
       const blocks = normalizeBlocks(block.blocks, diagnostics, counters, depth + 1);
@@ -299,7 +304,8 @@ function normalizeInlines(
             diagnostics.warn("image-blocked", "图片地址无效，已替换为占位符（不加载、不嵌入）。");
           }
         } else if (kind === "data") {
-          if (!/^data:image\/(?:png|jpe?g|gif|webp|avif);base64,/i.test(src)) {
+          if (classifyImageSrc(src).kind !== "data") {
+            diagnostics.warn("image-blocked","无效或超限的内嵌图片。");
             kind = "blocked";
             src = "";
           }

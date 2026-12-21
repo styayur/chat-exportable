@@ -86,6 +86,18 @@ function nextId(code: string): string {
 export async function renderMermaidSvg(code: string): Promise<MermaidResult> {
   const source = code.trim();
   if (!source) return { ok: false, error: "Empty diagram source" };
+  // Mermaid renders in a live document before output sanitization. Never allow
+  // pasted config, external image declarations or CSS resource references.
+  if (
+    /%%\s*\{|^\s*---|@import|url\s*\(|<\s*(?:img|image|style|script|iframe)\b|\bimg\s*:|^\s*click\s/im.test(
+      source,
+    )
+  ) {
+    return {
+      ok: false,
+      error: "Diagram requires unsupported configuration or external resources.",
+    };
+  }
   if (source.length > LIMITS.maxMermaidChars) {
     return { ok: false, error: "Diagram source exceeds the size limit" };
   }

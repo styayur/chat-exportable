@@ -14,6 +14,7 @@ async function setupServiceWorker(): Promise<void> {
     if (notified) return;
     notified = true;
     window.dispatchEvent(new Event("chat-exportable:offline-ready"));
+    void prepareOffline().catch(() => undefined);
   };
   try {
     const { registerSW } = await import("virtual:pwa-register");
@@ -28,7 +29,7 @@ async function setupServiceWorker(): Promise<void> {
         // Offline support is optional; the app remains fully local without a SW.
       },
     });
-    if (navigator.serviceWorker.controller) notify();
+
     navigator.serviceWorker.ready
       .then((registration) => {
         if (registration.active) notify();
@@ -39,4 +40,40 @@ async function setupServiceWorker(): Promise<void> {
   }
 }
 
+async function prepareOffline(): Promise<void> {
+  const urls: string[] = await (await fetch(import.meta.env.BASE_URL + "offline.json")).json();
+  if (!urls.every((u) => /^assets\/[\w.-]+$/.test(u))) return;
+  const cache = await caches.open("ce-assets-v5");
+  const button = document.querySelector<HTMLButtonElement>("#offline-all")!;
+  const result = document.querySelector<HTMLElement>("#offline-result")!;
+  async function fill(full: boolean) {
+    const present = new Set((await cache.keys()).map((r) => r.url));
+    const missing = urls.filter((u) => !present.has(new URL(u, document.baseURI).href));
+    const queue = full
+      ? missing
+      : missing.filter((u) =>
+          /\.woff2$|\/(?:github-|javascript-|typescript-|python-|bash-|json-)/.test(u),
+        );
+    button.disabled = true;
+    try {
+      for (let i = 0; i < queue.length; i += 6) {
+        await cache.addAll(queue.slice(i, i + 6));
+        if (full) result.textContent = Math.min(i + 6, queue.length) + " / " + queue.length;
+      }
+      if (missing.length === queue.length) {
+        result.textContent =
+          document.documentElement.lang === "en" ? "Fully offline ready" : "完整离线就绪";
+        return;
+      }
+    } catch {
+      result.textContent =
+        document.documentElement.lang === "en"
+          ? "Incomplete · retry online"
+          : "下载未完成，请联网重试";
+    }
+    button.disabled = false;
+  }
+  button.addEventListener("click", () => void fill(true));
+  await fill(false);
+}
 void setupServiceWorker();

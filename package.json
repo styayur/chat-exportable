@@ -1,6 +1,6 @@
 {
   "name": "chat-exportable",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "description": "Local-first web renderer and exporter for AI conversations — paste, read, export.",
@@ -27,12 +27,16 @@
     "test:e2e": "playwright test",
     "test:e2e:built": "playwright test",
     "bench": "node --expose-gc --import tsx scripts/bench.ts",
+    "bench:rich": "node scripts/bench-rich.mjs",
     "bench:browser": "node scripts/bench-browser.mjs",
     "screenshots": "node scripts/capture-screenshots.mjs",
     "icons": "node scripts/make-icons.mjs",
     "verify:release": "node scripts/verify-release.mjs",
     "accept:online": "node scripts/online-acceptance.mjs",
-    "audit": "npm audit --audit-level=high"
+    "audit": "npm audit --audit-level=high",
+    "cfb": "node --import tsx scripts/cfb.mjs",
+    "lint": "biome lint src scripts tests vite.config.ts playwright.config.ts",
+    "format:check": "biome format src/core/recovery.ts src/core/geometry.ts tests/integration/veracity.test.ts scripts/cfb.mjs scripts/local-evidence.mjs tests/integration/recovery-safety.test.ts tests/e2e/veracity.spec.ts scripts/bench-rich.mjs"
   },
   "dependencies": {
     "dompurify": "^3.5.2",
@@ -46,6 +50,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@biomejs/biome": "2.6.11",
     "@playwright/test": "^1.66.1",
     "@types/mdast": "^4.0.4",
     "@types/node": "^26.6.12",
@@ -55,5 +60,13 @@
     "vite": "^8.4.4",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "micromark-extension-math": {
+      "katex": "$katex"
+    },
+    "workbox-build": {
+      "glob": "15.0.9"
+    }
   }
 }

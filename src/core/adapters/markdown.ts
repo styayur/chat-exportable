@@ -15,6 +15,7 @@ import {
   linkFromParts,
   type HtmlConvertState,
 } from "./html";
+import { group } from "../recovery";
 import { preprocessMarkdownMath } from "./markdownMath";
 
 interface MdNode {
@@ -71,22 +72,82 @@ export function createMarkdownContext(
   };
 }
 
-export function markdownToBlocks(
-  source: string,
-  context: MarkdownContext,
-  depth = 0,
-): Block[] {
-  const prepared = preprocessMarkdownMath(source);
+export function markdownToBlocks(source: string, context: MarkdownContext, depth = 0): Block[] {
+  const labels = new Map<string, Block>();
+  if (/\\\\[[(]/.test(source))
+    context.diagnostics.info(
+      "math-transport",
+      "发现双重转义候选，仅处理代码以外的成对公式分隔符。",
+    );
+
+  let prepared = preprocessMarkdownMath(source);
+  if (prepared.includes("chatgpt-mermaid-")) {
+    let fence = "";
+    const prefix = "CEdiagram" + prepared.length + "x";
+    const collision = source.includes(prefix);
+    prepared = prepared
+      .split("\n")
+      .map((line, index) => {
+        const marker = /^ {0,3}([~]{3,}|[\x60]{3,})/.exec(line)?.[1];
+        if (marker) {
+          if (!fence) fence = marker;
+          else if (marker.startsWith(fence) && line.trim() === marker) fence = "";
+          return line;
+        }
+        if (
+          fence ||
+          !/^\\?#chatgpt-mermaid-[^{}]{1,120}\{font-family:/.test(line) ||
+          line.indexOf("#chatgpt-mermaid-", 3) < 0
+        )
+          return line;
+        // Consume only the scoped style run. Braces inside the following prose are content.
+        let last = -1,
+          braces = 0;
+        for (let i = 0; i < line.length; i++) {
+          if (line[i] === "{") braces++;
+          if (line[i] === "}" && --braces === 0) {
+            last = i;
+            if (
+              !/^\s*(?:\\?#chatgpt-mermaid-|@(?:-webkit-)?keyframes|@media)/.test(
+                line.slice(i + 1, i + 96),
+              )
+            )
+              break;
+          }
+        }
+        if (last < 0) return line;
+        const key = prefix + index;
+        if (collision) return line;
+        const label = line.slice(last + 1);
+        const missing = "图示只保留可用标签，缺少源码和连接关系。";
+        context.diagnostics.warn("diagram-partial", missing);
+        labels.set(
+          key,
+          group(
+            "diagram",
+            label ? [{ type: "paragraph", children: [{ type: "text", value: label }] }] : [],
+            "mermaid-css",
+            "line " + (index + 1),
+            missing,
+          ),
+        );
+        return "\n" + key + "\n";
+      })
+      .join("\n");
+  }
   const tree = processor.parse(prepared) as unknown as MdNode;
   const nodes = tree.children ?? [];
   collectDefinitions(nodes, context.definitions);
-  return convertBlocks(nodes, context, depth);
+  const blocks = convertBlocks(nodes, context, depth);
+  if (!labels.size) return blocks;
+  return blocks.map((b) =>
+    b.type === "paragraph" && b.children.length === 1 && b.children[0].type === "text"
+      ? (labels.get(b.children[0].value) ?? b)
+      : b,
+  );
 }
 
-export function markdownInlineToBlocks(
-  source: string,
-  context: MarkdownContext,
-): Block[] {
+export function markdownInlineToBlocks(source: string, context: MarkdownContext): Block[] {
   return markdownToBlocks(source, context, 0);
 }
 
@@ -97,10 +158,7 @@ function convertBlocks(nodes: MdNode[], context: MarkdownContext, depth: number)
       .join(" ")
       .replace(/\s+/g, " ")
       .trim();
-    context.diagnostics.warn(
-      "nesting-limit",
-      "内容嵌套层级过深，超出部分已降级为纯文本。",
-    );
+    context.diagnostics.warn("nesting-limit", "内容嵌套层级过深，超出部分已降级为纯文本。");
     return text ? [{ type: "paragraph", children: [{ type: "text", value: text }] }] : [];
   }
   const out: Block[] = [];
@@ -221,10 +279,7 @@ function convertTable(node: MdNode, context: MarkdownContext, depth: number): Bl
   const rowNodes = (node.children ?? []).filter((row) => row.type === "tableRow");
   for (const row of rowNodes) cellCount += (row.children ?? []).length;
   if (cellCount > LIMITS.maxTableCells) {
-    context.diagnostics.warn(
-      "table-limit",
-      "表格单元格总数超过处理上限，已按纯文本保留该表格。",
-    );
+    context.diagnostics.warn("table-limit", "表格单元格总数超过处理上限，已按纯文本保留该表格。");
     const text = rowNodes
       .map((row) =>
         (row.children ?? [])
@@ -289,7 +344,10 @@ function inlineHtmlTag(raw: string, closing: boolean): string | null {
 
 function convertInlines(nodes: MdNode[], context: MarkdownContext, depth: number): Inline[] {
   if (depth > LIMITS.maxNestingDepth) {
-    const text = nodes.map((node) => collectText(node)).join(" ").trim();
+    const text = nodes
+      .map((node) => collectText(node))
+      .join(" ")
+      .trim();
     return text ? [{ type: "text", value: text }] : [];
   }
   const out: Inline[] = [];
@@ -408,20 +466,10 @@ function convertInline(node: MdNode, context: MarkdownContext, depth: number): I
         );
         return children;
       }
-      return linkFromParts(
-        definition.url,
-        definition.title ?? "",
-        children,
-        context.diagnostics,
-      );
+      return linkFromParts(definition.url, definition.title ?? "", children, context.diagnostics);
     }
     case "image": {
-      return imageFromParts(
-        node.url ?? "",
-        node.alt ?? "",
-        node.title ?? "",
-        context.diagnostics,
-      );
+      return imageFromParts(node.url ?? "", node.alt ?? "", node.title ?? "", context.diagnostics);
     }
     case "imageReference": {
       const definition = node.identifier ? context.definitions.get(node.identifier) : undefined;

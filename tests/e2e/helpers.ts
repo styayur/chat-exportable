@@ -55,6 +55,7 @@ export async function pasteAndWait(page: Page, payload: PastePayload, minMessage
 }
 
 export async function pasteTextViaManualDialog(page: Page, text: string): Promise<void> {
+  await page.locator("#btn-info").click();
   await page.locator("#btn-empty-manual").click();
   await expect(page.locator("#paste-dialog")).toBeVisible();
   await page.locator("#paste-textarea").fill(text);

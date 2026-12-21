@@ -5,7 +5,7 @@ import path from "node:path";
 import process from "node:process";
 import { chromium } from "@playwright/test";
 
-const PORT = 4173;
+const PORT = Number(process.env.CE_BENCH_PORT || 4173);
 const BASE_URL = `http://127.0.0.1:${PORT}/chat-exportable/`;
 const SIZES = [
   { label: "10 KB", bytes: 10 * 1024 },

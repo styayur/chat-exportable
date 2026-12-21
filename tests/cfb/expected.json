@@ -1,0 +1,219 @@
+[
+  {
+    "input": {
+      "text": "User: Why?\nAssistant: Because."
+    },
+    "roles": [
+      "user",
+      "assistant"
+    ],
+    "text": [
+      "Why?",
+      "Because."
+    ]
+  },
+  {
+    "input": {
+      "text": "## Data\n\n| A | B |\n| --- | --- |\n| C | 9 |"
+    },
+    "table": [
+      [
+        "A",
+        "B"
+      ],
+      [
+        "C",
+        "9"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "text": "Speed\n\n## **7.3 km**"
+    },
+    "kinds": [
+      "metric"
+    ],
+    "text": [
+      "Speed7.3km"
+    ]
+  },
+  {
+    "input": {
+      "text": "A\n\n1 → **4**\n\nB\n\n3 → **2**"
+    },
+    "kinds": [
+      "comparison"
+    ],
+    "text": [
+      "A1→4B3→2"
+    ]
+  },
+  {
+    "input": {
+      "text": "0ms20ms40ms60ms Test"
+    },
+    "kinds": [
+      "chart"
+    ],
+    "loss": "chart-partial",
+    "text": [
+      "0ms20ms40ms60msTest"
+    ]
+  },
+  {
+    "input": {
+      "html": "<input type=\"range\" value=\"42\" min=\"3\">"
+    },
+    "kinds": [
+      "snapshot"
+    ],
+    "loss": "snapshot-partial"
+  },
+  {
+    "input": {
+      "html": "<table data-chart=\"bar\"><tr><th>Place</th><th>Rain</th></tr><tr><td>East</td><td>7.31</td></tr><tr><td>West</td><td>0</td></tr></table>"
+    },
+    "kinds": [
+      "bar"
+    ],
+    "table": [
+      [
+        "Place",
+        "Rain"
+      ],
+      [
+        "East",
+        "7.31"
+      ],
+      [
+        "West",
+        "0"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "html": "<table data-chart=\"stacked\"><tr><th>Test</th><th>Yes</th><th>No</th></tr><tr><td>X</td><td>31</td><td>19</td></tr><tr><td>Y</td><td>17</td><td>36</td></tr></table>"
+    },
+    "kinds": [
+      "stacked"
+    ],
+    "table": [
+      [
+        "Test",
+        "Yes",
+        "No"
+      ],
+      [
+        "X",
+        "31",
+        "19"
+      ],
+      [
+        "Y",
+        "17",
+        "36"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "text": "[Paper](https://doi.org/10.5555/abc)"
+    },
+    "kinds": [
+      "reference"
+    ],
+    "text": [
+      "Paper"
+    ]
+  },
+  {
+    "input": {
+      "html": "<details><summary>Q</summary><p>A</p></details>"
+    },
+    "kinds": [
+      "details"
+    ],
+    "text": [
+      "QA"
+    ]
+  },
+  {
+    "input": {
+      "text": "[Lake](https://example.org/lake.png)"
+    },
+    "kinds": [
+      "figure"
+    ],
+    "loss": "figure-partial",
+    "text": [
+      "Lake"
+    ]
+  },
+  {
+    "input": {
+      "html": "<div data-layout=\"columns\"><p>West</p><p>East</p></div>"
+    },
+    "kinds": [
+      "columns"
+    ],
+    "text": [
+      "WestEast"
+    ]
+  },
+  {
+    "input": {
+      "text": "**v1.0**\n\nPrototype\n\n**v2.0**\n\nRelease"
+    },
+    "kinds": [
+      "timeline"
+    ],
+    "text": [
+      "v1.0Prototypev2.0Release"
+    ]
+  },
+  {
+    "input": {
+      "text": "**外层**\n\n甲\n\n**内层**\n\n乙"
+    },
+    "kinds": [
+      "layers"
+    ],
+    "text": [
+      "外层甲内层乙"
+    ]
+  },
+  {
+    "input": {
+      "html": "<svg viewBox=\"0 0 10 10\"><rect width=\"4\" height=\"5\"/></svg>"
+    },
+    "kinds": [
+      "diagram"
+    ]
+  },
+  {
+    "input": {
+      "text": "$x+y$"
+    },
+    "tex": "x+y"
+  },
+  {
+    "input": {
+      "text": "\\\\[ \\frac{a}{b} \\\\]"
+    },
+    "tex": "\\frac{a}{b}"
+  },
+  {
+    "input": {
+      "text": "\\begin{cases}x&x>0\\\\0&x\\le0\\end{cases}"
+    },
+    "tex": "\\begin{cases}x&x>0\\\\0&x\\le0\\end{cases}"
+  },
+  {
+    "input": {
+      "text": "$$\n\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}\n$$"
+    },
+    "tex": "\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}"
+  }
+]
