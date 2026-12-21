@@ -115,12 +115,16 @@ test.describe("reading tools", () => {
     await pasteAndWait(page, { text: readFixture("markdown-transport.md") });
     await waitForMermaid(page);
 
-    // TOC dialog and jump
+    await expect(page.locator("#toc-sidebar")).toBeVisible();
     await page.locator("#btn-toc").click();
-    await expect(page.locator("#toc-dialog")).toBeVisible();
+    await expect(page.locator("#toc-sidebar")).toBeHidden();
+    await page.locator("#btn-toc").click();
+    await expect(page.locator("#toc-sidebar")).toBeVisible();
     const tocLinks = page.locator("#toc-list .toc-link");
     expect(await tocLinks.count()).toBeGreaterThanOrEqual(2);
     await tocLinks.nth(1).click();
+    await expect(page.locator("#toc-sidebar")).toBeVisible();
+    await expect(page.locator(".ce-heading").nth(1)).toBeFocused();
     await expect(page.locator("#toc-dialog")).not.toBeVisible();
     expect(await page.locator("#doc-article .ce-heading").count()).toBeGreaterThanOrEqual(2);
 
@@ -214,7 +218,7 @@ test.describe("reading tools", () => {
     await page.locator("[data-info-tab='about']").click();
     await page.locator("[data-locale='en']").click();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page.locator("#about-version-value")).toHaveText("0.5.0");
+    await expect(page.locator("#about-version-value")).toHaveText("0.6.0");
     await page.locator("[data-locale='zh']").click();
     await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
     await page.locator("[data-locale='en']").click();

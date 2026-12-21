@@ -1,0 +1,7 @@
+{
+  "manifest_version": 3,
+  "version": "0.6.0",
+  "name": "chat-exportable · Local sampler",
+  "action": { "default_popup": "popup.html" },
+  "permissions": ["activeTab", "scripting", "storage"]
+}

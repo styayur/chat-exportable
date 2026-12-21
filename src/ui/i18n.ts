@@ -286,7 +286,7 @@ const ZH: UiStrings = {
   aboutPrivacyTitle: "离线与隐私",
   aboutPrivacy: [
     "默认不发出任何网络请求；只有你主动点击外部图片的“加载图片”或打开外部链接时才会访问网络。",
-    "离线 HTML 导出是自包含文件：内嵌样式、公式字体与 Mermaid 图表，不包含脚本。",
+    "归档 HTML 不含脚本。交互 HTML 仅运行内置阅读器，断网可用。",
     "PWA 安装后可离线打开应用本身；对话内容与本地记录始终保存在当前浏览器。",
   ],
   aboutLanguage: "界面语言",
@@ -475,7 +475,7 @@ const EN: UiStrings = {
   aboutPrivacyTitle: "Offline and privacy",
   aboutPrivacy: [
     "No network requests by default. Network access happens only when you explicitly click “Load image” or open an external link.",
-    "Offline HTML exports are self-contained: styles, math fonts, and Mermaid diagrams are embedded, with no scripts.",
+    "Archive HTML has no scripts. Interactive HTML runs the built-in reader offline.",
     "Installing the PWA lets the app itself open offline; conversations and local records always stay in this browser.",
   ],
   aboutLanguage: "Interface language",

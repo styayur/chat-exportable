@@ -1288,3 +1288,17 @@ dialog.dialog::backdrop {
     display: none !important;
   }
 }
+
+#toc-sidebar, #toc-dialog { position:fixed; inset:0 auto 0 0; margin:0; width:min(84vw,310px); max-height:100dvh; border-radius:0; }
+#toc-dialog {height:100dvh}
+#toc-dialog .dialog-card, #toc-sidebar .dialog-card {height:100%;max-height:none;border:0;border-radius:0;box-shadow:none;}
+#toc-sidebar {top:var(--appbar-h); width:clamp(240px,22vw,280px);background:var(--paper);border-right:1px solid var(--line-soft)}
+#toc-sidebar .dialog-card {background:transparent}
+#toc-sidebar .dialog-body {padding:12px;overscroll-behavior:contain}
+.toc-link[aria-current] {background:var(--accent-soft);color:var(--accent);font-weight:600}
+.toc-link[data-level="5"] {padding-left:56px}
+.toc-link[data-level="6"] {padding-left:66px}
+@media screen and (min-width:1000px){
+ .reading-view.with-sidebar {margin-left:clamp(240px,22vw,280px)}
+}
+@media print {#toc-sidebar,#toc-dialog {display:none}}

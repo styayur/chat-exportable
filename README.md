@@ -9,7 +9,13 @@ A local-first web renderer and exporter for AI conversations. Copy an AI answer 
 - No ChatGPT private endpoints are called. Pasted content is treated as untrusted input.
 - Portable exports: self-contained offline HTML, standard Markdown, structured JSON, and print-to-PDF.
 
-## v0.5.0 · Veracity
+## v0.6.0 · Reanimation
+
+Documents with headings open with a persistent sidebar on desktop. Use Contents on mobile to open the drawer. Open the [synthetic example](tests/fixtures/reanimation.md) as a local file, drag the slider and watch the volume. Export Interactive HTML to keep controls offline with the included reader. Archive HTML stays script-free. JSON v3 saves models and the app still reads earlier exports.
+
+Recovery requires supported explicit formulas, bounds, steps and initial values. Discrete replay covers recorded states only. No original ChatGPT interactive module was available for verification. [Input guide and migration](docs/reanimation.md) · [Evaluation](docs/cfb-v2.md)
+
+### Veracity
 
 Scores, explicit comparisons, paper links, layers and timelines can be grouped from evidence in the source. Open **ⓘ → Diagnostics → Clipboard inspector** to review formats, raw text, recovery rules and missing information. Raw samples require confirmation before download. Guide offers manual paste and local import. About lets you turn grouping off, opt into tracking parameter removal or download all offline resources.
 
@@ -83,13 +89,14 @@ Other scripts:
 | `v0.2.0` | Fidelity | ChatGPT clipboard adapter, deterministic KaTeX/MathML extraction, tables/lists/code fidelity, Mermaid, images/attachments handling, diagnostics, raw/IR views, security hardening |
 | `v0.3.0` | Dialogue | Multi-turn roles, TOC, full-text search, collapse/copy messages, local sessions, JSON import/export, adapter interface |
 | `v0.4.0` | Portability | Self-contained offline HTML, Markdown/JSON/PDF exports, print styles, PWA offline, cross-browser tests, benchmarks, release verification and online acceptance |
+| `v0.6.0` | Reanimation | Sidebar, formula reconstruction, offline replay and CFB v2 |
 | `v0.5.0` | Veracity | Semantic recovery, math normalization, inspector, tiered offline support and CFB v1 |
 
 See [CHANGELOG.md](./CHANGELOG.md) and [docs/releases](./docs/releases) for details.
 
 ## Security and privacy
 
-All pasted content is treated as untrusted input. The pipeline strips scripts, frames, objects, forms, dangerous attributes and `javascript:`/`data:`/`vbscript:` URLs; rebuilds supported SVG primitives through a closed vocabulary and sanitizes Mermaid output; neutralizes DOM clobbering names/ids; never evaluates pasted JavaScript; blocks remote resource loading by default; enforces input and rendering size limits; and refuses to export unsafe trees. The offline HTML export contains no scripts and a `default-src 'none'` CSP.
+All pasted content is treated as untrusted input. The pipeline strips scripts, frames, objects, forms, dangerous attributes and `javascript:`/`data:`/`vbscript:` URLs; rebuilds supported SVG primitives through a closed vocabulary and sanitizes Mermaid output; neutralizes DOM clobbering names/ids; never evaluates pasted JavaScript; blocks remote resource loading by default; enforces input and rendering size limits; and refuses to export unsafe trees. The archive HTML export contains no scripts and a `default-src 'none'` CSP.
 
 See [SECURITY.md](./SECURITY.md) and [docs/security-privacy.md](./docs/security-privacy.md) for the full threat model and privacy statement.
 

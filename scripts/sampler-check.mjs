@@ -1,0 +1,70 @@
+import { chromium } from "@playwright/test";
+import assert from "node:assert/strict";
+import { readState, record } from "../capture/read.js";
+import { preview } from "vite";
+const server = await preview({ preview: { port: 4287, strictPort: true } });
+const browser = await chromium.launch();
+try {
+  const source = await browser.newPage(),
+    page = await browser.newPage();
+  for (const [kind, markup] of [
+    ["range", '<input type="range" min="0" max="2" step="1" value="0">'],
+    ["switch", '<button role="switch" aria-checked="false">Toggle</button>'],
+    [
+      "tabs",
+      '<div role="tablist"><button role="tab" aria-selected="true">First</button><button role="tab" aria-selected="false">Second</button></div>',
+    ],
+  ]) {
+    await source.setContent(
+      markup + '<p>One · 24</p><input type="password" value="private"><div hidden>hidden</div>',
+    );
+    let data;
+    for (const i of [0, 1]) {
+      await source.evaluate(
+        ({ i, kind }) => {
+          if (kind === "range") document.querySelector("input").value = String(2 * i);
+          if (kind === "switch")
+            document.querySelector("button").setAttribute("aria-checked", String(Boolean(i)));
+          if (kind === "tabs")
+            document.querySelectorAll("button").forEach((b, j) => {
+              b.setAttribute("aria-selected", String(i === j));
+            });
+          const p = document.querySelector("p");
+          p.textContent = i ? "Two · 48" : "One · 24";
+          const range = document.createRange();
+          range.selectNodeContents(p.firstChild);
+          const sel = getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+        },
+        { i, kind },
+      );
+      data = record(data, await source.evaluate(readState), "fixture");
+    }
+    assert(!/private|hidden/.test(data.markdown));
+    await page.goto("http://127.0.0.1:4287/chat-exportable/");
+    await page.evaluate((text) => {
+      const e = new Event("paste", { bubbles: true, cancelable: true });
+      Object.defineProperty(e, "clipboardData", {
+        value: { getData: (t) => (t === "text/plain" ? text : "") },
+      });
+      document.dispatchEvent(e);
+    }, data.markdown);
+    const target = page.locator(".ce-interaction");
+    await target.waitFor({ timeout: 5000 });
+    assert.match(await target.textContent(), /Two · 48/);
+    await target.locator("button").click();
+    assert.match(await target.textContent(), /One · 24/);
+    console.log(
+      JSON.stringify({
+        kind,
+        samples: data.samples,
+        source: "synthetic browser DOM",
+        replayed: true,
+      }),
+    );
+  }
+} finally {
+  await browser.close();
+  server.httpServer.close();
+}

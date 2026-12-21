@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { defineConfig, type Plugin } from "vite";
+const {version}=JSON.parse(readFileSync("package.json","utf8"));
 import { VitePWA } from "vite-plugin-pwa";
 
 const APP_CSP = [
@@ -37,6 +38,7 @@ function cspPlugin(): Plugin {
 export default defineConfig({
   base: "/chat-exportable/",
   plugins: [
+    {name:"version", transformIndexHtml:html=>html.replace("%CE_VERSION%",version)},
     cspPlugin(),
     VitePWA({
       registerType: "autoUpdate",
@@ -90,7 +92,7 @@ export default defineConfig({
             for (const e of entries)
               if (
                 !e.url.startsWith("assets/") ||
-                /^assets\/(?:index-|virtual_pwa-register|workbox-window)/.test(e.url)
+                /^assets\/(?:index-|reader[.-]|virtual_pwa-register|workbox-window)/.test(e.url)
               )
                 include(e.url);
             const optional = entries
@@ -120,7 +122,7 @@ export default defineConfig({
             // Static hashed assets are identical for prefetch and module requests
             // even when the preview server sends Vary: Origin.
             options: {
-              cacheName: "ce-assets-v5",
+              cacheName: "ce-assets-v6",
               matchOptions: { ignoreVary: true },
               cacheableResponse: { statuses: [200] },
             },

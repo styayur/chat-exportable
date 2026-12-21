@@ -13,6 +13,7 @@ import type {
   RawClipboardInput,
   RenderTimings,
 } from "../core/types";
+import { grade } from "../core/interaction/runtime";
 import { APP_VERSION } from "../export/exportHtml";
 import {
   buildHtmlFile,
@@ -229,6 +230,9 @@ export function initApp(): void {
     dom.brandLink.setAttribute("aria-label", strings.brandHome);
     dom.skipLink.textContent = strings.skipLink;
     dom.btnToc.textContent = strings.toc;
+    dom.tocList.setAttribute("aria-label", strings.toc);
+    dom.exportMenu.querySelector<HTMLElement>('[data-export="interactive"]')!.textContent =
+      locale === "zh" ? "交互 HTML" : "Interactive HTML";
     dom.btnSearch.textContent = strings.search;
     dom.btnExport.textContent = strings.export;
     dom.btnMore.setAttribute("aria-label", strings.more);
@@ -503,6 +507,7 @@ export function initApp(): void {
     dom.tabRaw.tabIndex = rendered ? -1 : 0;
     dom.docHead.hidden = false;
     if (rendered) refreshTocText();
+    syncSidebar();
   }
 
   // ---------- Parsing & rendering ----------
@@ -523,7 +528,19 @@ export function initApp(): void {
       walkBlocks(m.blocks, (b) => {
         if (b.type === "semantic")
           paths.push(
-            [m.id, b.source, b.rule, b.kind, b.level, b.missing].filter(Boolean).join(" · "),
+            [
+              m.id,
+              b.source,
+              b.rule,
+              b.kind,
+              b.level,
+              b.missing,
+              b.interaction && grade(b.interaction),
+              b.interaction?.loss,
+              b.interaction?.evidence,
+            ]
+              .filter(Boolean)
+              .join(" · "),
           );
         else if (["mermaid", "math", "table"].includes(b.type)) paths.push(m.id + " · " + b.type);
       });
@@ -718,6 +735,8 @@ export function initApp(): void {
     dom.rawText.textContent = "";
     dom.rawHtml.textContent = "";
     dom.tocList.replaceChildren();
+    sidebar.hidden = true;
+    headings = [];
     dom.docTitle.textContent = "";
     closeMenus();
     showEmptyViewState();
@@ -739,9 +758,60 @@ export function initApp(): void {
 
   let tocSource = new Map<string, string>();
 
+  const sidebar = el("toc-sidebar"),
+    card = dom.tocDialog.querySelector<HTMLElement>(".dialog-card")!;
+  const wide = matchMedia("(min-width: 1000px)");
+  let collapsed = false,
+    headings: HTMLElement[] = [],
+    active: Element | null = null;
+  function trackSection() {
+    if (sidebar.hidden || !headings.length || currentView !== "rendered") return;
+    let lo = 0,
+      hi = headings.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (headings[mid].getBoundingClientRect().top <= 120) lo = mid + 1;
+      else hi = mid;
+    }
+    const link = dom.tocList.children[Math.max(0, lo - 1)];
+    if (!link || active === link) return;
+    active?.removeAttribute("aria-current");
+    active = link;
+    link.setAttribute("aria-current", "location");
+    const area = link.parentElement!.parentElement!,
+      view = area.getBoundingClientRect(),
+      pos = link.getBoundingClientRect();
+    if (pos.top < view.top || pos.bottom > view.bottom)
+      area.scrollTop += pos.top - view.top - view.height / 3;
+  }
+  function syncSidebar() {
+    if (wide.matches && dom.tocDialog.open) dom.tocDialog.close();
+    const parent = wide.matches ? sidebar : dom.tocDialog;
+    if (card.parentElement !== parent) parent.append(card);
+    sidebar.hidden =
+      !wide.matches || collapsed || !conversation || !headings.length || currentView !== "rendered";
+    dom.btnToc.setAttribute("aria-controls", parent.id);
+    dom.btnToc.setAttribute("aria-expanded", String(!sidebar.hidden || dom.tocDialog.open));
+    dom.readingView.classList.toggle("with-sidebar", !sidebar.hidden);
+    if (!sidebar.hidden) requestAnimationFrame(trackSection);
+  }
+  wide.addEventListener("change", syncSidebar);
+  window.addEventListener("scroll", trackSection, { passive: true });
+  dom.tocDialog.addEventListener("close", syncSidebar);
+  card.querySelector("[data-close-dialog]")!.addEventListener("click", () => {
+    if (wide.matches) {
+      collapsed = true;
+      syncSidebar();
+      dom.btnToc.focus();
+    }
+  });
+
   function populateToc(): void {
     tocSource = new Map();
-    const headings = Array.from(dom.article.querySelectorAll<HTMLElement>(".ce-heading"));
+    headings = Array.from(dom.article.querySelectorAll<HTMLElement>(".ce-heading")).filter(
+      (h) => h.id && h.textContent?.trim(),
+    );
+    active = null;
     const fragment = document.createDocumentFragment();
     for (const heading of headings) {
       if (!heading.id) continue;
@@ -761,13 +831,14 @@ export function initApp(): void {
     dom.tocList.hidden = !hasHeadings;
     dom.tocEmpty.hidden = hasHeadings;
     dom.btnToc.hidden = !conversation || !hasHeadings;
+    syncSidebar();
   }
 
   function refreshTocText(): void {
     for (const button of dom.tocList.querySelectorAll<HTMLButtonElement>("[data-ce-toc-target]")) {
       const id = button.dataset.ceTocTarget;
       if (!id) continue;
-      const heading = dom.article.querySelector<HTMLElement>(`#${CSS.escape(id)}`);
+      const heading = document.getElementById(id);
       const text = (heading?.textContent ?? tocSource.get(id) ?? "").replace(/\s+/g, " ").trim();
       if (text) {
         button.textContent = text;
@@ -780,7 +851,14 @@ export function initApp(): void {
     if (!conversation) return;
     closeMenus();
     refreshTocText();
+    if (wide.matches) {
+      collapsed = !sidebar.hidden;
+      if (currentView !== "rendered") switchView("rendered");
+      syncSidebar();
+      return;
+    }
     if (!dom.tocDialog.open) dom.tocDialog.showModal();
+    syncSidebar();
     const first = dom.tocList.querySelector<HTMLButtonElement>(".toc-link");
     first?.focus();
   }
@@ -789,7 +867,11 @@ export function initApp(): void {
     const target = dom.article.querySelector<HTMLElement>(`#${CSS.escape(id)}`);
     if (!target) return;
     if (currentView !== "rendered") switchView("rendered");
-    target.scrollIntoView({ block: "start", inline: "nearest" });
+    target.scrollIntoView({
+      block: "start",
+      inline: "nearest",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
     target.setAttribute("tabindex", "-1");
     target.focus({ preventScroll: true });
   }
@@ -921,6 +1003,14 @@ export function initApp(): void {
       grid.append(dt, dd);
     };
     const conv = conversation;
+    const grades: string[] = [];
+    for (const message of conv.messages)
+      walkBlocks(message.blocks, (b) => {
+        if (b.type === "semantic" && b.interaction) grades.push(grade(b.interaction));
+      });
+    dom.exportMenu.querySelector<HTMLElement>('[data-export="interactive"]')!.hidden =
+      !grades.length;
+    addRow(locale === "zh" ? "交互" : "Interactions", grades.join(" · ") || "I0");
     addRow(strings.diagSource, formatName(conv.source.format));
     addRow(strings.diagAdapter, conv.source.adapter);
     const parseMs = parseTimings ? parseTimings.totalMs.toFixed(2) : "0";
@@ -1185,7 +1275,9 @@ export function initApp(): void {
     const original = button.textContent ?? "";
     button.disabled = true;
     try {
-      const { file } = await buildHtmlFile(conversation, locale);
+      const { file } = await buildHtmlFile(conversation, locale, {
+        interactive: button.dataset.export === "interactive",
+      });
       downloadFile(file);
       showToast(strings.toastExportedHtml);
     } catch (error) {
@@ -1456,7 +1548,7 @@ export function initApp(): void {
     const item = (event.target as Element | null)?.closest<HTMLButtonElement>("[data-export]");
     if (!item) return;
     const action = item.dataset.export;
-    if (action === "html") void exportSelfContainedHtml(item);
+    if (action === "html" || action === "interactive") void exportSelfContainedHtml(item);
     else if (action === "markdown") exportMarkdown();
     else if (action === "json") exportJson();
     else if (action === "pdf") printDocument();
@@ -1483,7 +1575,7 @@ export function initApp(): void {
   for (const menu of [dom.exportMenu, dom.moreMenu]) {
     menu.addEventListener("keydown", (event) => {
       const items = Array.from(
-        menu.querySelectorAll<HTMLButtonElement>(".menu-item:not(:disabled)"),
+        menu.querySelectorAll<HTMLButtonElement>(".menu-item:not(:disabled):not([hidden])"),
       );
       if (!items.length) return;
       const index = items.indexOf(document.activeElement as HTMLButtonElement);

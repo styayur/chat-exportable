@@ -9,11 +9,14 @@ import documentCss from "../styles/document.css?raw";
 import tokensCss from "../styles/tokens.css?raw";
 import katexCss from "../generated/katex-inline.css?raw";
 
-export const APP_VERSION = "0.5.0";
+import { version } from "../../package.json";
+import { walkBlocks } from "../core/ir";
+export const APP_VERSION = version;
 export const EXPORT_FORMAT = "chat-exportable/offline-html";
 
 export interface OfflineHtmlOptions {
   locale?: "zh" | "en";
+  interactive?: boolean;
   exportedAt?: string;
   highlighter?: Highlighter;
   mermaidRenderer?: (code: string) => Promise<MermaidResult>;
@@ -34,7 +37,8 @@ const EXPORT_TEXT = {
     exportedPrefix: "导出时间",
     messages: (count: number) => `${count} 条消息`,
     footerTitle: "由 chat-exportable 在本地生成的自包含离线文档。",
-    footerPrivacy: "文件不包含脚本，不发起任何网络请求，也不包含跟踪代码。外部图片、附件与远程媒体未嵌入，仅保留地址或文字说明。",
+    footerPrivacy:
+      "文件不包含脚本，不发起任何网络请求，也不包含跟踪代码。外部图片、附件与远程媒体未嵌入，仅保留地址或文字说明。",
     footerSource: "来源：",
     footerRepo: "chat-exportable 项目主页",
   },
@@ -94,7 +98,7 @@ function assertSafeExportTree(root: Element): void {
     "portal",
     "frame",
     "frameset",
-   "applet",
+    "applet",
   ]);
   const all = [root, ...root.querySelectorAll("*")];
   for (const el of all) {
@@ -111,7 +115,10 @@ function assertSafeExportTree(root: Element): void {
         throw new Error(`Offline export refused: unexpected attribute ${name}`);
       }
       if (name === "src") {
-        if (tag !== "img" || !/^data:image\/(?:png|jpe?g|gif|webp|avif);base64,/i.test(attr.value)) {
+        if (
+          tag !== "img" ||
+          !/^data:image\/(?:png|jpe?g|gif|webp|avif);base64,/i.test(attr.value)
+        ) {
           throw new Error("Offline export refused: non-embedded resource found in src");
         }
       }
@@ -121,7 +128,11 @@ function assertSafeExportTree(root: Element): void {
           throw new Error(`Offline export refused: unsafe URL in ${name}`);
         }
       }
-      if (name === "style" && /url\s*\(/i.test(attr.value) && !/url\s*\(\s*['"]?data:/i.test(attr.value)) {
+      if (
+        name === "style" &&
+        /url\s*\(/i.test(attr.value) &&
+        !/url\s*\(\s*['"]?data:/i.test(attr.value)
+      ) {
         throw new Error("Offline export refused: external URL in style attribute");
       }
     }
@@ -184,6 +195,30 @@ export async function buildOfflineHtml(
   p1.textContent = t.footerTitle;
   const p2 = doc.createElement("p");
   p2.textContent = t.footerPrivacy;
+  let script = "",
+    policy = "";
+  if (options.interactive) {
+    const models: unknown[] = [];
+    for (const msg of conversation.messages)
+      walkBlocks(msg.blocks, (b) => {
+        if (b.type === "semantic" && b.interaction) models.push(b.interaction);
+      });
+    if (!models.length) throw Error(locale === "zh" ? "无可恢复交互" : "No recovered interactions");
+    const runtime = (await import("../generated/reader.txt?raw")).default;
+    const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24))));
+    policy = "; script-src 'nonce-" + nonce + "'; connect-src 'none'; object-src 'none'";
+    script = '<script nonce="' + nonce + '">' + runtime + "</script>";
+    const roots = article.querySelectorAll<HTMLElement>("[data-ce-widget]");
+    if (roots.length !== models.length) throw Error("Interaction mismatch");
+    roots.forEach((el, i) => {
+      el.dataset.ceWidget = JSON.stringify(models[i]);
+    });
+    kicker.textContent = locale === "zh" ? "离线交互文档" : "Interactive HTML";
+    p2.textContent =
+      locale === "zh"
+        ? "仅含项目离线运行时，交互等级不代表原平台认证。"
+        : "Local reader runtime only. Interaction grades do not certify original behavior.";
+  }
   const p3 = doc.createElement("p");
   p3.textContent = `${t.footerSource} `;
   const link = doc.createElement("a");
@@ -197,11 +232,7 @@ export async function buildOfflineHtml(
   body.className = "ce-export-body";
   body.append(sheet, footer);
 
-  const css = [
-    tokensCss,
-    documentCss,
-    conversation.stats.mathCount > 0 ? katexCss : "",
-  ]
+  const css = [tokensCss, documentCss, conversation.stats.mathCount > 0 ? katexCss : ""]
     .filter(Boolean)
     .join("\n")
     .replace(/<\/style/gi, "<\\/style");
@@ -214,17 +245,17 @@ export async function buildOfflineHtml(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="${csp}">
+<meta http-equiv="Content-Security-Policy" content="${csp}${policy}">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <meta name="generator" content="chat-exportable ${APP_VERSION}">
-<meta name="chat-exportable-export" content="${EXPORT_FORMAT}">
+<meta name="chat-exportable-export" content="${options.interactive ? "chat-exportable/interactive-html" : EXPORT_FORMAT}">
 <title>${escapeHtml(titleText)}</title>
 <style>
 ${css}
 </style>
 </head>
-${body.outerHTML}
+${body.outerHTML.slice(0, -7)}${script}</body>
 </html>
 `;
 
@@ -233,7 +264,7 @@ ${body.outerHTML}
   issues.merge(render.issues.list());
   return {
     html,
-    filename: `${stem}.html`,
+    filename: `${stem}${options.interactive ? "-interactive" : ""}.html`,
     issues: issues.list(),
     timings: render.timings,
   };
@@ -243,6 +274,9 @@ export function describeExportSource(conversation: Conversation, locale: "zh" | 
   return sourceName(conversation.source.format, locale);
 }
 
-export function exportRoleLabel(role: Parameters<typeof roleLabel>[0], locale: "zh" | "en"): string {
+export function exportRoleLabel(
+  role: Parameters<typeof roleLabel>[0],
+  locale: "zh" | "en",
+): string {
   return roleLabel(role, locale);
 }

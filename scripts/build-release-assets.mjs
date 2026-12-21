@@ -1,3 +1,4 @@
+import { preview } from "vite";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
@@ -10,38 +11,6 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT_DIR = path.join(ROOT, "release-assets");
 const PORT = 4188;
 const BASE_URL = `http://127.0.0.1:${PORT}/chat-exportable/`;
-
-async function waitForServer(url, timeoutMs = 120000) {
-  const started = Date.now();
-  while (Date.now() - started < timeoutMs) {
-    try {
-      const response = await fetch(url);
-      if (response.ok) return true;
-    } catch {
-      // retry
-    }
-    await new Promise((resolve) => setTimeout(resolve, 500));
-  }
-  return false;
-}
-
-function startPreview() {
-  const npm = process.platform === "win32" ? "npm.cmd" : "npm";
-  return spawn(npm, ["run", "preview", "--", "--port", String(PORT), "--strictPort"], {
-    cwd: ROOT,
-    stdio: "ignore",
-    shell: process.platform === "win32",
-  });
-}
-
-function stopPreview(child) {
-  if (!child || child.killed) return;
-  if (process.platform === "win32" && child.pid) {
-    spawn("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" });
-  } else {
-    child.kill("SIGTERM");
-  }
-}
 
 function run(command, args, options = {}) {
   return new Promise((resolve, reject) => {
@@ -69,16 +38,16 @@ async function main() {
   await rm(OUT_DIR, { recursive: true, force: true });
   await mkdir(OUT_DIR, { recursive: true });
 
-  const alreadyRunning = await waitForServer(BASE_URL, 1200).catch(() => false);
-  const preview = alreadyRunning ? null : startPreview();
-  process.on("exit", () => stopPreview(preview));
-  if (!(await waitForServer(BASE_URL, 120000))) {
-    throw new Error(`Preview server not ready at ${BASE_URL}`);
-  }
-
-  const chatgptHtml = await readFile(path.join(ROOT, "tests", "fixtures", "chatgpt-mixed.html"), "utf8");
+  const server = await preview({ preview: { port: PORT, host: "127.0.0.1", strictPort: true } });
+  const chatgptHtml = await readFile(
+    path.join(ROOT, "tests", "fixtures", "chatgpt-mixed.html"),
+    "utf8",
+  );
   const browser = await chromium.launch();
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: "zh-CN" });
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    locale: "zh-CN",
+  });
   const page = await context.newPage();
   await page.goto(BASE_URL, { waitUntil: "networkidle" });
   await page.evaluate((htmlData) => {
@@ -94,7 +63,10 @@ async function main() {
       const reading = document.getElementById("reading-view");
       if (!article || !reading || reading.hidden) return false;
       if (article.getAttribute("aria-busy") === "true") return false;
-      return article.dataset.ceRenderMs !== undefined && article.querySelectorAll(".ce-message").length >= 3;
+      return (
+        article.dataset.ceRenderMs !== undefined &&
+        article.querySelectorAll(".ce-message").length >= 3
+      );
     },
     { timeout: 30000 },
   );
@@ -115,9 +87,24 @@ async function main() {
   const sampleName = `chat-exportable-${version}-offline-sample.html`;
   const samplePath = path.join(OUT_DIR, sampleName);
   await download.saveAs(samplePath);
+  const text = await readFile(path.join(ROOT, "tests/fixtures/reanimation.md"), "utf8");
+  await page.evaluate((text) => {
+    const event = new Event("paste", { bubbles: true, cancelable: true });
+    Object.defineProperty(event, "clipboardData", {
+      value: { getData: (type) => (type === "text/plain" ? text : "") },
+    });
+    document.dispatchEvent(event);
+  }, text);
+  await page.waitForSelector(".ce-interaction input");
+  await page.click("#btn-export");
+  const interactive = page.waitForEvent("download");
+  await page.click('[data-export="interactive"]');
+  await (await interactive).saveAs(
+    path.join(OUT_DIR, "chat-exportable-" + version + "-interactive-sample.html"),
+  );
   await context.close();
   await browser.close();
-  stopPreview(preview);
+  server.httpServer.close();
 
   const tarballName = `chat-exportable-${version}-dist.tar.gz`;
   const tarballPath = path.join(OUT_DIR, tarballName);

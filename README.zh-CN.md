@@ -9,7 +9,13 @@
 - 不调用 ChatGPT 私有接口；所有粘贴内容一律视为不可信输入。
 - 可携带的导出格式：自包含离线 HTML、标准 Markdown、结构化 JSON、浏览器打印为 PDF。
 
-## v0.5.0 · Veracity
+## v0.6.0 · Reanimation（复动）
+
+有标题的文档在桌面默认展开左侧目录，手机上点击「目录」打开抽屉。用本地文件入口打开[合成示例](tests/fixtures/reanimation.md)，拖动滑块查看三条边长和体积。已识别的模型可导出为交互 HTML。文件仅运行随项目提供的离线阅读器。默认归档 HTML 保持无脚本。JSON v3 保留交互，兼容读取旧文档。
+
+仅重建有明确公式、参数范围、步长与初值的受支持模型，离散回放限于已记录状态。未验证真实 ChatGPT 交互组件。[输入格式、恢复规则和迁移](docs/reanimation.md) · [测试与性能](docs/cfb-v2.md)
+
+### Veracity
 
 粘贴后，评分、显式对比、论文链接、层级和时间线按原文证据组合。打开 **ⓘ → 诊断 → 剪贴板检查器**，查看格式、原始文本、恢复路径和缺失项。原始样本仅在确认后下载。使用页可手动粘贴或打开本地文件，关于页可关闭自动组合、选择清理跟踪参数并下载完整离线资源。
 
@@ -83,13 +89,14 @@ npm run test:e2e   # Playwright 端到端测试（针对生产构建）
 | `v0.2.0` | Fidelity | ChatGPT 剪贴板适配器、KaTeX/MathML 确定性提取、列表/表格/代码保真、Mermaid、图片与附件处理、诊断、原文/IR 视图、安全加固 |
 | `v0.3.0` | Dialogue | 多轮角色、目录、全文搜索、消息折叠/复制、本地记录、JSON 导入导出、可扩展适配器接口 |
 | `v0.4.0` | Portability | 自包含离线 HTML、Markdown/JSON/PDF 导出、打印样式、PWA 离线、跨浏览器测试、性能基准、Release 校验与在线验收 |
+| `v0.6.0` | Reanimation | 左栏目录、交互重建、离线回放、CFB v2 |
 | `v0.5.0` | Veracity | 语义恢复、公式规范化、检查器、分级离线和 CFB v1 |
 
 详见 [CHANGELOG.md](./CHANGELOG.md) 与 [docs/releases](./docs/releases)。
 
 ## 安全与隐私
 
-所有粘贴内容均视为不可信输入。解析与渲染阶段会移除脚本、框架、对象、表单、危险属性与 `javascript:`/`data:`/`vbscript:` 链接；忽略原始 SVG，仅从白名单图元重建静态图形，Mermaid 输出另行净化；规避 DOM Clobbering 命名污染；从不执行粘贴内容中的 JavaScript；默认阻止远程资源加载；设置输入与渲染上限；导出前校验 DOM 树，拒绝任何不安全节点。离线 HTML 导出不包含脚本，并带有 `default-src 'none'` 的 CSP。
+所有粘贴内容均视为不可信输入。解析与渲染阶段会移除脚本、框架、对象、表单、危险属性与 `javascript:`/`data:`/`vbscript:` 链接；忽略原始 SVG，仅从白名单图元重建静态图形，Mermaid 输出另行净化；规避 DOM Clobbering 命名污染；从不执行粘贴内容中的 JavaScript；默认阻止远程资源加载；设置输入与渲染上限；导出前校验 DOM 树，拒绝任何不安全节点。归档 HTML 导出不包含脚本，并带有 `default-src 'none'` 的 CSP。
 
 完整威胁模型与隐私声明见 [SECURITY.md](./SECURITY.md) 与 [docs/security-privacy.md](./docs/security-privacy.md)。
 

@@ -1,6 +1,6 @@
 {
   "name": "chat-exportable",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "description": "Local-first web renderer and exporter for AI conversations — paste, read, export.",
@@ -35,8 +35,12 @@
     "accept:online": "node scripts/online-acceptance.mjs",
     "audit": "npm audit --audit-level=high",
     "cfb": "node --import tsx scripts/cfb.mjs",
-    "lint": "biome lint src scripts tests vite.config.ts playwright.config.ts",
-    "format:check": "biome format src/core/recovery.ts src/core/geometry.ts tests/integration/veracity.test.ts scripts/cfb.mjs scripts/local-evidence.mjs tests/integration/recovery-safety.test.ts tests/e2e/veracity.spec.ts scripts/bench-rich.mjs"
+    "lint": "biome lint capture src scripts tests vite.config.ts playwright.config.ts",
+    "format:check": "biome format src/core/recovery.ts src/core/geometry.ts tests/integration/veracity.test.ts scripts/cfb.mjs scripts/local-evidence.mjs tests/integration/recovery-safety.test.ts tests/e2e/veracity.spec.ts scripts/bench-rich.mjs",
+    "cfb:v2": "node --import tsx scripts/cfb2.mjs",
+    "bench:interaction": "node scripts/bench-interaction.mjs",
+    "test:sampler": "node scripts/sampler-check.mjs",
+    "bench:gate": "node scripts/bench-gate.mjs"
   },
   "dependencies": {
     "dompurify": "^3.5.2",

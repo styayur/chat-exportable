@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
 
 const REPO = "styayur/chat-exportable";
-const tag = process.argv[2] || "v0.5.0";
+const tag = process.argv[2] || "v0.6.0";
 const API = `https://api.github.com/repos/${REPO}`;
 const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "";
 const HEADERS = {
@@ -26,13 +26,6 @@ function headersFor(url) {
     return { ...HEADERS, Authorization: `Bearer ${TOKEN}` };
   }
   return HEADERS;
-}
-
-function tarPath(filePath) {
-  if (process.platform !== "win32") return filePath;
-  return filePath
-    .replaceAll("\\", "/")
-    .replace(/^([A-Za-z]):\//, (_, drive) => `/${drive.toLowerCase()}/`);
 }
 
 async function fetchBuffer(url) {
@@ -56,7 +49,9 @@ function run(command, args) {
 
 async function main() {
   console.log(`Verifying public GitHub release ${tag} in ${REPO}`);
-  const release = JSON.parse((await fetchBuffer(`${API}/releases/tags/${encodeURIComponent(tag)}`)).toString("utf8"));
+  const release = JSON.parse(
+    (await fetchBuffer(`${API}/releases/tags/${encodeURIComponent(tag)}`)).toString("utf8"),
+  );
   console.log(`- Release name: ${release.name ?? release.tag_name}`);
   console.log(`- Published at: ${release.published_at}`);
   console.log(`- Draft: ${release.draft}, Prerelease: ${release.prerelease}`);
@@ -64,7 +59,8 @@ async function main() {
 
   const latest = JSON.parse((await fetchBuffer(`${API}/releases/latest`)).toString("utf8"));
   console.log(`- Latest release tag: ${latest.tag_name}`);
-  if (tag === "v0.5.0" && latest.tag_name !== tag) fail(`expected ${tag} to be Latest, got ${latest.tag_name}`);
+  if (tag === "v0.6.0" && latest.tag_name !== tag)
+    fail(`expected ${tag} to be Latest, got ${latest.tag_name}`);
 
   const assets = release.assets ?? [];
   const assetNames = assets.map((asset) => asset.name);
@@ -74,6 +70,8 @@ async function main() {
   }
   const tarball = assetNames.find((name) => name.endsWith("-dist.tar.gz"));
   const sample = assetNames.find((name) => name.endsWith("-offline-sample.html"));
+  const interactive = assetNames.find((name) => name.endsWith("-interactive-sample.html"));
+  if (tag === "v0.6.0" && !interactive) fail("missing interactive sample");
   if (!tarball) fail("missing dist tarball asset");
   if (!sample) fail("missing offline sample HTML asset");
   if (process.exitCode) return;
@@ -110,12 +108,18 @@ async function main() {
     // Extract and inspect the built site tarball
     const extractDir = path.join(tempDir, "dist");
     await mkdir(extractDir, { recursive: true });
-    await run("tar", ["-xzf", tarPath(path.join(tempDir, tarball)), "-C", tarPath(extractDir)]);
+    await run(
+      process.platform === "win32"
+        ? path.join(process.env.SystemRoot, "System32", "tar.exe")
+        : "tar",
+      ["-xzf", path.join(tempDir, tarball), "-C", extractDir],
+    );
     const distFiles = await readdir(extractDir);
     console.log(`- Extracted dist entries: ${distFiles.join(", ")}`);
     const indexPath = path.join(extractDir, "index.html");
     const indexHtml = await readFile(indexPath, "utf8");
-    if (!indexHtml.includes("/chat-exportable/")) fail("dist index.html does not reference /chat-exportable/ base path");
+    if (!indexHtml.includes("/chat-exportable/"))
+      fail("dist index.html does not reference /chat-exportable/ base path");
     if (!distFiles.includes("sw.js")) fail("dist is missing sw.js");
     if (!distFiles.some((name) => name.includes("manifest"))) fail("dist is missing web manifest");
     const assetsDir = path.join(extractDir, "assets");
@@ -157,12 +161,34 @@ async function main() {
     if (probe.tables < 1) fail("offline sample is missing tables");
     if (probe.scripts !== 0) fail("offline sample contains scripts");
     if (!probe.csp?.includes("default-src 'none'")) fail("offline sample lacks strict CSP");
-    if (externalRequests.length) fail(`offline sample made external requests: ${externalRequests.join(", ")}`);
+    if (externalRequests.length)
+      fail(`offline sample made external requests: ${externalRequests.join(", ")}`);
+    if (interactive) {
+      await page.goto(pathToFileURL(path.join(tempDir, interactive)).href);
+      const policy = await page
+        .locator('meta[http-equiv="Content-Security-Policy"]')
+        .getAttribute("content");
+      if (
+        !policy.includes("script-src 'nonce-") ||
+        policy.includes("unsafe-eval") ||
+        !policy.includes("connect-src 'none'")
+      )
+        fail("interactive CSP");
+      if ((await page.locator("script").count()) !== 1) fail("unexpected runtime count");
+      const input = page.locator(".ce-interaction input");
+      await input.press("End", { timeout: 5000 });
+      const result = await page.locator(".ce-interaction [aria-live]").textContent();
+      if (!result.includes("a = 2.884499") || !result.includes("V = 24") || externalRequests.length)
+        fail("offline calculation or network");
+      console.log("Interactive offline", result);
+    }
     await context.close();
     await browser.close();
 
     if (!process.exitCode) {
-      console.log(`PASS: release ${tag} assets verified (checksums, dist tarball, offline HTML sample).`);
+      console.log(
+        `PASS: release ${tag} assets verified (checksums, dist tarball, offline HTML sample).`,
+      );
     }
   } finally {
     await rm(tempDir, { recursive: true, force: true }).catch(() => undefined);

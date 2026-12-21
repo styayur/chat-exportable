@@ -1,0 +1,403 @@
+// Standalone, also compiled into the offline reader. Keep this module import-free.
+export type Expr = number | string | [string, ...Expr[]];
+export interface Control {
+  id: string;
+  kind: "range" | "number" | "switch" | "checkbox" | "radio" | "tabs" | "multi";
+  min: number;
+  max: number;
+  step: number;
+  initial: number;
+  value: number;
+  labels?: string[];
+}
+export interface Model {
+  version: 1;
+  evidence: string;
+  loss: string;
+  controls: Control[];
+  outputs: { id: string; expr: Expr }[];
+  view?: { kind: "cell" | "rect" | "curve" | "bars" | "stacked"; keys: string[] };
+  samples?: { at: number; text: string }[];
+}
+function check(ok: unknown): asserts ok {
+  if (!ok) throw Error("Invalid interaction / 交互描述无效");
+}
+function finite(n: number) {
+  if (!Number.isFinite(n) || Math.abs(n) > 1e100)
+    throw Error("Undefined or out of range / 计算未定义或超限");
+  return n;
+}
+const functions = new Map<string, (...args: number[]) => number>([
+  ["+", (a, b) => a + b],
+  ["-", (a, b) => a - b],
+  ["*", (a, b) => a * b],
+  ["/", (a, b) => a / b],
+  ["^", Math.pow],
+  ["min", (a, b) => Math.min(a, b)],
+  ["max", (a, b) => Math.max(a, b)],
+  ["<", (a, b) => Number(a < b)],
+  ["eq", (a, b) => Number(a === b)],
+  ["sin", Math.sin],
+  ["cos", Math.cos],
+  ["abs", Math.abs],
+  ["sqrt", Math.sqrt],
+  ["log", Math.log],
+  ["exp", Math.exp],
+  ["if", (a, b, c) => (a ? b : c)],
+]);
+export function grade(m: Model) {
+  return m.samples ? "I2" : m.outputs.length ? "I3" : "I1";
+}
+function shape(item: object, keys: string) {
+  check(
+    item &&
+      typeof item === "object" &&
+      !Array.isArray(item) &&
+      Object.keys(item).every((k) => keys.split(" ").includes(k)),
+  );
+}
+function label(s: string) {
+  check(typeof s === "string" && s.trim() && s.length <= 2048);
+}
+function list(a: unknown, max: number) {
+  check(Array.isArray(a) && a.length <= max);
+}
+function valid(c: Control, x: number) {
+  const steps = (x - c.min) / c.step;
+  check(
+    Number.isFinite(x) && x >= c.min && x <= c.max && Math.abs(steps - Math.round(steps)) < 1e-7,
+  );
+}
+// Resolve references once. An output may refer to later declarations.
+export function compile(m: Model) {
+  shape(m, "version evidence loss controls outputs view samples");
+  check(m.version === 1);
+  label(m.evidence);
+  label(m.loss);
+  list(m.controls, 12);
+  list(m.outputs, 24);
+  check(m.controls.length);
+  const ids = new Set<string>();
+  function claim(id: string) {
+    check(
+      typeof id === "string" &&
+        /^[A-Za-z][A-Za-z0-9_]{0,23}$/.test(id) &&
+        !(id in Object.prototype) &&
+        !ids.has(id),
+    );
+    ids.add(id);
+  }
+  for (const c of m.controls) {
+    shape(c, "id kind min max step initial value labels");
+    claim(c.id);
+    check(["range", "number", "checkbox", "switch", "radio", "tabs", "multi"].includes(c.kind));
+    check(
+      [c.min, c.max, c.step].every((v) => Number.isFinite(v) && Math.abs(v) <= 1e12) &&
+        c.min < c.max &&
+        c.step > 0 &&
+        (c.max - c.min) / c.step <= 1e7,
+    );
+    valid(c, c.initial);
+    valid(c, c.value);
+    if (["tabs", "multi", "radio"].includes(c.kind)) {
+      list(c.labels, 12);
+      check(c.labels && c.labels.length >= 2);
+      c.labels.forEach(label);
+      check(
+        c.min === 0 &&
+          c.step === 1 &&
+          c.max === (c.kind === "multi" ? 2 ** c.labels.length : c.labels.length) - 1,
+      );
+    } else {
+      check(c.labels === undefined);
+      if (c.kind === "switch" || c.kind === "checkbox")
+        check(c.min === 0 && c.step === 1 && c.max === 1);
+    }
+  }
+  if (m.samples !== undefined) {
+    list(m.samples, 64);
+    check(m.controls.length === 1 && m.samples.length >= 2 && !m.outputs.length && !m.view);
+    const seen = new Set<number>();
+    for (const s of m.samples) {
+      shape(s, "at text");
+      valid(m.controls[0], s.at);
+      check(!seen.has(s.at));
+      seen.add(s.at);
+      label(s.text);
+    }
+  }
+  const pending = new Map<string, Expr>();
+  for (const o of m.outputs) {
+    shape(o, "id expr");
+    claim(o.id);
+    pending.set(o.id, o.expr);
+  }
+  if (m.view !== undefined) {
+    const v = m.view;
+    shape(v, "kind keys");
+    list(v.keys, 16);
+    check(
+      ["rect", "curve", "cell", "bars", "stacked"].includes(v.kind) &&
+        v.keys.length &&
+        v.keys.every((k) => ids.has(k)),
+    );
+    if (v.kind === "cell") check(v.keys.length === 3);
+    if (v.kind === "rect" || v.kind === "curve") check(v.keys.length === 2);
+    if (v.kind === "curve")
+      check(m.controls.some((c) => c.id === v.keys[0] && ["range", "number"].includes(c.kind)));
+  }
+  let budget = 512;
+  type Read = (values: Map<string, number>) => number;
+  const order = new Map<string, Read>(),
+    visiting = new Set<string>();
+  function resolve(id: string) {
+    check(ids.has(id));
+    if (!pending.has(id) || order.has(id)) return;
+    if (visiting.has(id)) throw Error("Cyclic dependency / 循环依赖");
+    visiting.add(id);
+    order.set(id, parse(pending.get(id)!, 0));
+    visiting.delete(id);
+  }
+  function parse(x: Expr, depth: number): Read {
+    check(--budget >= 0 && depth <= 18);
+    if (typeof x === "number") {
+      finite(x);
+      return () => x;
+    }
+    if (typeof x === "string") {
+      resolve(x);
+      return (values) => values.get(x)!;
+    }
+    check(Array.isArray(x));
+    const op = x[0],
+      fn = functions.get(op);
+    check(fn && x.length === fn.length + 1);
+    const args = x.slice(1).map((y) => parse(y, depth + 1));
+    if (op === "if") return (values) => (args[0](values) ? args[1](values) : args[2](values));
+    return (values) => finite(fn(...args.map((f) => f(values))));
+  }
+  for (const id of pending.keys()) resolve(id);
+  return (override?: [string, number]) => {
+    const values = new Map(
+      m.controls.map((c) => {
+        valid(c, c.value);
+        return [c.id, c.value];
+      }),
+    );
+    if (override) values.set(...override);
+    for (const [id, read] of order) values.set(id, read(values));
+    return values;
+  };
+}
+export function validateModel(raw: unknown) {
+  const model = raw as Model;
+  compile(model);
+  return model;
+}
+function describe(m: Model, values: Map<string, number>) {
+  const parts = [...values].map(([id, v]) => {
+    const c = m.controls.find((c) => c.id === id);
+    const name =
+      c?.kind === "multi" ? c.labels?.filter((_, i) => v & (1 << i)).join(", ") : c?.labels?.[v];
+    return id + " = " + (name || Number(v.toPrecision(9)));
+  });
+  if (m.samples)
+    parts.push(m.samples.find((s) => s.at === m.controls[0].value)?.text ?? "Unsampled / 未采样");
+  return parts.join(" · ");
+}
+export function snapshot(m: Model) {
+  try {
+    return grade(m) + " · " + describe(m, compile(m)());
+  } catch (e) {
+    return String(e);
+  }
+}
+
+function graph(
+  doc: Document,
+  m: Model,
+  read: ReturnType<typeof compile>,
+  values: Map<string, number>,
+) {
+  const svg = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 320 160");
+  svg.setAttribute("aria-hidden", "true");
+  function path(points: number[][], fill = false) {
+    const p = doc.createElementNS(svg.namespaceURI, "polyline");
+    p.setAttribute("points", points.map(([x, y]) => finite(x) + "," + finite(y)).join(" "));
+    p.setAttribute("stroke", "currentColor");
+    p.setAttribute("fill", fill ? "currentColor" : "none");
+    p.setAttribute("fill-opacity", "0.15");
+    p.setAttribute("stroke-width", "1.6");
+    svg.append(p);
+  }
+  const { kind, keys } = m.view!;
+  const nums = keys.map((k) => values.get(k)!);
+  if (kind === "curve") {
+    const c = m.controls.find((c) => c.id === keys[0])!;
+    const samples = Array.from(
+      { length: 81 },
+      (_, i) => read([c.id, c.min + ((c.max - c.min) * i) / 80]).get(keys[1])!,
+    );
+    const min = Math.min(...samples, nums[1]),
+      span = Math.max(...samples, nums[1]) - min || 1;
+    const y = (v: number) => 145 - (130 * (v - min)) / span;
+    path(samples.map((n, i) => [10 + i * 3.75, y(n)]));
+    const x = 10 + (300 * (c.value - c.min)) / (c.max - c.min);
+    path([
+      [x, 150],
+      [x, y(nums[1])],
+      [x, 10],
+    ]);
+  } else {
+    check(nums.every((v) => v >= 0));
+    const scale = 110 / (Math.max(...nums) || 1);
+    if (kind === "cell" || kind === "rect") {
+      const [a, b, c = 0] = nums.map((n) => n * scale);
+      const face = (dx: number, dy: number) =>
+        [
+          [0, 0],
+          [a, 0],
+          [a, -b],
+          [0, -b],
+          [0, 0],
+        ].map(([x, y]) => [160 + x - a / 2 + dx - c * 0.22, 80 + y + b / 2 + dy + c * 0.15]);
+      const front = face(0, 0),
+        back = face(c * 0.44, -c * 0.3);
+      path(front, true);
+      if (c) {
+        path(back, true);
+        for (let i = 0; i < 4; i++) path([front[i], back[i]]);
+      }
+    } else {
+      const stacked = kind === "stacked",
+        width = 288 / (stacked ? 1 : nums.length);
+      let bottom = 145;
+      nums.forEach((v, i) => {
+        const left = 18 + (stacked ? 0 : i * width),
+          right = left + width - 5;
+        const top =
+          bottom - (stacked ? (130 * v) / (nums.reduce((s, n) => s + n, 0) || 1) : v * scale);
+        path(
+          [
+            [left, bottom],
+            [left, top],
+            [right, top],
+            [right, bottom],
+            [left, bottom],
+          ],
+          true,
+        );
+        if (stacked) bottom = top;
+      });
+    }
+  }
+  return svg;
+}
+
+let groupSequence = 0;
+export function mount(root: HTMLElement, m: Model, live: boolean, zh: boolean) {
+  const read = compile(m),
+    doc = root.ownerDocument;
+  const make = <T extends keyof HTMLElementTagNameMap>(tag: T) => doc.createElement(tag);
+  root.replaceChildren();
+  root.className = "ce-interaction";
+  const caption = make("small"),
+    status = make("div"),
+    plot = make("div");
+  caption.textContent =
+    grade(m) +
+    " · " +
+    (m.samples
+      ? zh
+        ? "采样回放"
+        : "Replay"
+      : m.outputs.length
+        ? zh
+          ? "公式重建"
+          : "Reconstructed"
+        : zh
+          ? "仅状态"
+          : "State only");
+  root.append(caption);
+  status.setAttribute("aria-live", "polite");
+  function update() {
+    plot.replaceChildren();
+    try {
+      const values = read();
+      status.textContent = describe(m, values);
+      if (m.view) {
+        const legend = make("small");
+        legend.textContent = m.view.kind + " · " + m.view.keys.join(" / ");
+        plot.append(graph(doc, m, read, values), legend);
+      }
+    } catch (e) {
+      status.textContent = String(e);
+    }
+  }
+  if (live) {
+    for (const c of m.controls) {
+      const row = make("div");
+      row.append(c.id + " ");
+      const group = "ce-choice-" + ++groupSequence;
+      const choices = c.labels ?? [c.id];
+      for (const [i, name] of choices.entries()) {
+        const label = make("label"),
+          input = make("input");
+        const toggle = ["multi", "checkbox", "switch"].includes(c.kind);
+        input.type = toggle ? "checkbox" : c.labels ? "radio" : c.kind;
+        if (input.type === "radio") input.name = group;
+        if (c.kind === "switch") input.setAttribute("role", "switch");
+        if (c.kind === "tabs") label.className = "ce-tab";
+        input.setAttribute("aria-label", c.labels ? c.id + " " + name : c.id);
+        input.min = String(c.min);
+        input.max = String(c.max);
+        input.step = String(c.step);
+        input.value = String(c.value);
+        input.checked =
+          c.kind === "multi" ? !!(c.value & (1 << i)) : toggle ? !!c.value : c.value === i;
+        input.addEventListener("input", () => {
+          const x =
+            c.kind === "multi"
+              ? c.value ^ (1 << i)
+              : toggle
+                ? Number(input.checked)
+                : c.labels
+                  ? i
+                  : input.valueAsNumber;
+          try {
+            valid(c, x);
+          } catch {
+            input.setAttribute("aria-invalid", "true");
+            status.textContent = "Invalid input / 输入无效";
+            plot.replaceChildren();
+            return;
+          }
+          input.removeAttribute("aria-invalid");
+          c.value = x;
+          if (input.type === "radio")
+            for (const other of row.querySelectorAll("input")) other.checked = other === input;
+          update();
+        });
+        label.append(input);
+        if (c.labels) label.append(name);
+        row.append(label);
+      }
+      root.append(row);
+    }
+    const reset = make("button");
+    reset.type = "button";
+    reset.textContent = zh ? "重置" : "Reset";
+    reset.addEventListener("click", () => {
+      for (const c of m.controls) c.value = c.initial;
+      mount(root, m, true, zh);
+      root.querySelector("button")?.focus();
+    });
+    root.append(reset);
+  }
+  root.append(status, plot);
+  const note = make("small");
+  note.textContent = m.loss;
+  root.append(note);
+  update();
+}

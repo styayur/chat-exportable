@@ -29,7 +29,7 @@
 
 
         <div class="appbar-actions">
-          <button type="button" class="bar-button bar-optional" id="btn-toc" hidden>目录</button>
+          <button type="button" class="bar-button bar-optional" id="btn-toc" aria-controls="toc-dialog" aria-expanded="false" hidden>目录</button>
           <button type="button" class="bar-button bar-optional" id="btn-search" hidden>搜索</button>
           <button type="button" class="bar-button bar-primary" id="btn-export" aria-haspopup="menu" aria-expanded="false" hidden>导出</button>
           <button type="button" class="bar-button bar-optional" id="btn-more" aria-haspopup="menu" aria-expanded="false" aria-label="更多操作" hidden>
@@ -44,6 +44,7 @@
               <span class="menu-item-title" data-i18n="exportHtml">自包含 HTML（离线）</span>
               <span class="menu-item-hint" data-i18n="exportHtmlHint">样式、公式字体、图表全部内嵌，无脚本、无外部请求</span>
             </button>
+            <button type="button" class="menu-item" role="menuitem" data-export="interactive" hidden>交互 HTML</button>
             <button type="button" class="menu-item" role="menuitem" data-export="markdown">
               <span class="menu-item-title" data-i18n="exportMarkdown">Markdown（.md）</span>
               <span class="menu-item-hint" data-i18n="exportMarkdownHint">标准 Markdown，可回到任意编辑器继续使用</span>
@@ -234,7 +235,7 @@
             <dl class="about-grid">
               <div class="about-row">
                 <dt id="about-version-label">版本</dt>
-                <dd><span id="about-version-value">0.4.0</span> · <span id="about-license-value">MIT License</span></dd>
+                <dd><span id="about-version-value">%CE_VERSION%</span> · <span id="about-license-value">MIT License</span></dd>
               </div>
               <div class="about-row">
                 <dt id="about-language-label">界面语言</dt>
@@ -263,6 +264,7 @@
       </div>
     </dialog>
 
+    <aside id="toc-sidebar" hidden></aside>
     <dialog class="dialog" id="toc-dialog" aria-labelledby="toc-dialog-title">
       <div class="dialog-card dialog-card--narrow">
         <header class="dialog-head">
