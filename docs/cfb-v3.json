@@ -1,0 +1,1375 @@
+{
+  "public": {
+    "version": 3,
+    "privateInputs": [],
+    "rates": {
+      "heldOut/number": {
+        "total": 15,
+        "errors": 0,
+        "tp": 9,
+        "fp": 0,
+        "fn": 0,
+        "tn": 6,
+        "precision": 1,
+        "recall": 1,
+        "falsePositiveRate": 0,
+        "errorRate": 0,
+        "loss": 0
+      },
+      "heldOut/section": {
+        "total": 10,
+        "errors": 0,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "tn": 4,
+        "precision": 1,
+        "recall": 1,
+        "falsePositiveRate": 0,
+        "errorRate": 0,
+        "loss": 0
+      },
+      "synthetic/number": {
+        "total": 6,
+        "errors": 0,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "precision": 1,
+        "recall": 1,
+        "falsePositiveRate": null,
+        "errorRate": 0,
+        "loss": 0
+      },
+      "synthetic/groups": {
+        "total": 1,
+        "errors": 0,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "precision": 1,
+        "recall": 1,
+        "falsePositiveRate": null,
+        "errorRate": 0,
+        "loss": 0
+      },
+      "synthetic/binding": {
+        "total": 2,
+        "errors": 0,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "precision": 1,
+        "recall": 1,
+        "falsePositiveRate": null,
+        "errorRate": 0,
+        "loss": 0
+      },
+      "synthetic/values": {
+        "total": 2,
+        "errors": 0,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "precision": 1,
+        "recall": 1,
+        "falsePositiveRate": null,
+        "errorRate": 0,
+        "loss": 0
+      },
+      "negative/falseChart": {
+        "total": 1,
+        "errors": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 1,
+        "precision": null,
+        "recall": null,
+        "falsePositiveRate": 0,
+        "errorRate": 0,
+        "loss": null
+      },
+      "negative/guessURL": {
+        "total": 1,
+        "errors": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 1,
+        "precision": null,
+        "recall": null,
+        "falsePositiveRate": 0,
+        "errorRate": 0,
+        "loss": null
+      },
+      "synthetic/aggregate": {
+        "total": 1,
+        "errors": 0,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "precision": 1,
+        "recall": 1,
+        "falsePositiveRate": null,
+        "errorRate": 0,
+        "loss": 0
+      },
+      "synthetic/anchor": {
+        "total": 1,
+        "errors": 0,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "precision": 1,
+        "recall": 1,
+        "falsePositiveRate": null,
+        "errorRate": 0,
+        "loss": 0
+      },
+      "synthetic/edit": {
+        "total": 3,
+        "errors": 0,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "precision": 1,
+        "recall": 1,
+        "falsePositiveRate": null,
+        "errorRate": 0,
+        "loss": 0
+      },
+      "synthetic/roundtrip": {
+        "total": 1,
+        "errors": 0,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "precision": 1,
+        "recall": 1,
+        "falsePositiveRate": null,
+        "errorRate": 0,
+        "loss": 0
+      },
+      "synthetic/url": {
+        "total": 1,
+        "errors": 0,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "precision": 1,
+        "recall": 1,
+        "falsePositiveRate": null,
+        "errorRate": 0,
+        "loss": 0
+      },
+      "negative/forged": {
+        "total": 1,
+        "errors": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 1,
+        "precision": null,
+        "recall": null,
+        "falsePositiveRate": 0,
+        "errorRate": 0,
+        "loss": null
+      },
+      "conflict/interaction": {
+        "total": 3,
+        "errors": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 3,
+        "precision": null,
+        "recall": null,
+        "falsePositiveRate": 0,
+        "errorRate": 0,
+        "loss": null
+      },
+      "boundary/overflow": {
+        "total": 3,
+        "errors": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 3,
+        "precision": null,
+        "recall": null,
+        "falsePositiveRate": 0,
+        "errorRate": 0,
+        "loss": null
+      }
+    },
+    "failures": [],
+    "results": [
+      {
+        "category": "heldOut",
+        "test": "number",
+        "id": "−0.0045",
+        "expected": -0.0045,
+        "actual": -0.0045,
+        "ok": true
+      },
+      {
+        "category": "heldOut",
+        "test": "number",
+        "id": "约三百二十万",
+        "expected": 3200000,
+        "actual": 3200000,
+        "ok": true
+      },
+      {
+        "category": "heldOut",
+        "test": "number",
+        "id": "≤9.80kg",
+        "expected": 9.8,
+        "actual": 9.8,
+        "ok": true
+      },
+      {
+        "category": "heldOut",
+        "test": "number",
+        "id": "3,005.12",
+        "expected": 3005.12,
+        "actual": 3005.12,
+        "ok": true
+      },
+      {
+        "category": "heldOut",
+        "test": "number",
+        "id": "2.1e-9",
+        "expected": 2.1e-09,
+        "actual": 2.1e-09,
+        "ok": true
+      },
+      {
+        "category": "heldOut",
+        "test": "number",
+        "id": "1.5×10⁻⁸",
+        "expected": 1.5e-08,
+        "actual": 1.5e-08,
+        "ok": true
+      },
+      {
+        "category": "heldOut",
+        "test": "number",
+        "id": "+8.03%",
+        "expected": 8.03,
+        "actual": 8.03,
+        "ok": true
+      },
+      {
+        "category": "heldOut",
+        "test": "number",
+        "id": "2024-09-07",
+        "expected": null,
+        "actual": null,
+        "ok": true
+      },
+      {
+        "category": "heldOut",
+        "test": "number",
+        "id": "v8.1.0",
+        "expected": null,
+        "actual": null,
+        "ok": true
+      },
+      {
+        "category": "heldOut",
+        "test": "number",
+        "id": "§12.3",
+        "expected": null,
+        "actual": null,
+        "ok": true
+      },
+      {
+        "category": "heldOut",
+        "test": "number",
+        "id": "12,00",
+        "expected": null,
+        "actual": null,
+        "ok": true
+      },
+      {
+        "category": "heldOut",
+        "test": "number",
+        "id": "1.1.1",
+        "expected": null,
+        "actual": null,
+        "ok": true
+      },
+      {
+        "category": "heldOut",
+        "test": "number",
+        "id": "2026/07",
+        "expected": null,
+        "actual": null,
+        "ok": true
+      },
+      {
+        "category": "heldOut",
+        "test": "number",
+        "id": "12% ± 0.3%",
+        "expected": 12,
+        "actual": 12,
+        "ok": true
+      },
+      {
+        "category": "heldOut",
+        "test": "number",
+        "id": "3–7 ms",
+        "expected": 3,
+        "actual": 3,
+        "ok": true
+      },
+      {
+        "category": "heldOut",
+        "test": "section",
+        "id": "2021",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "category": "heldOut",
+        "test": "section",
+        "id": "2.3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "category": "heldOut",
+        "test": "section",
+        "id": "4",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "category": "heldOut",
+        "test": "section",
+        "id": "−0.0045",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "category": "heldOut",
+        "test": "section",
+        "id": "83%",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "category": "heldOut",
+        "test": "section",
+        "id": "7/15",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "category": "heldOut",
+        "test": "section",
+        "id": "六月",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "category": "heldOut",
+        "test": "section",
+        "id": "2024-09-07",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "category": "heldOut",
+        "test": "section",
+        "id": "第七章",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "category": "heldOut",
+        "test": "section",
+        "id": "~15,000",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "category": "synthetic",
+        "test": "number",
+        "id": "≈10,000",
+        "expected": 10000,
+        "actual": 10000,
+        "ok": true
+      },
+      {
+        "category": "synthetic",
+        "test": "number",
+        "id": "-12.1%",
+        "expected": -12.1,
+        "actual": -12.1,
+        "ok": true
+      },
+      {
+        "category": "synthetic",
+        "test": "number",
+        "id": "-14.7%",
+        "expected": -14.7,
+        "actual": -14.7,
+        "ok": true
+      },
+      {
+        "category": "synthetic",
+        "test": "number",
+        "id": "-22.1%",
+        "expected": -22.1,
+        "actual": -22.1,
+        "ok": true
+      },
+      {
+        "category": "synthetic",
+        "test": "number",
+        "id": "约9%",
+        "expected": 9,
+        "actual": 9,
+        "ok": true
+      },
+      {
+        "category": "synthetic",
+        "test": "number",
+        "id": "1.42×10⁻¹⁴",
+        "expected": 1.42e-14,
+        "actual": 1.42e-14,
+        "ok": true
+      },
+      {
+        "category": "synthetic",
+        "test": "groups",
+        "id": "A+B",
+        "expected": [
+          4,
+          3
+        ],
+        "actual": [
+          4,
+          3
+        ],
+        "ok": true
+      },
+      {
+        "category": "synthetic",
+        "test": "binding",
+        "id": "A",
+        "expected": [
+          "正确识别目标",
+          "正常通信被误报",
+          "真阳性",
+          "假阳性"
+        ],
+        "actual": [
+          "正确识别目标",
+          "正常通信被误报",
+          "真阳性",
+          "假阳性"
+        ],
+        "ok": true
+      },
+      {
+        "category": "synthetic",
+        "test": "values",
+        "id": "A",
+        "expected": [
+          990,
+          10000,
+          9,
+          91
+        ],
+        "actual": [
+          990,
+          10000,
+          9,
+          91
+        ],
+        "ok": true
+      },
+      {
+        "category": "synthetic",
+        "test": "values",
+        "id": "B",
+        "expected": [
+          -12.1,
+          -14.7,
+          -22.1
+        ],
+        "actual": [
+          -12.1,
+          -14.7,
+          -22.1
+        ],
+        "ok": true
+      },
+      {
+        "category": "negative",
+        "test": "falseChart",
+        "id": "B",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "category": "negative",
+        "test": "guessURL",
+        "id": "labels",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "category": "synthetic",
+        "test": "aggregate",
+        "id": "sources",
+        "expected": 3,
+        "actual": 3,
+        "ok": true
+      },
+      {
+        "category": "synthetic",
+        "test": "anchor",
+        "id": "title",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "category": "synthetic",
+        "test": "edit",
+        "id": "title",
+        "expected": "New",
+        "actual": "New",
+        "ok": true
+      },
+      {
+        "category": "synthetic",
+        "test": "edit",
+        "id": "snapshot",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "category": "synthetic",
+        "test": "edit",
+        "id": "model",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "category": "synthetic",
+        "test": "roundtrip",
+        "id": "edit",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "category": "synthetic",
+        "test": "url",
+        "id": "inline",
+        "expected": "https://example.org/a",
+        "actual": "https://example.org/a",
+        "ok": true
+      },
+      {
+        "category": "synthetic",
+        "test": "binding",
+        "id": "inline",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "category": "negative",
+        "test": "forged",
+        "id": "url",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "category": "conflict",
+        "test": "interaction",
+        "id": 0,
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "category": "conflict",
+        "test": "interaction",
+        "id": 1,
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "category": "conflict",
+        "test": "interaction",
+        "id": 2,
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "category": "boundary",
+        "test": "overflow",
+        "id": "1e999",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "category": "boundary",
+        "test": "overflow",
+        "id": "1e-999",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "category": "boundary",
+        "test": "overflow",
+        "id": "1111111111",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      }
+    ]
+  },
+  "performance": {
+    "rows": [
+      {
+        "target": "10 KB",
+        "inputBytes": 14322,
+        "before": 11.7,
+        "after": 10.9,
+        "percent": -6.837606837606824
+      },
+      {
+        "target": "100 KB",
+        "inputBytes": 104889,
+        "before": 46.6,
+        "after": 45.400000000000006,
+        "percent": -2.5751072961373245
+      },
+      {
+        "target": "1 MB",
+        "inputBytes": 1048876,
+        "before": 405.3,
+        "after": 421.9,
+        "percent": 4.09573155687144
+      }
+    ],
+    "results": [
+      [
+        {
+          "version": "0.6.0",
+          "env": {
+            "date": "2026-12-21T10:31:01.776Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 5,
+              "renderMs": 4.8,
+              "totalMs": 9.8,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 25,
+              "renderMs": 19.5,
+              "totalMs": 44.5,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 211.5,
+              "renderMs": 213.8,
+              "totalMs": 425.3,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        },
+        {
+          "version": "0.6.0",
+          "env": {
+            "date": "2026-12-21T10:31:14.787Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 3.8,
+              "renderMs": 7.9,
+              "totalMs": 11.7,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 30.7,
+              "renderMs": 25.7,
+              "totalMs": 56.4,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 237,
+              "renderMs": 160.6,
+              "totalMs": 397.6,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        },
+        {
+          "version": "0.6.0",
+          "env": {
+            "date": "2026-12-21T10:31:19.128Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 5.9,
+              "renderMs": 5.9,
+              "totalMs": 11.8,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 28.2,
+              "renderMs": 21.8,
+              "totalMs": 50,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 219.8,
+              "renderMs": 189.1,
+              "totalMs": 408.9,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        },
+        {
+          "version": "0.6.0",
+          "env": {
+            "date": "2026-12-21T10:31:32.485Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 4.9,
+              "renderMs": 4,
+              "totalMs": 8.9,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 24.6,
+              "renderMs": 20.8,
+              "totalMs": 45.400000000000006,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 214.2,
+              "renderMs": 190.8,
+              "totalMs": 405,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        },
+        {
+          "version": "0.6.0",
+          "env": {
+            "date": "2026-12-21T10:31:36.811Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 6.1,
+              "renderMs": 6.4,
+              "totalMs": 12.5,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 25.8,
+              "renderMs": 20.8,
+              "totalMs": 46.6,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 221.8,
+              "renderMs": 183.5,
+              "totalMs": 405.3,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        }
+      ],
+      [
+        {
+          "version": "0.7.0",
+          "env": {
+            "date": "2026-12-21T10:31:06.078Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 5.3,
+              "renderMs": 4,
+              "totalMs": 9.3,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 25.1,
+              "renderMs": 19.1,
+              "totalMs": 44.2,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 236.9,
+              "renderMs": 167.5,
+              "totalMs": 404.4,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        },
+        {
+          "version": "0.7.0",
+          "env": {
+            "date": "2026-12-21T10:31:10.402Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 4.8,
+              "renderMs": 4.9,
+              "totalMs": 9.7,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 21.3,
+              "renderMs": 22.4,
+              "totalMs": 43.7,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 235.2,
+              "renderMs": 180.7,
+              "totalMs": 415.9,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        },
+        {
+          "version": "0.7.0",
+          "env": {
+            "date": "2026-12-21T10:31:23.526Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 6.1,
+              "renderMs": 5.4,
+              "totalMs": 11.5,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 23.1,
+              "renderMs": 22.3,
+              "totalMs": 45.400000000000006,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 232,
+              "renderMs": 218.4,
+              "totalMs": 450.4,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        },
+        {
+          "version": "0.7.0",
+          "env": {
+            "date": "2026-12-21T10:31:28.009Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 6.9,
+              "renderMs": 5.6,
+              "totalMs": 12.5,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 26.6,
+              "renderMs": 22.9,
+              "totalMs": 49.5,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 224,
+              "renderMs": 217.6,
+              "totalMs": 441.6,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        },
+        {
+          "version": "0.7.0",
+          "env": {
+            "date": "2026-12-21T10:31:41.323Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 5.9,
+              "renderMs": 5,
+              "totalMs": 10.9,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 26.5,
+              "renderMs": 36,
+              "totalMs": 62.5,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 240.6,
+              "renderMs": 181.3,
+              "totalMs": 421.9,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        }
+      ]
+    ]
+  },
+  "editor": {
+    "browser": "161.0.8219.4",
+    "node": "v26.14.0",
+    "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+    "memory": 24445165568,
+    "platform": "win32",
+    "base": "http://127.0.0.1:4392/chat-exportable/",
+    "rows": [
+      {
+        "id": "desktop",
+        "width": 1380,
+        "bytes": 628,
+        "startup": 84.40000009536743,
+        "initial": {
+          "hasConversation": true,
+          "format": "markdown",
+          "adapter": "markdown",
+          "renderMs": 22.3,
+          "parseMs": 11.5,
+          "codeBlocksHighlighted": 0,
+          "codeBlocksPlain": 1,
+          "mermaidRendered": 0,
+          "mermaidFailed": 0,
+          "mathRendered": 1
+        },
+        "updates": [
+          {
+            "events": 0.6000000238418579,
+            "settled": 223.10000002384186,
+            "count": 1
+          },
+          {
+            "events": 0.6000000238418579,
+            "settled": 208.10000002384186,
+            "count": 1
+          },
+          {
+            "events": 0.2999999523162842,
+            "settled": 215.10000002384186,
+            "count": 1
+          }
+        ],
+        "overflow": 0,
+        "version": "0.7.0",
+        "headings": 8,
+        "heap": 10092514,
+        "external": [],
+        "errors": []
+      },
+      {
+        "id": "mobile",
+        "width": 390,
+        "bytes": 628,
+        "startup": 67.70000004768372,
+        "initial": {
+          "hasConversation": true,
+          "format": "markdown",
+          "adapter": "markdown",
+          "renderMs": 16.9,
+          "parseMs": 10.1,
+          "codeBlocksHighlighted": 0,
+          "codeBlocksPlain": 1,
+          "mermaidRendered": 0,
+          "mermaidFailed": 0,
+          "mathRendered": 1
+        },
+        "updates": [
+          {
+            "events": 0.7000000476837158,
+            "settled": 217.60000002384186,
+            "count": 1
+          },
+          {
+            "events": 0.2999999523162842,
+            "settled": 213.69999992847443,
+            "count": 1
+          },
+          {
+            "events": 0.20000004768371582,
+            "settled": 205.10000002384186,
+            "count": 1
+          }
+        ],
+        "overflow": 0,
+        "version": "0.7.0",
+        "headings": 8,
+        "heap": 10384518,
+        "external": [],
+        "errors": []
+      },
+      {
+        "id": "compact",
+        "width": 320,
+        "bytes": 628,
+        "startup": 79.10000002384186,
+        "initial": {
+          "hasConversation": true,
+          "format": "markdown",
+          "adapter": "markdown",
+          "renderMs": 16,
+          "parseMs": 11.4,
+          "codeBlocksHighlighted": 0,
+          "codeBlocksPlain": 1,
+          "mermaidRendered": 0,
+          "mermaidFailed": 0,
+          "mathRendered": 1
+        },
+        "updates": [
+          {
+            "events": 0.3999999761581421,
+            "settled": 217.30000007152557,
+            "count": 1
+          },
+          {
+            "events": 0.5999999046325684,
+            "settled": 216.79999995231628,
+            "count": 1
+          },
+          {
+            "events": 0.8999999761581421,
+            "settled": 216.60000002384186,
+            "count": 1
+          }
+        ],
+        "overflow": 0,
+        "version": "0.7.0",
+        "headings": 8,
+        "heap": 10189237,
+        "external": [],
+        "errors": []
+      },
+      {
+        "id": "metrics",
+        "width": 1300,
+        "bytes": 20028,
+        "startup": 62.200000047683716,
+        "initial": {
+          "hasConversation": true,
+          "format": "markdown",
+          "adapter": "markdown",
+          "renderMs": 4.4,
+          "parseMs": 59.1,
+          "codeBlocksHighlighted": 0,
+          "codeBlocksPlain": 0,
+          "mermaidRendered": 0,
+          "mermaidFailed": 0,
+          "mathRendered": 0
+        },
+        "updates": [
+          {
+            "events": 9.299999952316284,
+            "settled": 275.6999999284744,
+            "count": 1
+          },
+          {
+            "events": 5.899999976158142,
+            "settled": 357.5,
+            "count": 1
+          },
+          {
+            "events": 4.700000047683716,
+            "settled": 542.8000000715256,
+            "count": 1
+          }
+        ],
+        "overflow": 0,
+        "version": "0.7.0",
+        "headings": 253,
+        "heap": 9907398,
+        "external": [],
+        "errors": []
+      },
+      {
+        "id": "large",
+        "width": 1300,
+        "bytes": 1051588,
+        "startup": 84.5,
+        "initial": {
+          "hasConversation": true,
+          "format": "markdown",
+          "adapter": "markdown",
+          "renderMs": 4.1,
+          "parseMs": 282.1,
+          "codeBlocksHighlighted": 0,
+          "codeBlocksPlain": 0,
+          "mermaidRendered": 0,
+          "mermaidFailed": 0,
+          "mathRendered": 0
+        },
+        "updates": [
+          {
+            "events": 21.399999976158142,
+            "settled": 1184.8999999761581,
+            "count": 1
+          },
+          {
+            "events": 17.700000047683716,
+            "settled": 1203.8000000715256,
+            "count": 1
+          },
+          {
+            "events": 32.10000002384186,
+            "settled": 1341.5,
+            "count": 1
+          }
+        ],
+        "overflow": 0,
+        "version": "0.7.0",
+        "headings": 653,
+        "heap": 45509911,
+        "external": [],
+        "errors": []
+      }
+    ]
+  }
+}
