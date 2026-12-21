@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.0](docs/releases/v0.7.0.md) · Empiria
+
+- In-memory editor with desktop preview, source comparison, undo and line-level corrections.
+- Evidence inspector, numeric parser, section tree, metric and reference analysis.
+- Explicit parameter units, bounded adaptive sampling and discrete multi-control replay.
+- CFB v3, offline editing checks and an editable synthetic sample.
+
+
 All notable changes to chat-exportable are documented here. Each version corresponds to a real Git tag and GitHub Release.
 
 ## [v0.6.0] — Reanimation — 2026-12-21

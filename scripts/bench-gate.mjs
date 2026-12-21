@@ -2,9 +2,9 @@ import { preview } from "vite";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 const base = process.argv[2];
-if (!base) throw Error("Pass directory containing v0.5.0 dist/");
+if (!base) throw Error("Pass directory containing v0.6.0 dist/");
 const results = [[], []],
-  versions = ["0.5.0", "0.6.0"];
+  versions = ["0.6.0", "0.7.0"];
 for (let i = 0; i < 5; i++)
   for (const index of [i % 2, 1 - (i % 2)]) {
     const port = 4350 + i * 2 + index;

@@ -9,7 +9,13 @@ A local-first web renderer and exporter for AI conversations. Copy an AI answer 
 - No ChatGPT private endpoints are called. Pasted content is treated as untrusted input.
 - Portable exports: self-contained offline HTML, standard Markdown, structured JSON, and print-to-PDF.
 
-## v0.6.0 · Reanimation
+## v0.7.0 · Empiria
+
+Open the [synthetic workbook](tests/fixtures/empiria.md) as a local file. **Edit** opens a working copy. Desktop shows a side-by-side preview. On mobile, switch to Reading. **Raw** shows the captured input for this import. Use Revise on a line to edit a heading, metric or link, or insert a declared parameter. Export uses the current valid revision. Only explicit local saves persist documents.
+
+Numeric evidence, references and a section tree are available in JSON. The inspector also shows source nodes and candidate matches. [Design and limitations](docs/empiria.md) · [Release notes](docs/releases/v0.7.0.md)
+
+### v0.6.0 · Reanimation
 
 Documents with headings open with a persistent sidebar on desktop. Use Contents on mobile to open the drawer. Open the [synthetic example](tests/fixtures/reanimation.md) as a local file, drag the slider and watch the volume. Export Interactive HTML to keep controls offline with the included reader. Archive HTML stays script-free. JSON v3 saves models and the app still reads earlier exports.
 
@@ -89,6 +95,7 @@ Other scripts:
 | `v0.2.0` | Fidelity | ChatGPT clipboard adapter, deterministic KaTeX/MathML extraction, tables/lists/code fidelity, Mermaid, images/attachments handling, diagnostics, raw/IR views, security hardening |
 | `v0.3.0` | Dialogue | Multi-turn roles, TOC, full-text search, collapse/copy messages, local sessions, JSON import/export, adapter interface |
 | `v0.4.0` | Portability | Self-contained offline HTML, Markdown/JSON/PDF exports, print styles, PWA offline, cross-browser tests, benchmarks, release verification and online acceptance |
+| `v0.7.0` | Empiria | Editing, source evidence, metric groups and CFB v3 |
 | `v0.6.0` | Reanimation | Sidebar, formula reconstruction, offline replay and CFB v2 |
 | `v0.5.0` | Veracity | Semantic recovery, math normalization, inspector, tiered offline support and CFB v1 |
 

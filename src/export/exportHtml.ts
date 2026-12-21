@@ -170,7 +170,8 @@ export async function buildOfflineHtml(
     `${t.exportedPrefix} ${date}`,
     `chat-exportable ${APP_VERSION}`,
   ].join(" · ");
-  header.append(kicker, title, meta);
+  if (conversation.stats.headingCount) header.append(kicker,title,meta);
+  else header.append(kicker,meta);
   article.appendChild(header);
 
   const content = doc.createElement("div");

@@ -122,7 +122,7 @@ export default defineConfig({
             // Static hashed assets are identical for prefetch and module requests
             // even when the preview server sends Vary: Origin.
             options: {
-              cacheName: "ce-assets-v6",
+              cacheName: "ce-assets-v7",
               matchOptions: { ignoreVary: true },
               cacheableResponse: { statuses: [200] },
             },

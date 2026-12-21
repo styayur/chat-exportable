@@ -1,4 +1,5 @@
 import { validateModel } from "../interaction/runtime";
+import {analyze} from "../evidence";
 import { walkBlocks } from "../ir";
 import { createDiagram } from "../geometry";
 import { semanticKinds, type SemanticBlock } from "../types";
@@ -28,6 +29,7 @@ export interface ExportedSource {
 }
 
 export interface ExportedConversation {
+  analysis?:ReturnType<typeof analyze>;
   irVersion: 1;
   title: string;
   source: ExportedSource;
@@ -62,6 +64,7 @@ export function buildConversationExport(
     conversation: {
       irVersion: 1,
       title: conversation.title,
+      analysis:analyze(conversation),
       source: {
         format: conversation.source.format,
         adapter: conversation.source.adapter,

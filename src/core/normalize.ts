@@ -1,4 +1,4 @@
-import { DiagnosticsCollector } from "./diagnostics";
+import type { DiagnosticsCollector } from "./diagnostics";
 import { inlineToPlainText } from "./ir";
 import { InputLimitError, LIMITS } from "./limits";
 import { classifyImageSrc, normalizeLang, sanitizeHref } from "./sanitize";

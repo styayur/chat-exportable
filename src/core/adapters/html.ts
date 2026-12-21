@@ -1,5 +1,5 @@
 import { validateModel } from "../interaction/runtime";
-import { DiagnosticsCollector } from "../diagnostics";
+import type { DiagnosticsCollector } from "../diagnostics";
 import { group, chartRows } from "../recovery";
 import { readGeometry } from "../geometry";
 import { InputLimitError, LIMITS } from "../limits";
@@ -381,7 +381,10 @@ function isAttachmentAnchor(el: Element): boolean {
 function linkFromElement(el: Element, state: HtmlConvertState, depth: number): Inline[] {
   const rawHref = (el.getAttribute("href") ?? "").trim();
   const children = inlineFromChildren(el, state, depth);
-  const label = children.length ? "" : deepText(el);
+  const label = children.length ? "" : el.getAttribute("aria-label") || deepText(el);
+  if(!children.length && label)children.push({type:"text",value:label});
+  if(children.length===1&&children[0].type==="image"&&el.hasAttribute("aria-label")&&!children[0].alt)
+    children.push({type:"text",value:el.getAttribute("aria-label")??""});
   const forceAttachment = isAttachmentAnchor(el);
   const download = normalizeWhitespace(el.getAttribute("download") ?? "").trim();
   const title = normalizeWhitespace(el.getAttribute("title") ?? "").trim();
@@ -654,6 +657,11 @@ function flowFromChildren(parent: Node, state: HtmlConvertState, depth: number):
     ) {
       if (hasHiddenMarker(el)) continue;
       flush();
+      const aria=el.getAttribute("aria-label")??"";
+      const variable=el.getAttribute("data-variable");
+      const named=aria.match(/^(?:[^()（）]{1,64}[(（])([A-Za-z]\w{0,23})[)）]$/)?.[1];
+      const explicit=variable||named;
+      const conflict=!!(variable && (named || (/^[a-zA-Z]$/.test(aria)?aria:"")) && (named||aria)!==variable);
       const fields = [
         "aria-label",
         "aria-checked",
@@ -668,6 +676,8 @@ function flowFromChildren(parent: Node, state: HtmlConvertState, depth: number):
       ]
         .filter((name) => el.hasAttribute(name))
         .map((name) => name + " = " + el.getAttribute(name));
+      if(explicit&&!conflict)fields.unshift("variable = "+explicit);
+      if(conflict)state.diagnostics.warn("interaction-conflict","控件名与变量冲突 / Conflicting variable names");
       if (inputType === "checkbox") fields.push(el.hasAttribute("checked") ? "[x]" : "[ ]");
       const missing = "静态快照，仅保留已提供的状态，交互逻辑不可用。";
       state.diagnostics.warn("snapshot-partial", missing);
@@ -675,7 +685,7 @@ function flowFromChildren(parent: Node, state: HtmlConvertState, depth: number):
       if (fields.length)
         blocks.unshift(makeParagraph([{ type: "text", value: fields.join(" · ") }]));
       const snapshot = group("snapshot", blocks, "control-attributes", inputType || tag, missing);
-      if (tag !== "canvas") {
+      if (tag !== "canvas" && !conflict) {
         const checkbox = inputType === "checkbox" || el.getAttribute("role") === "switch";
         const number = (name: string, aria: string) => {
           const s = el.getAttribute(name) ?? el.getAttribute("aria-value" + aria);
@@ -692,7 +702,8 @@ function flowFromChildren(parent: Node, state: HtmlConvertState, depth: number):
             outputs: [],
             controls: [
               {
-                id: el.getAttribute("aria-label") || el.getAttribute("name") || "value",
+                id: explicit || aria || el.getAttribute("name") || "value",
+                ...(el.hasAttribute("data-unit")?{unit:el.getAttribute("data-unit")} : {}),
                 kind: checkbox
                   ? inputType === "checkbox"
                     ? "checkbox"

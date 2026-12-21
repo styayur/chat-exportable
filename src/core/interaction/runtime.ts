@@ -9,6 +9,7 @@ export interface Control {
   initial: number;
   value: number;
   labels?: string[];
+  unit?: string;
 }
 export interface Model {
   version: 1;
@@ -17,7 +18,7 @@ export interface Model {
   controls: Control[];
   outputs: { id: string; expr: Expr }[];
   view?: { kind: "cell" | "rect" | "curve" | "bars" | "stacked"; keys: string[] };
-  samples?: { at: number; text: string }[];
+  samples?: { at: number | number[]; text: string }[];
 }
 function check(ok: unknown): asserts ok {
   if (!ok) throw Error("Invalid interaction / 交互描述无效");
@@ -88,7 +89,9 @@ export function compile(m: Model) {
     ids.add(id);
   }
   for (const c of m.controls) {
-    shape(c, "id kind min max step initial value labels");
+    shape(c, "id kind min max step initial value labels unit");
+    if (c.unit !== undefined)
+      check(typeof c.unit === "string" && /^[a-zA-Zµμ°℃%一-龥²³/]{1,12}$/.test(c.unit));
     claim(c.id);
     check(["range", "number", "checkbox", "switch", "radio", "tabs", "multi"].includes(c.kind));
     check(
@@ -116,13 +119,16 @@ export function compile(m: Model) {
   }
   if (m.samples !== undefined) {
     list(m.samples, 64);
-    check(m.controls.length === 1 && m.samples.length >= 2 && !m.outputs.length && !m.view);
-    const seen = new Set<number>();
+    check(m.samples.length >= 2 && !m.outputs.length && !m.view);
+    const seen = new Set<string>();
     for (const s of m.samples) {
       shape(s, "at text");
-      valid(m.controls[0], s.at);
-      check(!seen.has(s.at));
-      seen.add(s.at);
+      const tuple = Array.isArray(s.at) ? s.at : [s.at];
+      check(tuple.length === m.controls.length);
+      for (const [i, v] of tuple.entries()) valid(m.controls[i], v);
+      const key = tuple.join(",");
+      check(!seen.has(key));
+      seen.add(key);
       label(s.text);
     }
   }
@@ -199,10 +205,16 @@ function describe(m: Model, values: Map<string, number>) {
     const c = m.controls.find((c) => c.id === id);
     const name =
       c?.kind === "multi" ? c.labels?.filter((_, i) => v & (1 << i)).join(", ") : c?.labels?.[v];
-    return id + " = " + (name || Number(v.toPrecision(9)));
+    return id + " = " + (name || Number(v.toPrecision(9))) + (c?.unit ?? "");
   });
   if (m.samples)
-    parts.push(m.samples.find((s) => s.at === m.controls[0].value)?.text ?? "Unsampled / 未采样");
+    parts.push(
+      m.samples.find((s) =>
+        Array.isArray(s.at)
+          ? s.at.every((v, i) => v === m.controls[i].value)
+          : s.at === m.controls[0].value,
+      )?.text ?? "Unsampled / 未采样",
+    );
   return parts.join(" · ");
 }
 export function snapshot(m: Model) {
@@ -235,14 +247,47 @@ function graph(
   const nums = keys.map((k) => values.get(k)!);
   if (kind === "curve") {
     const c = m.controls.find((c) => c.id === keys[0])!;
-    const samples = Array.from(
-      { length: 81 },
-      (_, i) => read([c.id, c.min + ((c.max - c.min) * i) / 80]).get(keys[1])!,
-    );
-    const min = Math.min(...samples, nums[1]),
-      span = Math.max(...samples, nums[1]) - min || 1;
+    // Subdivide only curved intervals. Leave unresolved jumps and undefined regions open.
+    const samples: [number, number][] = [];
+    function sample(t: number) {
+      try {
+        return read([c.id, c.min + (c.max - c.min) * t]).get(keys[1]) ?? NaN;
+      } catch {
+        return NaN;
+      }
+    }
+    function interval(a: number, b: number, left: number, right: number, depth: number) {
+      const mid = (a + b) / 2,
+        center = sample(mid);
+      const valid = [left, center, right].every(Number.isFinite);
+      const error = Math.abs(center - (left + right) / 2);
+      const tolerance = 0.01 * Math.max(1e-9, Math.abs(left), Math.abs(right), Math.abs(center));
+      if (!valid || error > tolerance) {
+        if (depth < 3 && [left, center, right].some(Number.isFinite)) {
+          interval(a, mid, left, center, depth + 1);
+          interval(mid, b, center, right, depth + 1);
+          return;
+        }
+        if (!valid || error > 10 * tolerance) samples.push([mid, NaN]);
+      }
+      samples.push([b, right]);
+    }
+    samples.push([0, sample(0)]);
+    for (let i = 1; i <= 24; i++)
+      interval((i - 1) / 24, i / 24, samples[samples.length - 1][1], sample(i / 24), 0);
+    const ys = samples.map((point) => point[1]).filter(Number.isFinite);
+    const min = Math.min(...ys, nums[1]),
+      span = Math.max(...ys, nums[1]) - min || 1;
     const y = (v: number) => 145 - (130 * (v - min)) / span;
-    path(samples.map((n, i) => [10 + i * 3.75, y(n)]));
+    let segment: number[][] = [];
+    for (const [t, n] of samples) {
+      if (Number.isFinite(n)) segment.push([10 + 300 * t, y(n)]);
+      else {
+        if (segment.length > 1) path(segment);
+        segment = [];
+      }
+    }
+    if (segment.length > 1) path(segment);
     const x = 10 + (300 * (c.value - c.min)) / (c.max - c.min);
     path([
       [x, 150],

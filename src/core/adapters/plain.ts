@@ -1,4 +1,4 @@
-import { DiagnosticsCollector } from "../diagnostics";
+import type { DiagnosticsCollector } from "../diagnostics";
 import { stripControlChars, stripZeroWidth } from "../sanitize";
 import type { Block, Inline, Role } from "../types";
 import { createHtmlState } from "./html";

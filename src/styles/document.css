@@ -1214,3 +1214,9 @@ h6.ce-heading {
 .ce-interaction button,.ce-tab {justify-self:start;border:1px solid var(--line);border-radius:6px;background:transparent;padding:.35rem .8rem;color:var(--ink);cursor:pointer}
 .ce-tab:has(:checked) {background:var(--accent-soft)}
 @media print {.ce-interaction button,.ce-interaction label {display:none}}
+
+.ce-grid.ce-observations { display:block; padding:.65rem 0 }
+.ce-observations > .ce-p:nth-child(n) { white-space:pre-line; font-size:1em; font-weight:500; line-height:1.8; color:inherit; text-align:start; overflow-wrap:anywhere }
+.ce-observations strong {color:var(--accent)}
+.ce-doc {overflow-wrap:anywhere}
+.ce-doc :is(pre,.katex-display) {max-width:100%;overflow-x:auto}
