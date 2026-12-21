@@ -644,7 +644,7 @@ function flowFromChildren(parent: Node, state: HtmlConvertState, depth: number):
         (inputType === "range" ||
           inputType === "number" ||
           (inputType === "checkbox" && !el.closest("li")))) ||
-      el.getAttribute("role") === "slider" ||
+      (el.getAttribute("role") === "slider" && !SKIP_TAGS.has(tag) && tag !== "svg") ||
       tag === "canvas"
     ) {
       if (hasHiddenMarker(el)) continue;

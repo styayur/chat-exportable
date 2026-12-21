@@ -157,3 +157,14 @@ it("preserves version one JSON and rejects prototype keys", () => {
   expect(text(payload).messages).toEqual(doc.messages);
   expect(Object.hasOwn(Object.prototype, "polluted")).toBe(false);
 });
+
+it("limits ARIA snapshots to visible content without reviving skipped controls or code", () => {
+  const doc = html(
+    '<div role="slider" aria-valuenow="23">Position</div>' +
+      '<input type="hidden" role="slider" value="private-field">' +
+      '<input type="password" role="slider" value="private-secret">' +
+      '<style role="slider">.private-class{color:red}</style>',
+  );
+  expect(conversationToPlainText(doc)).toContain("23");
+  expect(conversationToPlainText(doc)).not.toContain("private");
+});
