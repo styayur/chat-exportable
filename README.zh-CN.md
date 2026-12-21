@@ -9,7 +9,13 @@
 - 不调用 ChatGPT 私有接口；所有粘贴内容一律视为不可信输入。
 - 可携带的导出格式：自包含离线 HTML、标准 Markdown、结构化 JSON、浏览器打印为 PDF。
 
-## v0.6.0 · Reanimation（复动）
+## v0.7.0 · Empiria
+
+用“打开文件”导入[合成练习文档](tests/fixtures/empiria.md)。进入“编辑”后，桌面可双栏预览，手机切到“阅读”查看结果。“原文”保留本次导入的采集快照。光标放在一行上，点“修订”可改标题、指标、链接或插入明确参数。导出使用当前有效副本，只有主动保存才写入本地会话。
+
+JSON 包含数值、引用和章节分析，检查器可查看来源节点与匹配候选。缺失链接会标注。[用法与边界](docs/empiria.md) · [发行说明](docs/releases/v0.7.0.md)
+
+### v0.6.0 · Reanimation（复动）
 
 有标题的文档在桌面默认展开左侧目录，手机上点击「目录」打开抽屉。用本地文件入口打开[合成示例](tests/fixtures/reanimation.md)，拖动滑块查看三条边长和体积。已识别的模型可导出为交互 HTML。文件仅运行随项目提供的离线阅读器。默认归档 HTML 保持无脚本。JSON v3 保留交互，兼容读取旧文档。
 
@@ -89,6 +95,7 @@ npm run test:e2e   # Playwright 端到端测试（针对生产构建）
 | `v0.2.0` | Fidelity | ChatGPT 剪贴板适配器、KaTeX/MathML 确定性提取、列表/表格/代码保真、Mermaid、图片与附件处理、诊断、原文/IR 视图、安全加固 |
 | `v0.3.0` | Dialogue | 多轮角色、目录、全文搜索、消息折叠/复制、本地记录、JSON 导入导出、可扩展适配器接口 |
 | `v0.4.0` | Portability | 自包含离线 HTML、Markdown/JSON/PDF 导出、打印样式、PWA 离线、跨浏览器测试、性能基准、Release 校验与在线验收 |
+| `v0.7.0` | Empiria | 工作副本、证据索引、统计与引用、CFB v3 |
 | `v0.6.0` | Reanimation | 左栏目录、交互重建、离线回放、CFB v2 |
 | `v0.5.0` | Veracity | 语义恢复、公式规范化、检查器、分级离线和 CFB v1 |
 

@@ -26,6 +26,7 @@ export interface RenderOptions {
   locale: "zh" | "en";
   labels?: Partial<RenderLabels>;
   highlight?: boolean;
+  signal?:AbortSignal;
   highlighter?: Highlighter;
   mermaidRenderer?: (code: string) => Promise<MermaidResult>;
 }
@@ -99,7 +100,7 @@ export async function renderConversationInto(
     codeBlocksPlain: 0,
   };
 
-  if (options.highlight !== false) {
+  if (options.highlight !== false && conversation.stats.codeBlockCount) {
     try {
       ctx.highlighter = options.highlighter ?? (await getHighlighter());
       const langs = new Set<string>();
@@ -129,12 +130,14 @@ export async function renderConversationInto(
     fragment.appendChild(renderMessage(doc, message, index, multi, ctx, mermaidTasks));
   });
 
+  options.signal?.throwIfAborted();
   container.replaceChildren(fragment);
 
   const mermaidRenderer = options.mermaidRenderer ?? renderMermaidSvg;
   let mermaidRendered = 0;
   let mermaidFailed = 0;
   for (const task of mermaidTasks) {
+    options.signal?.throwIfAborted();
     try {
       const result = await mermaidRenderer(task.code);
       if (!result.ok) {
@@ -377,7 +380,14 @@ function renderBlock(
         }
       }
       const body = renderBlocks(doc, block.blocks, ctx, mermaidTasks);
-      if (block.kind === "details" && body.firstChild) {
+      if(block.rule==="metric-lines@1")box.classList.add("ce-observations");
+      if(block.kind==="reference" && block.rule==="source-list@1" && body.firstChild){
+        const details=make(doc,"details");
+        const summary=make(doc,"summary");
+        summary.append(body.firstChild);
+        details.append(summary,body);
+        box.append(details);
+      } else if (block.kind === "details" && body.firstChild) {
         const details = make(doc, "details");
         details.open = block.source === "details[open]" || ctx.mode === "export";
         const summary = make(doc, "summary");

@@ -1,5 +1,5 @@
 import { group } from "../recovery";
-import { DiagnosticsCollector } from "../diagnostics";
+import type { DiagnosticsCollector } from "../diagnostics";
 import type { Role } from "../types";
 import {
   blocksFromHtmlElement,

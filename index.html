@@ -113,6 +113,7 @@
             </div>
             <div class="view-switch" role="tablist" aria-label="视图切换" id="view-switch">
               <button type="button" class="view-tab is-active" id="tab-rendered" role="tab" aria-selected="true" aria-controls="render-pane">阅读</button>
+              <button type="button" class="view-tab" id="tab-edit" role="tab" aria-selected="false" aria-controls="edit-pane" tabindex="-1">编辑</button>
               <button type="button" class="view-tab" id="tab-raw" role="tab" aria-selected="false" aria-controls="raw-pane" tabindex="-1">原文</button>
             </div>
           </div>
@@ -146,6 +147,20 @@
             </div>
           </div>
 
+          <div id="edit-pane" role="tabpanel" aria-labelledby="tab-edit" hidden>
+            <div class="edit-actions">
+              <select id="edit-mode" aria-label="Format"><option value="text">Markdown / Text</option><option value="html">HTML</option></select>
+              <button class="raw-tab" id="edit-undo">撤销</button>
+              <button class="raw-tab" id="edit-redo">重做</button>
+              <button class="raw-tab" id="edit-reset">还原</button>
+              <button class="raw-tab" id="edit-compare" aria-expanded="false">对照</button>
+              <button class="raw-tab" id="edit-revise" aria-expanded="false" aria-controls="edit-fields">修订</button>
+            </div>
+            <div id="edit-fields" hidden></div>
+            <output id="edit-status"></output>
+            <textarea id="edit-input" spellcheck="false" autocapitalize="off"></textarea>
+            <pre id="edit-before" class="raw-pre" hidden></pre>
+          </div>
           <div id="render-pane" role="tabpanel" aria-labelledby="tab-rendered">
             <article class="ce-doc" id="doc-article"></article>
           </div>

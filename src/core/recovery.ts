@@ -1,3 +1,5 @@
+import { metricLine, metricHeading, parseQuantity } from "./numeric";
+import { sanitizeHref } from "./sanitize";
 import type { Block, SemanticBlock, TableBlock } from "./types";
 import type { DiagnosticsCollector } from "./diagnostics";
 import { inlineToPlainText } from "./ir";
@@ -65,8 +67,6 @@ export function chartRows(table: TableBlock) {
   return rows;
 }
 
-const numeric =
-  /^[+−-]?\d+(?:[.,]\d+)*(?:\s*(?:\/\s*\d+|[%‰]|[kmµnc]?m[²³]?|ms|s|Hz|分|秒|次|GB|MB))?$/i;
 const arrow = /^-?\d+(?:\.\d+)?%?\s*(?:→|->)\s*-?\d+(?:\.\d+)?%?$/;
 const version = /^v\d+\.\d+(?:\.\d+)?(?:\b|[–—])/i;
 const axis = /^(?:\d+\s*(?:ms|万|秒|%|MB|GB)\s*){3}|^0(?:\d+万){3}/i;
@@ -87,14 +87,19 @@ const paragraph = (b: Block): Block =>
 export function recover(input: Block[], diagnostics: DiagnosticsCollector): Block[] {
   const out: Block[] = [];
   const texts = input.map(value);
+  const quantities = new Map<number, ReturnType<typeof parseQuantity>>();
+  const quantity = (i: number) => {
+    if (!quantities.has(i)) quantities.set(i, parseQuantity(texts[i]));
+    return quantities.get(i);
+  };
   const label = (i: number) =>
     input[i]?.type === "paragraph" &&
     texts[i].length > 0 &&
     texts[i].length <= 44 &&
     !/[。！？!?：:]$/.test(texts[i]) &&
-    !numeric.test(texts[i]) &&
+    !quantity(i) &&
     !href(input[i]);
-  const score = (i: number) => input[i]?.type === "heading" && numeric.test(texts[i]);
+  const score = (i: number) => input[i]?.type === "heading" && metricHeading(texts[i]);
   const icon = (i: number) =>
     favicon.test(href(input[i])) && /^(?:image|favicon|图标)?$/i.test(texts[i]);
   for (let i = 0; i < input.length; i++) {
@@ -145,22 +150,121 @@ export function recover(input: Block[], diagnostics: DiagnosticsCollector): Bloc
       take("chart", i + 8, "unbound-series", "数值与图例的对应关系不明，按原顺序保留。");
       continue;
     }
-    if (label(i) && arrow.test(texts[i + 1])) {
+    if (text.length <= 4096 && (/[：:%％]/.test(text) || /^(?:假设|Assum)/i.test(text))) {
+      const rows = (v: string) =>
+        v
+          .split("\n")
+          .map((line) => line.trim())
+          .filter(Boolean);
+      const initial = rows(text);
+      const context = /^(?:假设|Assum)/i.test(initial[0]);
+      const valid = (line: string) =>
+        !!metricLine(line) || /^(?:注[：:]|各指标|不宜直接加总|Note:)/i.test(line);
+      if (initial.slice(Number(context)).every(valid)) {
+        let end = i + 1;
+        let count = initial.filter(metricLine).length;
+        while (
+          end < input.length &&
+          end - i < 64 &&
+          texts[end] &&
+          texts[end].length <= 4096 &&
+          rows(texts[end]).every(valid)
+        ) {
+          count += rows(texts[end]).filter(metricLine).length;
+          end++;
+        }
+        if (count >= 2 || (count === 1 && (b.type === "heading" || !context))) {
+          take("grid", end, "metric-lines", undefined, input.slice(i, end).map(paragraph));
+          continue;
+        }
+      }
+    }
+    if (
+      /^(?:Oxford Academic|国家统计局|人民日报|[\p{L}][\p{L} .&-]{1,53}\s*\+\s*\d{1,3})$/iu.test(
+        text,
+      ) &&
+      (node?.type === "link" || node?.type === "text" || node?.type === "strong")
+    ) {
+      const extra = Number(/\+\s*(\d+)$/.exec(text)?.[1] ?? 0);
+      const adjacent = single(input[i + 1]);
+      const url = adjacent?.type === "text" ? sanitizeHref(adjacent.value) : null;
+      if (!extra && !href(b) && url && /^https?:/.test(url) && adjacent) {
+        take("reference", i + 2, "source-url", undefined, [
+          b,
+          { type: "paragraph", children: [{ type: "link", href: url, children: [adjacent] }] },
+        ]);
+        continue;
+      }
+      let end = i + 1;
+      const urls = new Set(href(b) ? [href(b)] : []);
+      while (
+        extra &&
+        urls.size <= extra &&
+        end < i + 33 &&
+        single(input[end])?.type === "link" &&
+        /^https?:/.test(href(input[end]))
+      ) {
+        urls.add(href(input[end++]));
+      }
+      const complete = extra > 0 && urls.size === extra + 1;
+      take(
+        "reference",
+        complete ? end : i + 1,
+        complete ? "source-list" : "source-label",
+        complete
+          ? undefined
+          : [
+              !href(b) ? "未提供直接链接 / Link unavailable" : "",
+              extra ? "另 " + extra + " 个来源不可恢复 / Additional sources unavailable" : "",
+            ]
+              .filter(Boolean)
+              .join(" · ") || undefined,
+      );
+      continue;
+    }
+    if (arrow.test(texts[i + 1]) && label(i)) {
       let end = i + 2;
       while (label(end) && arrow.test(texts[end + 1])) end += 2;
       take("comparison", end, "label-arrow");
       continue;
     }
-    if (label(i) && score(i + 1)) {
+    const numericCard = (n: number) =>
+      input[n]?.type === "heading" &&
+      /^\d{1,12}(?:\.\d+)?$/.test(texts[n]) &&
+      !/^\d{4}$/.test(texts[n]) &&
+      (metricHeading(texts[n + 2]) ||
+        metricHeading(texts[n - 2]) ||
+        /总数|数量|得分|识别目标|计数|评分|score|count|\/\s*(?:[kcmnµ]?m|ms|Hz|kg|GB|s|°C)$/i.test(
+          texts[n - 1],
+        ));
+    const observation = (n: number) =>
+      score(n) ||
+      numericCard(n) ||
+      (input[n]?.type === "paragraph" && !!quantity(n) && !/^\d{4}$/.test(texts[n]));
+    const pair = (n: number) => observation(n + 1) && label(n);
+    if (pair(i) && (score(i + 1) || numericCard(i + 1) || pair(i + 2))) {
       let end = i + 2;
-      while (label(end) && score(end + 1)) end += 2;
+      while (pair(end)) end += 2;
       if (
         end > i + 2 &&
         label(end) &&
         single(input[end + 1])?.type === "strong" &&
-        numeric.test(texts[end + 1])
+        parseQuantity(texts[end + 1])
       )
         end += 2;
+      const intro = out.at(-1);
+      const context = intro?.type === "paragraph" && /^(?:假设|Assum)/i.test(value(intro));
+      if (context && intro && end >= i + 4) {
+        out.pop();
+        while (end < input.length && metricLine(texts[end])) end++;
+        const first = i;
+        i--;
+        take("grid", end, "metric-lines", undefined, [
+          intro,
+          ...input.slice(first, end).map(paragraph),
+        ]);
+        continue;
+      }
       take(
         end === i + 2 ? "metric" : "grid",
         end,

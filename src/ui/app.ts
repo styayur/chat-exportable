@@ -1,3 +1,6 @@
+import { corrections } from "./corrections";
+import { analyze, sections, sourceIndex } from "../core/evidence";
+import { createDraft, type DraftMode } from "../core/draft";
 import { buildConversation } from "../core/conversation";
 import { DiagnosticsCollector } from "../core/diagnostics";
 import { conversationToPlainText, walkBlocks } from "../core/ir";
@@ -44,7 +47,7 @@ import {
 } from "./sessions";
 
 type InfoTab = "guide" | "diagnostics" | "about";
-type ViewMode = "rendered" | "raw";
+type ViewMode = "rendered" | "edit" | "raw";
 type RawTab = "text" | "html";
 
 function el<T extends HTMLElement = HTMLElement>(id: string): T {
@@ -175,11 +178,211 @@ export function initApp(): void {
   let searchOpen = false;
   let searchDebounce: ReturnType<typeof setTimeout> | undefined;
   let renderSeq = 0;
+  let rendering: AbortController | undefined;
   let toastTimer: ReturnType<typeof setTimeout> | undefined;
   let offlineReady = false;
   let sessions: SavedSession[] = loadSessions();
   let confirmResolve: ((ok: boolean) => void) | null = null;
   let infoTab: InfoTab = "guide";
+
+  const input = el<HTMLTextAreaElement>("edit-input"),
+    mode = el<HTMLSelectElement>("edit-mode");
+  let draft: ReturnType<typeof createDraft> | undefined;
+  let original: Conversation | null = null;
+  let dirty = false,
+    pending = false,
+    invalid = false,
+    readingY = 0;
+  let timer: number | undefined;
+  let saved: string | undefined;
+  let activeMode: DraftMode = "text";
+  type Change = { value: string; cursor: number };
+  let history: Change[] = [],
+    future: Change[] = [];
+  let last: Change = { value: "", cursor: 0 };
+  const discard = () => (locale === "zh" ? "放弃未保存的工作副本？" : "Discard unsaved changes?");
+  const closeCorrection = corrections(
+    input,
+    el("edit-fields"),
+    el<HTMLButtonElement>("edit-revise"),
+    () => locale === "zh",
+    (text, start, end) => {
+      remember();
+      input.setRangeText(text, start, end, "end");
+      change();
+      input.focus();
+      flushDraft();
+    },
+  );
+  function resetEditor(doc: Conversation | null) {
+    closeCorrection();
+    window.clearTimeout(timer);
+    original = doc;
+    draft = undefined;
+    pending = dirty = invalid = false;
+    readingY = 0;
+    saved = undefined;
+    activeMode = "text";
+    history = [];
+    future = [];
+    input.value = "";
+    last = { value: "", cursor: 0 };
+    el("edit-before").textContent = "";
+    el("edit-before").hidden = true;
+    el("edit-compare").setAttribute("aria-expanded", "false");
+    el("edit-status").textContent = "";
+  }
+  function status() {
+    const zh = locale === "zh";
+    el<HTMLButtonElement>("edit-undo").disabled = !history.length;
+    el<HTMLButtonElement>("edit-redo").disabled = !future.length;
+    const conflict = conversation?.diagnostics.some((d) => d.code === "edit-conflict");
+    const hint = invalid
+      ? zh
+        ? "解析失败，已暂停导出"
+        : "Parse failed. Export paused"
+      : pending
+        ? zh
+          ? "更新中…"
+          : "Updating…"
+        : conflict
+          ? zh
+            ? "请核对引用、消息或交互映射"
+            : "Check citations, messages or interactions"
+          : draft?.protectedBlocks.size && activeMode === "text"
+            ? zh
+              ? "保留 ce-preserve 区块可维持原结构"
+              : "Keep ce-preserve blocks intact"
+            : activeMode === "html"
+              ? zh
+                ? "高级源码 · 仅安全解析"
+                : "Advanced source · Safe parsing only"
+              : zh
+                ? "在阅读页预览"
+                : "Preview in Read";
+    el("edit-status").textContent = (dirty ? (zh ? "未保存 · " : "Unsaved · ") : "") + hint;
+    el("edit-status").classList.toggle("warning", !!conflict || invalid);
+  }
+  function showDraft() {
+    if (!draft) return;
+    history = [];
+    future = [];
+    activeMode = mode.value as DraftMode;
+    closeCorrection();
+    el("edit-revise").hidden = activeMode === "html";
+    input.value = draft.base[activeMode];
+    last = { value: input.value, cursor: 0 };
+    el("edit-before").textContent = input.value;
+    status();
+  }
+  function flushDraft() {
+    if (!pending || !draft || !original || !conversation) return !invalid;
+    window.clearTimeout(timer);
+    pending = false;
+    invalid = false;
+    try {
+      const layout = el<HTMLInputElement>("recover-layout").checked;
+      if (input.value === draft.base[activeMode] && layout) conversation = original;
+      else {
+        const result = draft.parse(activeMode, input.value, conversation, layout);
+        parseTimings = result.timings;
+        conversation = result.conversation;
+      }
+      const previewY = dom.renderPane.scrollTop;
+      updateDocumentMeta();
+      void renderCurrent().then(() => {
+        if (currentView === "edit") dom.renderPane.scrollTop = previewY;
+      });
+    } catch (error) {
+      invalid = true;
+      showToast(error instanceof InputLimitError ? limitErrorMessage(error) : strings.errorGeneric);
+    }
+    status();
+    return !invalid;
+  }
+  function change() {
+    if (!draft) return;
+    last = { value: input.value, cursor: input.selectionStart };
+    const base = draft.base[activeMode];
+    dirty = last.value !== (saved ?? base);
+    pending = true;
+    window.clearTimeout(timer);
+    timer = window.setTimeout(flushDraft, input.value.length > 100000 ? 850 : 200);
+    status();
+  }
+  function remember() {
+    history.push(last);
+    const max = Math.min(80, Math.max(1, Math.floor(4000000 / Math.max(1, last.value.length))));
+    if (history.length > max) history.splice(0, history.length - max);
+    let budget = 4000000;
+    for (let i = history.length - 1; i >= 0; i--) {
+      budget -= history[i].value.length;
+      if (budget < 0) {
+        history.splice(0, i + 1);
+        break;
+      }
+    }
+    future = [];
+  }
+  input.addEventListener("beforeinput", () => {
+    last.cursor = input.selectionStart;
+  });
+  input.addEventListener("input", () => {
+    if (input.value !== last.value) {
+      remember();
+      change();
+    }
+  });
+  function apply(item: Change) {
+    closeCorrection();
+    input.value = item.value;
+    input.focus({ preventScroll: true });
+    input.setSelectionRange(item.cursor, item.cursor);
+    change();
+  }
+  function undo(redo = false) {
+    const item = (redo ? future : history).pop();
+    if (!item) return;
+    (redo ? history : future).push(last);
+    apply(item);
+  }
+  input.addEventListener("keydown", (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.isComposing) return;
+    const k = e.key.toLowerCase();
+    if (k === "z" || k === "y") {
+      e.preventDefault();
+      undo(k === "y" || e.shiftKey);
+    }
+  });
+  el("edit-undo").onclick = () => undo();
+  el("edit-redo").onclick = () => undo(true);
+  el("edit-reset").onclick = () => {
+    if (!draft) return;
+    remember();
+    apply({ value: draft.base[activeMode], cursor: 0 });
+    flushDraft();
+  };
+  el("edit-compare").onclick = () => {
+    const before = el("edit-before");
+    before.hidden = !before.hidden;
+    el("edit-compare").setAttribute("aria-expanded", String(!before.hidden));
+  };
+  mode.onchange = async () => {
+    if (dirty && !(await askConfirm(discard()))) {
+      mode.value = activeMode;
+      return;
+    }
+    saved = undefined;
+    showDraft();
+    change();
+    flushDraft();
+  };
+  window.addEventListener("beforeunload", (event) => {
+    if (dirty) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+  });
 
   // ---------- Toast ----------
 
@@ -271,6 +474,18 @@ export function initApp(): void {
     setText(dom.btnEmptySessions, strings.emptySessions);
     setText(dom.tabRendered, strings.tabRendered);
     setText(dom.tabRaw, strings.tabRaw);
+    setText(el("edit-revise"), zh ? "修订" : "Revise");
+    setText(el("tab-edit"), zh ? "编辑" : "Edit");
+    for (const [id, cn, en] of [
+      ["undo", "撤销", "Undo"],
+      ["redo", "重做", "Redo"],
+      ["reset", "还原", "Restore"],
+      ["compare", "对照", "Compare"],
+    ])
+      setText(el("edit-" + id), zh ? cn : en);
+    el("edit-input").setAttribute("aria-label", zh ? "工作副本" : "Working copy");
+    if (draft) status();
+    el("edit-mode").setAttribute("aria-label", zh ? "编辑格式" : "Editing format");
     dom.viewSwitch.setAttribute("aria-label", strings.viewLabel);
     setText(dom.rawTabText, strings.rawPlain);
     setText(dom.rawTabHtml, strings.rawHtml);
@@ -408,7 +623,7 @@ export function initApp(): void {
 
   function updateReadingActions(): void {
     const headingCount = conversation?.stats.headingCount ?? 0;
-    dom.btnToc.hidden = !conversation || headingCount === 0;
+    dom.btnToc.hidden = !conversation || headingCount === 0 || !headings.length;
     dom.btnSearch.hidden = !conversation;
     dom.btnExport.hidden = !conversation;
     dom.btnMore.hidden = !conversation;
@@ -424,7 +639,7 @@ export function initApp(): void {
     const title = conv.title.trim() || strings.untitled;
     setText(dom.docTitle, title);
     dom.docTitle.title = title;
-    dom.docTitle.hidden = conv.stats.headingCount > 0;
+    dom.docTitle.hidden = true;
     setText(dom.docBadge, formatName(conv.source.format));
     const parseMs = parseTimings ? parseTimings.totalMs.toFixed(2) : "0";
     dom.docMeta.hidden = true;
@@ -462,7 +677,7 @@ export function initApp(): void {
 
   function updateRawPane(): void {
     if (!conversation) return;
-    const raw = conversation.source.raw;
+    const raw = original?.source.raw ?? conversation.source.raw;
     setText(dom.rawText, raw.text.trim() ? raw.text : strings.rawTextEmpty);
     setText(dom.rawHtml, raw.html.trim() ? raw.html : strings.rawHtmlEmpty);
     applyRawTab(rawTab);
@@ -494,19 +709,37 @@ export function initApp(): void {
 
   function switchView(view: ViewMode): void {
     if (!conversation) return;
-    if (view === "raw") closeSearch();
+    if (view !== "rendered") closeSearch();
+    if (currentView === "rendered" && view !== "rendered") readingY = window.scrollY;
+    if (view !== "edit" && !flushDraft() && view === "rendered") return;
+    if (view === "edit" && !draft && original) {
+      draft = createDraft(original);
+      mode.options[1].disabled = !draft.raw.html;
+      mode.value = "text";
+      showDraft();
+    }
+    const leaving = currentView !== "rendered" && view === "rendered";
     currentView = view;
     const rendered = view === "rendered";
-    dom.renderPane.hidden = !rendered;
-    dom.rawPane.hidden = rendered;
+    const editing = view === "edit";
+    dom.readingView.classList.toggle("editing", editing);
+    el("edit-pane").hidden = !editing;
+    dom.renderPane.hidden = view === "raw";
+    dom.rawPane.hidden = view !== "raw";
+    el("tab-edit").classList.toggle("is-active", editing);
+    el("tab-edit").setAttribute("aria-selected", String(editing));
+    el("tab-edit").tabIndex = editing ? 0 : -1;
     dom.tabRendered.classList.toggle("is-active", rendered);
-    dom.tabRaw.classList.toggle("is-active", !rendered);
+    dom.tabRaw.classList.toggle("is-active", view === "raw");
     dom.tabRendered.setAttribute("aria-selected", String(rendered));
-    dom.tabRaw.setAttribute("aria-selected", String(!rendered));
+    dom.tabRaw.setAttribute("aria-selected", String(view === "raw"));
     dom.tabRendered.tabIndex = rendered ? 0 : -1;
-    dom.tabRaw.tabIndex = rendered ? -1 : 0;
+    dom.tabRaw.tabIndex = view === "raw" ? 0 : -1;
     dom.docHead.hidden = false;
     if (rendered) refreshTocText();
+    if (leaving) requestAnimationFrame(() => window.scrollTo(0, readingY));
+    if (editing || view === "raw") window.scrollTo(0, 0);
+    if (editing) status();
     syncSidebar();
   }
 
@@ -544,6 +777,20 @@ export function initApp(): void {
           );
         else if (["mermaid", "math", "table"].includes(b.type)) paths.push(m.id + " · " + b.type);
       });
+    if (original && conversation) {
+      const index = sourceIndex(original.source.raw);
+      paths.push(
+        JSON.stringify(
+          {
+            original: index.nodes,
+            truncated: index.truncated,
+            working: analyze(conversation, index),
+          },
+          null,
+          2,
+        ),
+      );
+    }
     el("inspect-summary").textContent =
       inspectionError || [conversation?.source.adapter, ...paths].join("\n");
     el<HTMLButtonElement>("inspect-save").disabled = !formats.size;
@@ -593,6 +840,11 @@ export function initApp(): void {
     });
   }
   el("recover-layout").addEventListener("change", () => {
+    if (draft) {
+      pending = true;
+      flushDraft();
+      return;
+    }
     const raw = conversation?.source.raw;
     if (raw && (raw.html || raw.text)) void handleInput(raw, formats);
   });
@@ -615,6 +867,7 @@ export function initApp(): void {
     raw: RawClipboardInput,
     types = new Map<string, string>(),
   ): Promise<boolean> {
+    if (dirty && !(await askConfirm(discard()))) return false;
     formats = types;
     inspectionError = "";
     if (raw.html && raw.html.length <= LIMITS.maxHtmlChars) formats.set("text/html", raw.html);
@@ -665,6 +918,7 @@ export function initApp(): void {
   }
 
   async function setConversation(result: ParseResult): Promise<void> {
+    resetEditor(result.conversation);
     conversation = result.conversation;
     parseTimings = result.timings;
     renderTimings = null;
@@ -682,8 +936,7 @@ export function initApp(): void {
     renderDiagnostics();
     window.scrollTo({ top: 0, behavior: "auto" });
     await renderCurrent();
-    dom.docTitle.tabIndex = -1;
-    dom.docTitle.focus({ preventScroll: true });
+    dom.tabRendered.focus({ preventScroll: true });
   }
 
   async function renderCurrent(): Promise<void> {
@@ -691,6 +944,8 @@ export function initApp(): void {
     const conv = conversation;
     renderSeq += 1;
     const seq = renderSeq;
+    rendering?.abort();
+    rendering = new AbortController();
     destroySearch();
     dom.article.setAttribute("aria-busy", "true");
     dom.article.setAttribute("lang", locale === "zh" ? "zh-CN" : "en");
@@ -698,9 +953,11 @@ export function initApp(): void {
     try {
       result = await renderConversationInto(dom.article, conv, {
         mode: "app",
+        signal: rendering.signal,
         locale,
       });
     } catch (error) {
+      if (seq !== renderSeq) return;
       dom.article.removeAttribute("aria-busy");
       showToast(`${strings.errorPrefix}: ${(error as Error).message}`);
       return;
@@ -723,6 +980,8 @@ export function initApp(): void {
   function clearConversation(): void {
     renderSeq += 1;
     closeSearch();
+    rendering?.abort();
+    resetEditor(null);
     conversation = null;
     formats.clear();
     inspectionError = "";
@@ -773,12 +1032,12 @@ export function initApp(): void {
       if (headings[mid].getBoundingClientRect().top <= 120) lo = mid + 1;
       else hi = mid;
     }
-    const link = dom.tocList.children[Math.max(0, lo - 1)];
+    const link = dom.tocList.children[Math.max(0, lo - 1)]?.querySelector(".toc-link");
     if (!link || active === link) return;
     active?.removeAttribute("aria-current");
     active = link;
     link.setAttribute("aria-current", "location");
-    const area = link.parentElement!.parentElement!,
+    const area = dom.tocList.parentElement!,
       view = area.getBoundingClientRect(),
       pos = link.getBoundingClientRect();
     if (pos.top < view.top || pos.bottom > view.bottom)
@@ -808,9 +1067,20 @@ export function initApp(): void {
 
   function populateToc(): void {
     tocSource = new Map();
-    headings = Array.from(dom.article.querySelectorAll<HTMLElement>(".ce-heading")).filter(
-      (h) => h.id && h.textContent?.trim(),
-    );
+    const tree = conversation ? sections(conversation) : [];
+    headings = tree
+      .map((row) => document.getElementById(row.id))
+      .filter((h): h is HTMLElement => !!h);
+    const parents = new Set(tree.map((row) => row.parent));
+    const folded = new Set<string>();
+    function refreshBranches() {
+      const hidden = new Set<string>();
+      for (const [i, entry] of tree.entries()) {
+        const hide = !!entry.parent && (folded.has(entry.parent) || hidden.has(entry.parent));
+        (dom.tocList.children[i] as HTMLElement).hidden = hide;
+        if (hide) hidden.add(entry.id);
+      }
+    }
     active = null;
     const fragment = document.createDocumentFragment();
     for (const heading of headings) {
@@ -824,7 +1094,23 @@ export function initApp(): void {
       button.dataset.ceTocTarget = heading.id;
       button.dataset.level = heading.dataset.ceLevel ?? "2";
       button.textContent = text;
-      fragment.appendChild(button);
+      const row = document.createElement("div");
+      row.className = "toc-row";
+      row.append(button);
+      if (parents.has(heading.id)) {
+        const toggle = document.createElement("button");
+        toggle.className = "toc-fold";
+        toggle.textContent = "⌄";
+        toggle.setAttribute("aria-label", (locale === "zh" ? "折叠或展开 " : "Toggle ") + text);
+        toggle.setAttribute("aria-expanded", "true");
+        toggle.onclick = () => {
+          if (!folded.delete(heading.id)) folded.add(heading.id);
+          toggle.setAttribute("aria-expanded", String(!folded.has(heading.id)));
+          refreshBranches();
+        };
+        row.append(toggle);
+      }
+      fragment.appendChild(row);
     }
     dom.tocList.replaceChildren(fragment);
     const hasHeadings = tocSource.size > 0;
@@ -1234,6 +1520,7 @@ export function initApp(): void {
   async function openSavedSession(id: string): Promise<void> {
     const session = sessions.find((item) => item.id === id);
     if (!session) return;
+    if (dirty && !(await askConfirm(discard()))) return;
     const restored = restoreSession(session);
     if (!restored.ok) {
       showToast(strings.errorGeneric);
@@ -1354,13 +1641,16 @@ export function initApp(): void {
       return;
     }
     updateSessionsCount();
+    dirty = false;
+    if (draft) saved = input.value;
+    status();
     showToast(strings.toastSaved);
   }
 
   async function clearWithConfirm(): Promise<void> {
     if (!conversation) return;
     closeMenus();
-    const ok = await askConfirm(strings.confirmClear);
+    const ok = await askConfirm(dirty ? discard() : strings.confirmClear);
     if (ok) clearConversation();
   }
 
@@ -1547,6 +1837,7 @@ export function initApp(): void {
   dom.exportMenu.addEventListener("click", (event) => {
     const item = (event.target as Element | null)?.closest<HTMLButtonElement>("[data-export]");
     if (!item) return;
+    if (!flushDraft()) return;
     const action = item.dataset.export;
     if (action === "html" || action === "interactive") void exportSelfContainedHtml(item);
     else if (action === "markdown") exportMarkdown();
@@ -1559,6 +1850,7 @@ export function initApp(): void {
     const item = (event.target as Element | null)?.closest<HTMLButtonElement>("[data-more]");
     if (!item) return;
     const action = item.dataset.more;
+    if (action !== "clear" && action !== "sessions" && !flushDraft()) return;
     if (action === "ir") {
       closeMenus();
       openIrDialog();
@@ -1629,13 +1921,15 @@ export function initApp(): void {
   });
 
   dom.tabRendered.addEventListener("click", () => switchView("rendered"));
+  el("tab-edit").addEventListener("click", () => switchView("edit"));
   dom.tabRaw.addEventListener("click", () => switchView("raw"));
   dom.viewSwitch.addEventListener("keydown", (event) => {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
-    const next: ViewMode = currentView === "rendered" ? "raw" : "rendered";
+    const views: ViewMode[] = ["rendered", "edit", "raw"];
+    const next = views[(views.indexOf(currentView) + (event.key === "ArrowRight" ? 1 : 2)) % 3];
     switchView(next);
-    (next === "rendered" ? dom.tabRendered : dom.tabRaw).focus();
+    el("tab-" + currentView).focus();
   });
   dom.rawTabText.addEventListener("click", () => applyRawTab("text"));
   dom.rawTabHtml.addEventListener("click", () => {
@@ -1643,7 +1937,7 @@ export function initApp(): void {
   });
   dom.btnCopyRaw.addEventListener("click", async () => {
     if (!conversation) return;
-    const value = rawTab === "text" ? conversation.source.raw.text : conversation.source.raw.html;
+    const value = (original ?? conversation).source.raw[rawTab];
     if (!value.trim()) {
       showToast(strings.toastEmptyPaste);
       return;

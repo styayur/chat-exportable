@@ -86,3 +86,8 @@ Format detection ──► Adapter ──► Recovery ──► Normalization �
 ## Reanimation
 
 HTML math recovery runs after adapters. Interaction recovery then groups contiguous evidence within one message. Semantic blocks optionally carry [Interaction IR v1](reanimation.md). Normalization enforces a document budget. The renderer binds a validated dependency graph to native controls. Exports reuse the same evaluator for snapshots. Build preparation emits a separate, lazy offline reader from the import-free runtime source. The mobile drawer and desktop navigation share one list and stable heading IDs.
+
+
+## Empiria
+
+The [working-copy and evidence guide](empiria.md) covers the new analysis projection. Source lookup is lazy. JSON analysis is derived from normalized messages and discarded on import. Only validated blocks reach the renderer.

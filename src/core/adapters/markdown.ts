@@ -2,7 +2,7 @@ import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
-import { DiagnosticsCollector } from "../diagnostics";
+import type { DiagnosticsCollector } from "../diagnostics";
 import { isCjk } from "../ir";
 import { LIMITS } from "../limits";
 import { normalizeLang, stripControlChars, stripZeroWidth } from "../sanitize";
@@ -510,6 +510,8 @@ function convertInline(node: MdNode, context: MarkdownContext, depth: number): I
 }
 
 function smartText(raw: string): string {
+  if(raw.length<=4096 && raw.includes("\n") && /[：:]\s*[≈约−+\d-]/.test(raw))
+    return stripControlChars(stripZeroWidth(raw)).replace(/\r\n?/g,"\n");
   const cleaned = stripControlChars(stripZeroWidth(raw)).replace(/\r\n?/g, "\n");
   return cleaned.replace(/[ \t]*\n[ \t]*/g, (_match, offset: number, whole: string) => {
     const before = whole[offset - 1];

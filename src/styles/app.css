@@ -1302,3 +1302,40 @@ dialog.dialog::backdrop {
  .reading-view.with-sidebar {margin-left:clamp(240px,22vw,280px)}
 }
 @media print {#toc-sidebar,#toc-dialog {display:none}}
+
+.toc-row { display:flex; align-items:center; min-width:0 }
+.toc-row .toc-link { min-width:0; flex:1; overflow-wrap:anywhere }
+.toc-fold { padding:6px 10px; background:transparent; border:none; color:var(--accent); cursor:pointer }
+.toc-fold[aria-expanded=false] { transform:rotate(-90deg) }
+.edit-actions { display:flex; flex-wrap:wrap; gap:4px; align-items:center }
+.edit-actions select { background:var(--paper);color:var(--ink);border:1px solid var(--line); border-radius:5px; padding:6px; max-width:100% }
+.edit-actions button:disabled { opacity:.55; cursor:default }
+#edit-fields { margin-block:8px; padding:10px; background:var(--paper-sunken); border-radius:var(--radius); }
+#edit-fields > div { display:flex;gap:6px;flex-wrap:wrap;margin-block:6px }
+#edit-fields :is(input,select) { min-width:0; max-width:100%;flex:1 1 9rem; background:var(--paper);color:var(--ink);padding:6px; border:1px solid var(--line);border-radius:5px;font-size:16px }
+#edit-fields [role=alert] {font-size:14px;color:var(--danger)}
+#edit-status { display:block; font-size:13px; color:var(--muted); margin:8px 0 }
+#edit-status.warning {color:var(--warn)}
+#edit-input { display:block; width:100%; resize:vertical; height:max(180px,calc(100dvh - 320px)); padding:16px; color:var(--ink); background:var(--paper-raised); border:1px solid var(--line); border-radius:var(--radius); font:16px/1.65 var(--font-mono); overflow-wrap:anywhere }
+#edit-input:focus {outline:2px solid var(--focus); outline-offset:1px}
+#edit-before { max-height:32dvh; white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere }
+#edit-pane:has(#edit-before:not([hidden])) #edit-input { height:30dvh }
+#render-pane, #edit-pane, .sheet, .ce-message { min-width:0 }
+.editing .doc-head {margin-bottom:10px;padding:0}
+.editing .doc-toolbar { margin-bottom:10px; padding-bottom:10px }
+@media screen and (min-width:860px) {
+  .editing .sheet { display:grid; max-width:1480px; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:clamp(20px,3vw,48px);padding:24px 32px }
+  .editing .sheet > * {grid-column:1/-1}
+  .editing #edit-pane { grid-column:1 }
+  .editing #render-pane { grid-column:2; overflow:auto; max-height:max(240px,calc(100dvh - 246px)); padding:0 12px }
+}
+@media screen and (max-width:859px) {
+  .editing #render-pane {display:none}
+  .editing .sheet { padding:12px }
+  .editing .doc-head,.editing .doc-meta-row {display:none}
+  .editing .doc-toolbar {justify-content:center;position:sticky;top:var(--appbar-h);z-index:2;background:var(--paper)}
+  .editing .raw-tab {padding:9px 5px}
+  .edit-actions select { max-width:100px; font-size:14px }
+  #edit-input {height:max(160px,calc(100dvh - 265px))}
+}
+@media print {#edit-pane {display:none}}

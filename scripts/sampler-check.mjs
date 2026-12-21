@@ -7,6 +7,32 @@ const browser = await chromium.launch();
 try {
   const source = await browser.newPage(),
     page = await browser.newPage();
+  await source.setContent(
+    '<section><input type="range" min="0" max="1" step="1" value="1"><input type="checkbox"><a href="https://example.org/data">Visible output</a></section>',
+  );
+  let group;
+  for (const checked of [false, true]) {
+    await source.evaluate((v) => {
+      document.querySelector("input[type=checkbox]").checked = v;
+      const a = document.querySelector("a");
+      a.textContent = v ? "Visible B" : "Visible A";
+      const range = document.createRange();
+      range.selectNodeContents(a.firstChild);
+      const selection = getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }, checked);
+    group = record(group, await source.evaluate(readState), "pair");
+  }
+  assert.deepEqual(
+    group.samples.map((s) => s.at),
+    [
+      [1, 0],
+      [1, 1],
+    ],
+  );
+  assert.match(group.markdown, /https:\/\/example.org\/data/);
+  console.log("multi-control group + selected link passed");
   for (const [kind, markup] of [
     ["range", '<input type="range" min="0" max="2" step="1" value="0">'],
     ["switch", '<button role="switch" aria-checked="false">Toggle</button>'],

@@ -78,7 +78,15 @@ function lines(text: string) {
 const bounds = new RegExp("^(" + num + ")\\s*<=\\s*([A-Za-z]\\w*)\\s*<=\\s*(" + num + ")$");
 const assignment = /^([A-Za-z]\w*)(?:\(([A-Za-z]\w*)\))?\s*=\s*(.+)$/;
 const declaration = new RegExp(
-  "^(range|number)\\s+(\\w+)\\s+(" + num + ")\\s+(" + num + ")\\s+(" + num + ")\\s+(" + num + ")$",
+  "^(range|number)\\s+(\\w+)\\s+(" +
+    num +
+    ")\\s+(" +
+    num +
+    ")\\s+(" +
+    num +
+    ")\\s+(" +
+    num +
+    ")(?:\\s+([^\\s]{1,12}))?$",
 );
 export function formulas(text: string): Model {
   if (text.length > 2048) throw Error("formula length");
@@ -101,6 +109,7 @@ export function formulas(text: string): Model {
         min: +d[3],
         max: +d[4],
         step: +d[5],
+        ...(d[7] ? { unit: d[7] } : {}),
         initial: +d[6],
         value: +d[6],
       });
@@ -214,9 +223,14 @@ export function recoverInteractions(blocks: Block[], diagnostics: DiagnosticsCol
       const c = block.interaction.controls[0];
       if (
         ["range", "number"].includes(c.kind) &&
-        block.interaction.evidence.startsWith("aria-label = " + c.id + " · ")
+        (block.interaction.evidence.startsWith("aria-label = " + c.id + " · ") ||
+          block.interaction.evidence.startsWith("variable = " + c.id + " · "))
       ) {
-        pending.push([c.kind, c.id, c.min, c.max, c.step, c.value].join(" "));
+        pending.push(
+          [c.kind, c.id, c.min, c.max, c.step, c.value, c.unit]
+            .filter((v) => v !== undefined)
+            .join(" "),
+        );
         controls.push(block);
         result.push(block);
         continue;
@@ -241,7 +255,10 @@ export function recoverInteractions(blocks: Block[], diagnostics: DiagnosticsCol
         bounds.test(s))
     )
       pending.push(s);
-    else flush();
+    else if (
+      !(pending.length && /^(?:公式|参数|初始条件|输出|Formula|Output|Parameters?)[：:]?$/i.test(s))
+    )
+      flush();
     result.push(block);
   }
   flush();

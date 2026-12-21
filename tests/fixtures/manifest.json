@@ -2,6 +2,15 @@
   "note": "所有夹具均为人工构造的合成样本（synthetic），依据公开可见的 ChatGPT 导出/复制 DOM 结构特征编写，不是从真实 ChatGPT 会话中捕获的剪贴板内容。manifest 中 capturedAt 为 null 明确表示未捕获真实样本。",
   "fixtures": [
     {
+      "id": "empiria",
+      "path": "tests/fixtures/empiria.md",
+      "provenance": "synthetic",
+      "capturedAt": null,
+      "source": "hand-authored",
+      "description": "Synthetic statistics, missing citation targets and quadratic curve",
+      "expectations": {"format":"markdown","mustDiagnose":["interaction-recovered","reference-partial"]}
+    },
+    {
       "id": "reanimation",
       "path": "tests/fixtures/reanimation.md",
       "provenance": "synthetic",

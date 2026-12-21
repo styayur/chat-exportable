@@ -76,3 +76,5 @@ Notes:
 - `renderer` and language chunks are still split by Vite for first-load efficiency; the service worker precaches them after first visit.
 
 See [v0.6.0 measurements and gate](cfb-v2.md).
+
+See [v0.7.0 browser and editing measurements](cfb-v3.md).

@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
 
 const REPO = "styayur/chat-exportable";
-const tag = process.argv[2] || "v0.6.0";
+const tag = process.argv[2] || "v0.7.0";
 const API = `https://api.github.com/repos/${REPO}`;
 const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "";
 const HEADERS = {
@@ -59,7 +59,7 @@ async function main() {
 
   const latest = JSON.parse((await fetchBuffer(`${API}/releases/latest`)).toString("utf8"));
   console.log(`- Latest release tag: ${latest.tag_name}`);
-  if (tag === "v0.6.0" && latest.tag_name !== tag)
+  if (tag === "v0.7.0" && latest.tag_name !== tag)
     fail(`expected ${tag} to be Latest, got ${latest.tag_name}`);
 
   const assets = release.assets ?? [];
@@ -71,7 +71,7 @@ async function main() {
   const tarball = assetNames.find((name) => name.endsWith("-dist.tar.gz"));
   const sample = assetNames.find((name) => name.endsWith("-offline-sample.html"));
   const interactive = assetNames.find((name) => name.endsWith("-interactive-sample.html"));
-  if (tag === "v0.6.0" && !interactive) fail("missing interactive sample");
+  if (["v0.6.0","v0.7.0"].includes(tag) && !interactive) fail("missing interactive sample");
   if (!tarball) fail("missing dist tarball asset");
   if (!sample) fail("missing offline sample HTML asset");
   if (process.exitCode) return;

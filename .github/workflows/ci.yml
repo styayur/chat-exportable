@@ -24,6 +24,7 @@ jobs:
       - run: npm run lint
       - run: npm run cfb
       - run: npm run cfb:v2
+      - run: npm run cfb:v3
       - run: npm test
       - run: npm run build
       - name: Dependency audit

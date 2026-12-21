@@ -14,7 +14,7 @@ function escapeText(text: string, inTable: boolean): string {
   let out = text.replace(/\n/g, " ");
   out = out.replace(/[\\`*_[\]<>~]/g, (char) => `\\${char}`);
   if (inTable) out = out.replace(/\|/g, "\\|");
-  out = out.replace(/^([ \t]*)([#>+\-])(?=\s|$)/gm, "$1\\$2");
+  out = out.replace(/^([ \t]*)([#>+-])(?=\s|$)/gm, "$1\\$2");
   out = out.replace(/^([ \t]*)(\d+)([.)])(?=\s|$)/gm, "$1$2\\$3");
   return out;
 }
@@ -47,7 +47,7 @@ export function inlineToMarkdown(inlines: readonly Inline[], ctx: InlineContext 
   for (const node of inlines) {
     switch (node.type) {
       case "text":
-        out += escapeText(node.value, inTable);
+        out += inTable ? escapeText(node.value,true) : node.value.split("\n").map(s=>escapeText(s,false)).join("  \n");
         break;
       case "strong":
         out += `**${inlineToMarkdown(node.children, ctx)}**`;
@@ -78,7 +78,7 @@ export function inlineToMarkdown(inlines: readonly Inline[], ctx: InlineContext 
         if (node.kind === "blocked" || !node.src) {
           out += escapeText(node.alt || "[image blocked]", inTable);
         } else {
-          const alt = node.alt.replace(/[\[\]]/g, (char) => `\\${char}`);
+          const alt = node.alt.replace(/[[\]]/g, (char) => `\\${char}`);
           out += `![${alt}](${linkDestination(node.src)}${linkTitle(node.title)})`;
         }
         break;
