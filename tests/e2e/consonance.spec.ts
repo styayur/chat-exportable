@@ -26,6 +26,11 @@ test("explicit structure, responsive branches, form state and both offline modes
         Math.max(document.documentElement.scrollWidth - innerWidth, a.scrollWidth - a.clientWidth),
       ),
     ).toBeLessThanOrEqual(1);
+    const infoButton = page.locator("#btn-info");
+    await expect(infoButton).toBeVisible();
+    expect(await infoButton.evaluate((el) => el.getBoundingClientRect().right)).toBeLessThanOrEqual(
+      width,
+    );
     const cards = await article
       .locator(".ce-space-grid > .ce-space-card")
       .evaluateAll((items) => items.map((i) => i.getBoundingClientRect().top));

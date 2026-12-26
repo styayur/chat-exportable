@@ -1227,6 +1227,14 @@ dialog.dialog::backdrop {
   }
 }
 
+/* Leave the information action reachable with wider fallback fonts. */
+@media screen and (max-width: 360px) {
+  .appbar-inner { padding-inline: 6px; gap: 2px; }
+  .appbar-actions { gap: 0; }
+  .bar-button { padding-inline: 3px; font-size: .78rem; }
+  #btn-more { padding-inline: 5px; }
+}
+
 @media (hover: none) {
   .ce-message-actions {
     opacity: 1;
