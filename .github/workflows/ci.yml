@@ -27,6 +27,7 @@ jobs:
       - run: npm run cfb:v3
       - run: npm run cfb:v4
       - run: npm run cfb:v7
+      - run: npm run bench:lab
       - run: npm run check:evidence
       - run: npm test
       - run: npm run build

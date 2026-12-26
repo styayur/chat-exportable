@@ -1,5 +1,9 @@
 # chat-exportable
 
+## v0.10.0-alpha.2 — Reconstruction
+
+独立分支预发行。稳定站点继续使用 v0.9.1。参见 [v0.10.0-alpha.2](docs/releases/v0.10.0-alpha.2.md) · [CFB v7](docs/cfb-v7.md)
+
 ## v0.10.0-alpha.1 — Perception
 
 独立分支预发行。稳定站点继续使用 v0.9.1。参见 [v0.10.0-alpha.1](docs/releases/v0.10.0-alpha.1.md) · [CFB v7](docs/cfb-v7.md)
