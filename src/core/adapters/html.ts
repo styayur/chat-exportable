@@ -1084,13 +1084,25 @@ export function expandPreWrappedText(root: Element, doc: Document): void {
   visit(root);
 }
 
+// Markdown emits each HTML comment as a fragment. A complete, standalone
+// comment has no visible content. Keep adjacent markup on the sanitizer path.
+function readFragment(html:string,state:HtmlConvertState) {
+  const value=html.trim();
+  if (value.startsWith("<!--") && value.endsWith("-->") && !/[<>]|--/.test(value.slice(4,-3))) return;
+  const doc=parseHtmlDocument("<!doctype html><html><body>"+html+"</body></html>");
+  if(hadUnsafeInput(doc)) state.diagnostics.warn("unsafe-html-removed","已移除粘贴内容中的不安全或不可执行元素。");
+  return doc;
+}
+
 export function blocksFromHtmlFragment(html: string, state: HtmlConvertState): Block[] {
-  const doc = parseHtmlDocument(`<!doctype html><html><body>${html}</body></html>`);
+  const doc=readFragment(html,state);
+  if(!doc)return [];
   return flowFromChildren(doc.body, state, 0);
 }
 
 export function inlineFromHtmlFragment(html: string, state: HtmlConvertState): Inline[] {
-  const doc = parseHtmlDocument(`<!doctype html><html><body>${html}</body></html>`);
+  const doc=readFragment(html,state);
+  if(!doc)return [];
   const out: Inline[] = [];
   for (const child of Array.from(doc.body.childNodes)) {
     if (child.nodeType === Node.TEXT_NODE) {

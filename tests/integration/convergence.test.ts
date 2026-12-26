@@ -111,3 +111,12 @@ it("quarantines executable HTML before evidence extraction, preserving inert lab
   expect(tree.body.textContent).toBe("safelabel");
   expect(tree.defaultView).toBeNull();
 });
+
+it("keeps markup beside comments and reports sanitized Markdown fragments", () => {
+  const d = parse(
+    "# Section\n\n<!-- note --><p>kept</p>\n\n<script>bad()</script>\n\n<!-- another note -->",
+  );
+  expect(JSON.stringify(d.messages)).toContain("kept");
+  expect(JSON.stringify(d.messages)).not.toContain("bad()");
+  expect(d.diagnostics.map((x) => x.code)).toContain("unsafe-html-removed");
+});
