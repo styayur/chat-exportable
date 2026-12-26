@@ -1,0 +1,128 @@
+{
+  "runner": "npm run bench",
+  "version": "0.9.1",
+  "note": "Synthetic, Windows host with concurrent test workloads, median of three. No comparative performance claim.",
+  "env": {
+    "node": "v26.14.0",
+    "platform": "win32 x64",
+    "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+    "totalMemGB": 22.8,
+    "date": "2026-12-26T12:20:38.723Z"
+  },
+  "rows": [
+    {
+      "format": "markdown",
+      "target": "10 KB",
+      "inputBytes": 14320,
+      "inputChars": 6568,
+      "parseMs": 15.29,
+      "renderMs": 37.49,
+      "totalMs": 52.78,
+      "messages": 1,
+      "blocks": 76,
+      "codeBlocks": 3,
+      "mathCount": 6,
+      "tableCount": 3,
+      "heapDeltaMB": 2.2742462158203125,
+      "renderCounts": {
+        "code": 3,
+        "math": 6
+      }
+    },
+    {
+      "format": "html",
+      "target": "10 KB",
+      "inputBytes": 18843,
+      "inputChars": 9125,
+      "parseMs": 15.55,
+      "renderMs": 18.39,
+      "totalMs": 33.94,
+      "messages": 4,
+      "blocks": 36,
+      "codeBlocks": 2,
+      "mathCount": 4,
+      "tableCount": 2,
+      "heapDeltaMB": 1.1014556884765625,
+      "renderCounts": {
+        "code": 2,
+        "math": 4
+      }
+    },
+    {
+      "format": "markdown",
+      "target": "100 KB",
+      "inputBytes": 104887,
+      "inputChars": 48115,
+      "parseMs": 109.57,
+      "renderMs": 177.26,
+      "totalMs": 286.83,
+      "messages": 1,
+      "blocks": 551,
+      "codeBlocks": 22,
+      "mathCount": 44,
+      "tableCount": 22,
+      "heapDeltaMB": 1.7759628295898438,
+      "renderCounts": {
+        "code": 22,
+        "math": 44
+      }
+    },
+    {
+      "format": "html",
+      "target": "100 KB",
+      "inputBytes": 103511,
+      "inputChars": 50062,
+      "parseMs": 72.14,
+      "renderMs": 74.24,
+      "totalMs": 146.38,
+      "messages": 22,
+      "blocks": 198,
+      "codeBlocks": 11,
+      "mathCount": 22,
+      "tableCount": 11,
+      "heapDeltaMB": 2.3924636840820312,
+      "renderCounts": {
+        "code": 11,
+        "math": 22
+      }
+    },
+    {
+      "format": "markdown",
+      "target": "1 MB",
+      "inputBytes": 1048874,
+      "inputChars": 481262,
+      "parseMs": 1280.8,
+      "renderMs": 1345.46,
+      "totalMs": 2626.26,
+      "messages": 1,
+      "blocks": 5501,
+      "codeBlocks": 220,
+      "mathCount": 440,
+      "tableCount": 220,
+      "heapDeltaMB": 70.50846099853516,
+      "renderCounts": {
+        "code": 220,
+        "math": 400
+      }
+    },
+    {
+      "format": "html",
+      "target": "1 MB",
+      "inputBytes": 1054313,
+      "inputChars": 510105,
+      "parseMs": 765.77,
+      "renderMs": 585.27,
+      "totalMs": 1351.04,
+      "messages": 224,
+      "blocks": 2016,
+      "codeBlocks": 112,
+      "mathCount": 224,
+      "tableCount": 112,
+      "heapDeltaMB": 0,
+      "renderCounts": {
+        "code": 112,
+        "math": 224
+      }
+    }
+  ]
+}

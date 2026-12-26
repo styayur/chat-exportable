@@ -132,7 +132,16 @@ async function main() {
   await asset("quiz.html", (await exportHTML(layout, { interactive: true, locale: "zh" })).html);
   await asset("layout.html", (await exportHTML(layout, { locale: "zh" })).html);
   await asset("cfb-v5.json", await readFile("docs/cfb-v5.json"));
-  await asset("performance.json", await readFile("docs/performance-v0.9.0.json"));
+  const fidelity = parse({
+    html: await readFile("tests/fixtures/fidelity.html", "utf8"),
+    text: "",
+  });
+  await asset(
+    "fidelity.html",
+    (await exportHTML(fidelity, { interactive: true, locale: "zh" })).html,
+  );
+  await asset("cfb-v6.json", await readFile("docs/cfb-v6.json"));
+  await asset("performance.json", await readFile("docs/performance-v0.9.1.json"));
   const files = (await readdir(OUT_DIR)).filter((name) => name !== "SHA256SUMS.txt").sort();
   const lines = [];
   for (const name of files) {

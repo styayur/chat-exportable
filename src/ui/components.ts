@@ -1,3 +1,4 @@
+import { declarationFor } from "../core/interaction/recover";
 import type { Conversation, Block } from "../core/types";
 import { nodeEntries, identity } from "../core/identity";
 import { applyTransaction, type Operation } from "../core/transaction";
@@ -17,7 +18,14 @@ export function editComponents(
     const n = e.node;
     if (!("type" in n)) return false;
     if (n.type === "semantic")
-      return e.kind.startsWith("semantic:") && (n.layout || n.interaction?.version === 2);
+      return (
+        e.kind.startsWith("semantic:") &&
+        (n.layout ||
+          n.interaction?.version === 2 ||
+          n.source === "numeric-group" ||
+          n.source === "user-binding" ||
+          (n.rule === "control-attributes@1" && ["range", "number", "slider"].includes(n.source)))
+      );
     if (n.type !== "text") return false;
     for (let p = e.parent; p; p = p.parent)
       if ("type" in p.node && p.node.type === "semantic" && p.node.layout) return true;
@@ -33,7 +41,8 @@ export function editComponents(
     if (!("type" in n)) continue;
     const title =
       n.type === "semantic"
-        ? (n.layout?.kind ?? "Quiz") +
+        ? (n.layout?.kind ??
+            (n.interaction?.version === 2 ? "Quiz" : zh ? "参数绑定" : "Bindings")) +
           " · " +
           blocksToPlainText([n]).replace(/\s+/g, " ").slice(0, 36)
         : n.type === "text"
@@ -125,6 +134,36 @@ export function editComponents(
         return { type: "updateLayout", layout: next };
       });
     }
+    if (!n.layout && n.interaction?.version !== 2) {
+      const label = document.createElement("label"),
+        area = document.createElement("textarea"),
+        help = document.createElement("small");
+      label.textContent = n.interaction?.hypothesis
+        ? zh
+          ? "修复参数绑定 · 当前为推测"
+          : "Repair bindings · hypothesis"
+        : zh
+          ? "修复参数绑定"
+          : "Repair bindings";
+      label.className = "ce-binding";
+      area.rows = 7;
+      area.maxLength = 2048;
+      area.spellcheck = false;
+      area.value = n.interaction
+        ? n.rule === "control-attributes@1" && n.source !== "user-binding"
+          ? n.interaction.controls.map(declarationFor).join("\n")
+          : n.interaction.evidence
+        : "";
+      help.textContent = zh
+        ? "每行填写类型、变量、最小值、最大值、步长、初值和可选单位。数字框无界用 *，unknown 表示原步长未知，可改为已知步长。另起一行填写公式，如 total=x*y [kg]，可用 check total=12 核对初值。应用后以用户公式重建。"
+        : "One control per line, e.g. number x 1 10 1 3 kg. Use * for open number bounds. Replace unknown with the verified step if available. Add equations such as total=x*4 [kg] and check total=12 on separate lines. Saved as a user reconstruction.";
+      label.append(area);
+      fields.append(label, help);
+      button(zh ? "应用绑定" : "Apply bindings", () => ({
+        type: "repairBinding",
+        declaration: area.value,
+      }));
+    }
     if (n.interaction?.version === 2) {
       const m = n.interaction;
       const operations = m.controls.map((c, i) => {
@@ -197,7 +236,16 @@ export function editComponents(
           insert({
             ...n,
             blocks: [],
-            layout: { ...layout, kind: "connector", arrow: "↓", label: "", note: "" },
+            layout: {
+              ...layout,
+              segments: undefined,
+              tone: undefined,
+              spread: undefined,
+              kind: "connector",
+              arrow: "↓",
+              label: "",
+              note: "",
+            },
             source: "user",
           }),
         parentId,

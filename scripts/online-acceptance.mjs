@@ -7,7 +7,7 @@ import { chromium } from "@playwright/test";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = process.env.CE_SITE_URL || "https://styayur.github.io/chat-exportable/";
-const EXPECTED_VERSION = process.env.CE_EXPECTED_VERSION || "0.9.0";
+const EXPECTED_VERSION = process.env.CE_EXPECTED_VERSION || "0.9.1";
 const FIXTURES = path.join(ROOT, "tests", "fixtures");
 
 const results = [];
@@ -253,6 +253,18 @@ async function main() {
       assert((probe.csp ?? "").includes("default-src 'none'"), "CSP missing in offline HTML");
       assert(requests.length === 0, `offline HTML issued requests: ${requests.join(", ")}`);
       return JSON.stringify(probe);
+    });
+
+    await check("Fidelity cards and linked numeric parameters",async()=>{
+      await page.goto(SITE,{waitUntil:"networkidle"});
+      await paste(page,{html:await readFile(path.join(FIXTURES,"fidelity.html"),"utf8")});
+      const doc=page.locator("#doc-article");
+      assert(await doc.locator(".ce-space-card").count()===2,"cards");
+      assert(await doc.locator(".ce-share").count()===2,"segments");
+      await doc.getByRole("spinbutton").fill("15");
+      await doc.getByRole("slider").first().press("ArrowRight");
+      assert((await doc.locator(".ce-results strong").allTextContents()).join()==="120,180","recalculation");
+      return "2 cards, 2 tracks, number and sliders";
     });
 
     await check("security smoke: malicious paste does not execute or leak", async () => {

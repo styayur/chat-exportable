@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
 
 const REPO = "styayur/chat-exportable";
-const tag = process.argv[2] || "v0.9.0";
+const tag = process.argv[2] || "v0.9.1";
 const API = `https://api.github.com/repos/${REPO}`;
 const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "";
 const HEADERS = {
@@ -59,7 +59,7 @@ async function main() {
 
   const latest = JSON.parse((await fetchBuffer(`${API}/releases/latest`)).toString("utf8"));
   console.log(`- Latest release tag: ${latest.tag_name}`);
-  if (tag === "v0.9.0" && latest.tag_name !== tag)
+  if (tag === "v0.9.1" && latest.tag_name !== tag)
     fail(`expected ${tag} to be Latest, got ${latest.tag_name}`);
 
   const assets = release.assets ?? [];
@@ -68,14 +68,15 @@ async function main() {
   for (const required of ["SHA256SUMS.txt"]) {
     if (!assetNames.includes(required)) fail(`missing asset ${required}`);
   }
-  if (["v0.8.0", "v0.9.0"].includes(tag)) {
+  if (["v0.8.0", "v0.9.0", "v0.9.1"].includes(tag)) {
     for (const suffix of [
       "dist.tar.gz",
       "editable-sample.md",
       "interactive-sample.html",
       "offline-sample.html",
       "sdk-cli.tar.gz",
-      ...(tag === "v0.9.0"
+      ...(tag === "v0.9.1" ? ["fidelity.html", "cfb-v6.json"] : []),
+      ...(["v0.9.0", "v0.9.1"].includes(tag)
         ? ["layout.json", "layout.html", "quiz.html", "cfb-v5.json", "performance.json"]
         : []),
     ])
@@ -85,7 +86,7 @@ async function main() {
   const tarball = assetNames.find((name) => name.endsWith("-dist.tar.gz"));
   const sample = assetNames.find((name) => name.endsWith("-offline-sample.html"));
   const interactive = assetNames.find((name) => name.endsWith("-interactive-sample.html"));
-  if (["v0.6.0", "v0.7.0", "v0.8.0", "v0.9.0"].includes(tag) && !interactive)
+  if (["v0.6.0", "v0.7.0", "v0.8.0", "v0.9.0", "v0.9.1"].includes(tag) && !interactive)
     fail("missing interactive sample");
   if (!tarball) fail("missing dist tarball asset");
   if (!sample) fail("missing offline sample HTML asset");
@@ -204,10 +205,30 @@ async function main() {
         fail("offline calculation or network");
       console.log("Interactive offline", result);
     }
-    if (tag === "v0.9.0") {
+    if (tag === "v0.9.1") {
+      await page.goto(
+        pathToFileURL(path.join(tempDir, "chat-exportable-" + tag.slice(1) + "-fidelity.html"))
+          .href,
+      );
+      if (
+        (await page.locator(".ce-share").count()) !== 2 ||
+        (await page.locator("script[nonce]").count()) !== 1
+      )
+        fail("fidelity layout or CSP");
+      await page.getByRole("spinbutton").fill("15");
+      await page.getByRole("slider").first().press("ArrowRight");
+      if (
+        (await page.locator(".ce-results strong").allTextContents()).join() !== "120,180" ||
+        externalRequests.length
+      )
+        fail("fidelity recomputation");
+    }
+    if (["v0.9.0", "v0.9.1"].includes(tag)) {
       for (const name of ["layout", "quiz"]) {
         await page.goto(
-          pathToFileURL(path.join(tempDir, "chat-exportable-0.9.0-" + name + ".html")).href,
+          pathToFileURL(
+            path.join(tempDir, "chat-exportable-" + tag.slice(1) + "-" + name + ".html"),
+          ).href,
         );
         if (
           (await page.locator(".ce-space-card").count()) !== 7 ||

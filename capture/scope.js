@@ -1,10 +1,10 @@
 // Runs once, in the isolated world of the active tab after the popup click.
 export function readScope(mode) {
   const turn =
-    '[data-message-author-role], [data-role="assistant"], [data-role="user"], user-query, model-response';
+    '[data-message-author-role], [data-dil-response], [data-user-message-bubble], [data-role="assistant"], [data-role="user"], user-query, model-response';
   const component = mode === "component";
   const selector = component
-    ? "form,[role=form],[role=group],section,article,[data-quiz],[data-layout],fieldset"
+    ? "[data-d-component=card],form,[role=form],[role=group],section,article,[data-quiz],[data-layout],fieldset"
     : mode === "chart"
       ? "figure,table,svg,[role=img]"
       : mode === "group"
@@ -13,10 +13,27 @@ export function readScope(mode) {
   const selection = getSelection();
   const node = selection?.anchorNode;
   const focus = node?.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+  // A plain div may be the only boundary of a visible widget. Prefer the
+  // nearest bordered/padded card containing both ends of the selection.
+  let card;
+  if (component && focus && !selection.isCollapsed) {
+    for (let p = focus; p && p !== document.body; p = p.parentElement) {
+      if (p.matches(selector)) break;
+      if (!p.matches("div") || !p.contains(selection.focusNode)) continue;
+      const css = getComputedStyle(p);
+      if (
+        parseFloat(css.paddingLeft) > 0 &&
+        (parseFloat(css.borderRadius) > 0 || parseFloat(css.borderTopWidth) > 0)
+      ) {
+        card = p;
+        break;
+      }
+    }
+  }
   const regions =
     mode === "thread"
       ? Array.from(document.querySelectorAll(turn)).filter((el) => !el.parentElement?.closest(turn))
-      : [focus?.closest?.(selector)];
+      : [card ?? focus?.closest?.(selector)];
   const skip =
     "script,style,noscript,template,iframe,textarea,select,object,embed,[hidden],[inert],[aria-hidden=true],[contenteditable]" +
     (component ? "" : ",form,button");
@@ -37,7 +54,7 @@ export function readScope(mode) {
   if (
     component &&
     regions[0].querySelector(
-      "input:not([type=radio],[type=checkbox],[type=range],[type=submit],[type=hidden]),textarea,[contenteditable]",
+      "input:not([type=radio],[type=checkbox],[type=range],[type=number],[type=submit],[type=hidden]),textarea,[contenteditable]",
     )
   )
     return;
@@ -55,7 +72,9 @@ export function readScope(mode) {
       " ",
     ),
   );
-  if (component) for (const t of ["fieldset", "legend", "label", "button"]) permitted.add(t);
+  if (component)
+    for (const t of ["fieldset", "legend", "label", "button", "progress", "meter", "span", "hr"])
+      permitted.add(t);
   function visit(el, depth) {
     if (++count > 5000 || depth > 40 || chars > 64000)
       throw Error("Narrow the selection / 请缩小范围");
@@ -71,7 +90,9 @@ export function readScope(mode) {
     if (
       name === "input" &&
       (!inFrame(r) ||
-        !(component ? ["range", "checkbox", "radio"] : ["range", "checkbox"]).includes(el.type))
+        !(component ? ["range", "number", "checkbox", "radio"] : ["range", "checkbox"]).includes(
+          el.type,
+        ))
     )
       return;
     if (
@@ -81,6 +102,13 @@ export function readScope(mode) {
         !el.matches(
           "button[type=submit],form button:not([type]),[role=tab],[role=radio],[role=checkbox],button[aria-expanded]",
         ))
+    )
+      return;
+    if (name === "input" && el.type === "number" && !component) return;
+    if (
+      name === "input" &&
+      el.type === "number" &&
+      (el.autocomplete || el.closest("form,[role=form]") || !Number.isFinite(el.valueAsNumber))
     )
       return;
     if (name === "svg" && !inFrame(r)) return;
@@ -100,6 +128,100 @@ export function readScope(mode) {
       safe.setAttribute("href", el.href);
     if (component && !svg) {
       const role = el.getAttribute("role");
+      if (role === "slider" && !inFrame(r)) return;
+      const part = el.getAttribute("data-d-component");
+      if (
+        [
+          "card",
+          "grid",
+          "grid-item",
+          "slider",
+          "row",
+          "label",
+          "caption",
+          "divider",
+          "spacer",
+        ].includes(part)
+      )
+        safe.setAttribute("data-d-component", part);
+      if (el.hasAttribute("data-w-component")) safe.setAttribute("data-w-component", "");
+      if (
+        inFrame(r) &&
+        (role === "progressbar" ||
+          role === "meter" ||
+          role === "slider" ||
+          name === "progress" ||
+          name === "meter")
+      ) {
+        if (["progressbar", "meter", "slider"].includes(role)) safe.setAttribute("role", role);
+        for (const key of [
+          "min",
+          "max",
+          "value",
+          "step",
+          "aria-valuemin",
+          "aria-valuemax",
+          "aria-valuenow",
+        ]) {
+          const val = el.getAttribute(key);
+          if (val?.trim() && val.length <= 32 && Number.isFinite(Number(val)))
+            safe.setAttribute(key, val);
+        }
+      }
+      if (
+        inFrame(r) &&
+        ["div", "span", "strong", "b", "p", "output", "h1", "h2", "h3", "h4", "h5", "h6"].includes(
+          name,
+        ) &&
+        (!el.childElementCount || el.hasAttribute("data-d-tabular-nums")) &&
+        /^[≈~<>+\-−]?\s*\d/.test(el.textContent.trim())
+      ) {
+        const css = getComputedStyle(el);
+        if (/^rgb\(\d+, \d+, \d+\)$/.test(css.color)) safe.style.color = css.color;
+        if (
+          el.hasAttribute("data-d-tabular-nums") ||
+          (parseFloat(css.fontSize) >= 20 && Number(css.fontWeight) >= 600)
+        )
+          safe.setAttribute("data-metric", "");
+      }
+      // Empty painted segments have no text nodes. Measure only a fully
+      // visible horizontal track. No arbitrary source CSS is serialized.
+      if (
+        inFrame(r) &&
+        r.height <= 64 &&
+        el.childElementCount > 0 &&
+        el.childElementCount <= 16 &&
+        !el.textContent.trim() &&
+        ["div", "span"].includes(name) &&
+        getComputedStyle(el).direction === "ltr"
+      ) {
+        const pieces = [];
+        let edge = r.left;
+        for (const c of el.children) {
+          const box = c.getBoundingClientRect(),
+            css = getComputedStyle(c);
+          if (
+            !c.matches("div,span,i,b") ||
+            c.childNodes.length ||
+            !inFrame(box) ||
+            !c.checkVisibility({ opacityProperty: true, visibilityProperty: true }) ||
+            Math.abs(box.left - edge) > 1 ||
+            Math.abs(box.top - r.top) > 1 ||
+            box.right > r.right + 0.1 ||
+            !/^rgb\(\d+, \d+, \d+\)$/.test(css.backgroundColor)
+          )
+            break;
+          const part = document.createElement("span");
+          part.setAttribute("data-share", String((100 * box.width) / r.width) + "%");
+          part.style.backgroundColor = css.backgroundColor;
+          pieces.push(part);
+          edge = box.right;
+        }
+        if (pieces.length === el.childElementCount) {
+          safe.append(...pieces);
+          return safe;
+        }
+      }
       if (
         ["radio", "radiogroup", "checkbox", "group", "tab", "tablist", "tabpanel", "form"].includes(
           role,
@@ -128,15 +250,21 @@ export function readScope(mode) {
       if (el.disabled) safe.setAttribute("disabled", "");
       if (["div", "section", "article", "figure"].includes(name)) {
         const css = getComputedStyle(el);
+        if (css.justifyContent === "space-between") safe.setAttribute("data-spread", "");
         if (css.display === "grid") {
           safe.setAttribute("data-layout", "grid");
           safe.className = "grid-cols-" + Math.min(12, css.gridTemplateColumns.split(/ +/).length);
-        } else if (css.display === "flex")
+        } else if (
+          css.display === "flex" &&
+          !["card", "slider", "grid-item"].includes(part) &&
+          !el.hasAttribute("data-w-component")
+        )
           safe.setAttribute(
             "data-layout",
             css.flexDirection.startsWith("column") ? "column" : "row",
           );
         if (
+          part === "card" ||
           parseFloat(css.borderTopWidth) > 0 ||
           (parseFloat(css.borderRadius) > 0 && parseFloat(css.paddingLeft) > 0)
         )
@@ -145,9 +273,23 @@ export function readScope(mode) {
     }
     if (name === "input") {
       safe.type = el.type;
-      if (el.type === "range") {
+      if (el.type === "range" || el.type === "number") {
+        if (component) {
+          const unit = el.getAttribute("data-unit");
+          if (/^[a-zA-Zµμ°℃%一-龥²³/]{1,12}$/.test(unit ?? ""))
+            safe.setAttribute("data-unit", unit);
+        }
         for (const key of ["min", "max", "step"])
-          if (el.hasAttribute(key)) safe.setAttribute(key, el.getAttribute(key));
+          if (el.hasAttribute(key)) {
+            const raw = el.getAttribute(key);
+            if (
+              !raw.trim() ||
+              raw.length > 32 ||
+              !(Number.isFinite(Number(raw)) || (key === "step" && raw === "any"))
+            )
+              return;
+            safe.setAttribute(key, raw);
+          }
         safe.setAttribute("value", String(el.valueAsNumber));
       } else if (el.checked) safe.setAttribute("checked", "");
     }
@@ -161,7 +303,8 @@ export function readScope(mode) {
     }
     if (
       inFrame(r) &&
-      ["range", "checkbox", "radio"].includes(el.type) &&
+      (["range", "number", "checkbox", "radio"].includes(el.type) ||
+        safe.matches("progress,meter,[role=progressbar],[role=slider]")) &&
       /^[\p{L}\d() （）_-]{1,64}$/u.test(el.getAttribute("aria-label") ?? "")
     )
       safe.setAttribute("aria-label", el.getAttribute("aria-label"));
@@ -178,15 +321,22 @@ export function readScope(mode) {
         if (clean) safe.append(clean);
       }
     }
-    if (safe.childNodes.length || name === "input" || svg || name === "br") return safe;
+    if (
+      safe.childNodes.length ||
+      name === "input" ||
+      svg ||
+      name === "br" ||
+      safe.matches("hr,progress,meter,[role=progressbar],[role=meter],[role=slider]")
+    )
+      return safe;
   }
   const result = [];
   for (const el of regions) {
     if (!el) continue;
     const role =
-      el.localName === "user-query"
+      el.localName === "user-query" || el.hasAttribute("data-user-message-bubble")
         ? "user"
-        : el.localName === "model-response"
+        : el.localName === "model-response" || el.hasAttribute("data-dil-response")
           ? "assistant"
           : (el.getAttribute("data-message-author-role") ?? el.getAttribute("data-role"));
     if (mode === "reply" && role !== "assistant") continue;

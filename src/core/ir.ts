@@ -118,7 +118,7 @@ function blockToPlainText(block: Block): string {
         })
         .join("\n");
     case "semantic":
-      return [block.layout?.label,block.layout?.arrow,block.interaction?.version===2?componentText(block.interaction):"",blocksToPlainText(block.blocks),block.layout?.note].filter(Boolean).join("\n");
+      return [block.layout?.label,block.layout?.segments?.map(s=>s.percent+"%").join(" / "),block.layout?.arrow,block.interaction?.version===2?componentText(block.interaction):"",blocksToPlainText(block.blocks),block.layout?.note].filter(Boolean).join("\n");
     case "blockquote":
       return blocksToPlainText(block.blocks)
         .split("\n")

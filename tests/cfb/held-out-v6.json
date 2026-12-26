@@ -1,0 +1,53 @@
+{
+  "provenance": "synthetic",
+  "capturedAt": null,
+  "html": "<div data-dil-response>\n<div data-d-component=\"card\">\n<h3>Parcel weights</h3>\n<label>Crates</label><input type=\"number\" value=\"8\">\n<div data-d-component=\"row\"><label>Items per crate</label><p>3 pcs</p></div>\n<div data-d-component=\"slider\"><span><span role=\"slider\" aria-label=\"Slider\" aria-valuemin=\"2\" aria-valuemax=\"11\" aria-valuenow=\"3\"></span></span></div>\n<div data-d-component=\"row\"><label>Item mass</label><p>5 kg</p></div>\n<div data-d-component=\"slider\"><span role=\"slider\" aria-label=\"Slider\" aria-valuemin=\"1\" aria-valuemax=\"25\" aria-valuenow=\"5\" data-step=\"0.5\"></span></div>\n<div data-d-component=\"grid\" style=\"grid-template-columns:repeat(2,1fr)\">\n<div data-d-component=\"grid-item\"><span>Items</span><h2 data-d-tabular-nums=\"true\">24</h2></div>\n<div data-d-component=\"grid-item\"><span>Total</span><h2 data-d-tabular-nums=\"true\">120 kg</h2></div>\n</div></div></div>",
+  "expected": {
+    "cards": 1,
+    "grids": 1,
+    "bars": [],
+    "tones": [
+      "neutral",
+      "neutral"
+    ],
+    "controls": [
+      [
+        "number",
+        8,
+        null,
+        null,
+        1,
+        null
+      ],
+      [
+        "range",
+        3,
+        2,
+        11,
+        "unknown",
+        "pcs"
+      ],
+      [
+        "range",
+        5,
+        1,
+        25,
+        0.5,
+        "kg"
+      ]
+    ],
+    "initial": [
+      "24",
+      "120 kg"
+    ],
+    "hypothesis": true,
+    "change": [
+      0,
+      "10"
+    ],
+    "after": [
+      "30",
+      "150 kg"
+    ]
+  }
+}

@@ -1,3 +1,4 @@
+import { metric, visualBar } from "./visual";
 import { recoverSpace } from "../layout";
 import { recoverControls } from "../interaction/controls";
 import { validateModel } from "../interaction/runtime";
@@ -33,14 +34,22 @@ export interface HtmlConvertState {
   tableCells: number;
   svgWarned: boolean;
   mediaWarned: boolean;
-  consumed:Set<Element>;
+  numeric?: number;
+  consumed: Set<Element>;
 }
 
 export function createHtmlState(
   diagnostics: DiagnosticsCollector,
   doc: Document,
 ): HtmlConvertState {
-  return { diagnostics, doc, tableCells: 0, svgWarned: false, mediaWarned: false, consumed:new Set() };
+  return {
+    diagnostics,
+    doc,
+    tableCells: 0,
+    svgWarned: false,
+    mediaWarned: false,
+    consumed: new Set(),
+  };
 }
 
 export function parseHtmlDocument(html: string): Document {
@@ -48,9 +57,9 @@ export function parseHtmlDocument(html: string): Document {
   const doc = parser.parseFromString(html, "text/html");
   const stack: [Element, number][] = [[doc.documentElement, 0]];
   while (stack.length) {
-    const pair=stack.pop();
-    if(!pair)break;
-    const [el,depth]=pair;
+    const pair = stack.pop();
+    if (!pair) break;
+    const [el, depth] = pair;
     if (depth > LIMITS.maxDomDepth)
       throw new InputLimitError("nesting-limit", "HTML nesting limit");
     for (let child = el.firstElementChild; child; child = child.nextElementSibling)
@@ -131,6 +140,7 @@ function tagOf(el: Element): string {
 }
 
 function hasHiddenMarker(el: Element): boolean {
+  if (el.hasAttribute("inert")) return true;
   if (el.hasAttribute("hidden")) return true;
   if (el.getAttribute("aria-hidden") === "true") return true;
   const cls = el.getAttribute("class") ?? "";
@@ -169,7 +179,7 @@ function shouldSkipElement(el: Element, state: HtmlConvertState): boolean {
     }
     return true;
   }
-  if (state.consumed.has(el)||SKIP_TAGS.has(tag)) return true;
+  if (state.consumed.has(el) || SKIP_TAGS.has(tag)) return true;
   if (hasHiddenMarker(el)) return true;
   return false;
 }
@@ -387,9 +397,14 @@ function linkFromElement(el: Element, state: HtmlConvertState, depth: number): I
   const rawHref = (el.getAttribute("href") ?? "").trim();
   const children = inlineFromChildren(el, state, depth);
   const label = children.length ? "" : el.getAttribute("aria-label") || deepText(el);
-  if(!children.length && label)children.push({type:"text",value:label});
-  if(children.length===1&&children[0].type==="image"&&el.hasAttribute("aria-label")&&!children[0].alt)
-    children.push({type:"text",value:el.getAttribute("aria-label")??""});
+  if (!children.length && label) children.push({ type: "text", value: label });
+  if (
+    children.length === 1 &&
+    children[0].type === "image" &&
+    el.hasAttribute("aria-label") &&
+    !children[0].alt
+  )
+    children.push({ type: "text", value: el.getAttribute("aria-label") ?? "" });
   const forceAttachment = isAttachmentAnchor(el);
   const download = normalizeWhitespace(el.getAttribute("download") ?? "").trim();
   const title = normalizeWhitespace(el.getAttribute("title") ?? "").trim();
@@ -577,6 +592,36 @@ function paragraphBlocks(inlines: Inline[]): Block[] {
   return parts.map((children) => makeParagraph(children));
 }
 
+// For a composite slider, only associate an adjacent row with one label
+// and a readout matching the captured value. Never mine surrounding prose.
+function numericContext(el: Element) {
+  if (!el.matches("[role=slider],input[type=number],input[type=range]")) return;
+  const wrapper = el.closest("[data-d-component=slider],[data-w-component]") ?? el;
+  const prev = wrapper.previousElementSibling;
+  if (
+    !prev ||
+    hasHiddenMarker(prev) ||
+    prev.querySelector("[hidden],script,style,[aria-hidden=true],input")
+  )
+    return;
+  if (
+    prev.matches("label:not([for])") &&
+    prev.textContent?.trim() &&
+    prev.textContent.length <= 128
+  )
+    return { label: deepText(prev) };
+  if (!prev.matches("[data-d-component=row],[data-layout=row],.flex")) return;
+  const labels = prev.querySelectorAll("label:not([for])");
+  const output = prev.querySelectorAll("p,output");
+  if (labels.length !== 1 || output.length !== 1 || (prev.textContent ?? "").length > 200) return;
+  const value = deepText(output[0]).match(
+    /^([-+]?\d+(?:\.\d+)?)\s*([a-zA-Zµμ°℃%一-龥²³/]{1,12})?$/,
+  );
+  const raw = el.getAttribute("aria-valuenow") ?? el.getAttribute("value");
+  if (!value || !raw || Number(value[1]) !== Number(raw)) return;
+  return { label: deepText(labels[0]), unit: value[2] };
+}
+
 function flowFromChildren(parent: Node, state: HtmlConvertState, depth: number): Block[] {
   if (depth > LIMITS.maxNestingDepth) {
     const text = deepText(parent as Element);
@@ -618,21 +663,41 @@ function flowFromChildren(parent: Node, state: HtmlConvertState, depth: number):
       continue;
     }
 
-    if(state.consumed.has(el))continue;
-    if(el.matches("form,fieldset,[data-quiz],[data-question],[role=form],[role=radiogroup],[role=group],[role=tablist],button[aria-expanded][aria-controls]")||
-      (["div","section","article"].includes(tag)&&el.querySelector(":scope > label > input[type=radio],:scope > input[type=radio],:scope > [role=radio]"))){
-      const widget=recoverControls(el,state.diagnostics,state.consumed);
-      if(widget){
+    if (state.consumed.has(el)) continue;
+    if (!hasHiddenMarker(el) && !SKIP_TAGS.has(tag) && tag !== "svg") {
+      const bar = visualBar(el, state.diagnostics);
+      if (bar) {
         flush();
-        if(!el.matches("[role=tablist],button"))out.push(...flowFromChildren(el,state,depth+1))
-        out.push(widget);continue
-      }
-      if(el.matches("[role=tablist],button")&&!hasHiddenMarker(el)){
-        flush();out.push(...flowFromChildren(el,state,depth+1));continue
+        if (el.textContent?.trim()) bar.blocks = flowFromChildren(el, state, depth + 1);
+        out.push(bar);
+        continue;
       }
     }
-    if (tag==="input"&&el.getAttribute("type")==="radio"&&!hasHiddenMarker(el))
-      state.diagnostics.warn("component-incomplete","无法确定单选组 / Unknown radio group");
+    if (
+      el.matches(
+        "form,fieldset,[data-quiz],[data-question],[role=form],[role=radiogroup],[role=group],[role=tablist],button[aria-expanded][aria-controls]",
+      ) ||
+      (["div", "section", "article"].includes(tag) &&
+        el.querySelector(
+          ":scope > label > input[type=radio],:scope > input[type=radio],:scope > [role=radio]",
+        ))
+    ) {
+      const widget = recoverControls(el, state.diagnostics, state.consumed);
+      if (widget) {
+        flush();
+        if (!el.matches("[role=tablist],button"))
+          out.push(...flowFromChildren(el, state, depth + 1));
+        out.push(widget);
+        continue;
+      }
+      if (el.matches("[role=tablist],button") && !hasHiddenMarker(el)) {
+        flush();
+        out.push(...flowFromChildren(el, state, depth + 1));
+        continue;
+      }
+    }
+    if (tag === "input" && el.getAttribute("type") === "radio" && !hasHiddenMarker(el))
+      state.diagnostics.warn("component-incomplete", "无法确定单选组 / Unknown radio group");
     const mermaidSource = el.getAttribute("data-mermaid-source")?.trim();
     if (mermaidSource && tag === "svg" && !hasHiddenMarker(el)) {
       flush();
@@ -661,8 +726,13 @@ function flowFromChildren(parent: Node, state: HtmlConvertState, depth: number):
       }
       continue;
     }
+    if (el.matches("[data-d-component=divider]") && !el.childNodes.length && !hasHiddenMarker(el)) {
+      flush();
+      out.push({ type: "thematicBreak" });
+      continue;
+    }
     if (tag === "input" && el.closest("li") && el.getAttribute("type") === "checkbox") continue;
-    const inputType = el.getAttribute("type");
+    const inputType = el.getAttribute("type")?.toLowerCase();
     if (
       (tag === "input" &&
         (inputType === "range" ||
@@ -677,11 +747,34 @@ function flowFromChildren(parent: Node, state: HtmlConvertState, depth: number):
     ) {
       if (hasHiddenMarker(el)) continue;
       flush();
-      const aria=el.getAttribute("aria-label")??"";
-      const variable=el.getAttribute("data-variable");
-      const named=aria.match(/^(?:[^()（）]{1,64}[(（])([A-Za-z]\w{0,23})[)）]$/)?.[1];
-      const explicit=variable||named;
-      const conflict=!!(variable && (named || (/^[a-zA-Z]$/.test(aria)?aria:"")) && (named||aria)!==variable);
+      const ref = el.getAttribute("aria-labelledby");
+      const linked = ref ? el.ownerDocument.getElementById(ref) : null;
+      const label = linked ?? (el as HTMLInputElement).labels?.[0];
+      const neighbor = numericContext(el);
+      const aria =
+        neighbor?.label ||
+        el.getAttribute("aria-label")?.trim() ||
+        (label &&
+        !hasHiddenMarker(label) &&
+        !label.querySelector("script,style,[hidden],[aria-hidden=true]")
+          ? deepText(label).slice(0, 128)
+          : "");
+      const numeric =
+        inputType === "number" || inputType === "range" || el.getAttribute("role") === "slider";
+      if (numeric) state.numeric = (state.numeric ?? 0) + 1;
+      const index = state.numeric;
+      const variable = el.getAttribute("data-variable");
+      const named = aria.match(/^(?:[^()（）]{1,64}[(（])([A-Za-z]\w{0,23})[)）]$/)?.[1];
+      const id = el.getAttribute("name") || el.getAttribute("id");
+      const explicit =
+        variable ||
+        named ||
+        (numeric && id && /^[A-Za-z]\w{0,23}$/.test(id) && !/^[A-Za-z]\w*$/.test(aria) ? id : null);
+      const conflict = !!(
+        variable &&
+        (named || (/^[a-zA-Z]$/.test(aria) ? aria : "")) &&
+        (named || aria) !== variable
+      );
       const fields = [
         "aria-label",
         "aria-checked",
@@ -696,16 +789,40 @@ function flowFromChildren(parent: Node, state: HtmlConvertState, depth: number):
       ]
         .filter((name) => el.hasAttribute(name))
         .map((name) => name + " = " + el.getAttribute(name));
-      if(explicit&&!conflict)fields.unshift("variable = "+explicit);
-      if(conflict)state.diagnostics.warn("interaction-conflict","控件名与变量冲突 / Conflicting variable names");
+      if (aria && (neighbor || !el.hasAttribute("aria-label"))) fields.unshift("label = " + aria);
+      if (explicit && !conflict) fields.unshift("variable = " + explicit);
+      if (conflict)
+        state.diagnostics.warn(
+          "interaction-conflict",
+          "控件名与变量冲突 / Conflicting variable names",
+        );
       if (inputType === "checkbox") fields.push(el.hasAttribute("checked") ? "[x]" : "[ ]");
       const missing = "静态快照，仅保留已提供的状态，交互逻辑不可用。";
-      state.diagnostics.warn("snapshot-partial", missing);
+      const unknownStep =
+        el.getAttribute("role") === "slider" &&
+        tag !== "input" &&
+        !el.hasAttribute("step") &&
+        !el.hasAttribute("data-step");
+      if (unknownStep)
+        state.diagnostics.warn(
+          "step-unknown",
+          "滑块未提供步长，允许本地连续调整 / Unknown step, continuous local adjustment",
+        );
       const blocks = flowFromChildren(el, state, depth + 1);
       if (fields.length)
         blocks.unshift(makeParagraph([{ type: "text", value: fields.join(" · ") }]));
-      const snapshot = group("snapshot", blocks, "control-attributes", inputType || tag, missing);
-      if (tag !== "canvas" && !conflict) {
+      const snapshot = group(
+        "snapshot",
+        blocks,
+        "control-attributes",
+        inputType || el.getAttribute("role") || tag,
+        missing,
+      );
+      if (
+        tag !== "canvas" &&
+        !conflict &&
+        !el.matches(":disabled,[aria-disabled=true],[readonly]")
+      ) {
         const checkbox = inputType === "checkbox" || el.getAttribute("role") === "switch";
         const number = (name: string, aria: string) => {
           const s = el.getAttribute(name) ?? el.getAttribute("aria-value" + aria);
@@ -722,8 +839,19 @@ function flowFromChildren(parent: Node, state: HtmlConvertState, depth: number):
             outputs: [],
             controls: [
               {
-                id: explicit || aria || el.getAttribute("name") || "value",
-                ...(el.hasAttribute("data-unit")?{unit:el.getAttribute("data-unit")} : {}),
+                id:
+                  explicit ||
+                  (/^[A-Za-z]\w{0,23}$/.test(aria) && !/^slider$/i.test(aria)
+                    ? aria
+                    : numeric
+                      ? "p" + index
+                      : "value"),
+                ...(numeric && aria && aria.length <= 128 ? { label: aria } : {}),
+                ...(el.hasAttribute("data-unit")
+                  ? { unit: el.getAttribute("data-unit") }
+                  : neighbor?.unit
+                    ? { unit: neighbor.unit }
+                    : {}),
                 kind: checkbox
                   ? inputType === "checkbox"
                     ? "checkbox"
@@ -731,9 +859,29 @@ function flowFromChildren(parent: Node, state: HtmlConvertState, depth: number):
                   : inputType === "number"
                     ? "number"
                     : "range",
-                min: checkbox ? 0 : number("min", "min"),
-                max: checkbox ? 1 : number("max", "max"),
-                step: checkbox ? 1 : number("step", "step"),
+                min: checkbox
+                  ? 0
+                  : inputType === "number" &&
+                      !el.hasAttribute("min") &&
+                      !el.hasAttribute("aria-valuemin")
+                    ? null
+                    : number("min", "min"),
+                max: checkbox
+                  ? 1
+                  : inputType === "number" &&
+                      !el.hasAttribute("max") &&
+                      !el.hasAttribute("aria-valuemax")
+                    ? null
+                    : number("max", "max"),
+                step: unknownStep
+                  ? "unknown"
+                  : checkbox || (tag === "input" && !el.hasAttribute("step"))
+                    ? 1
+                    : el.getAttribute("step") === "any"
+                      ? "any"
+                      : el.hasAttribute("data-step") && !el.hasAttribute("step")
+                        ? Number(el.getAttribute("data-step"))
+                        : number("step", "step"),
                 initial: value,
                 value,
               },
@@ -744,6 +892,12 @@ function flowFromChildren(parent: Node, state: HtmlConvertState, depth: number):
           /* Incomplete controls remain static with snapshot-partial. */
         }
       }
+      if (!snapshot.interaction) state.diagnostics.warn("snapshot-partial", missing);
+      if (numeric && !snapshot.interaction)
+        state.diagnostics.warn(
+          "numeric-incomplete",
+          "数字控件属性缺失、不可用或冲突，可在组件编辑器中修复 / Incomplete numeric control",
+        );
       out.push(snapshot);
       continue;
     }
@@ -794,7 +948,7 @@ function flowFromChildren(parent: Node, state: HtmlConvertState, depth: number):
     if (/^h[1-6]$/.test(tag)) {
       flush();
       const heading = blockFromHeading(el, state, depth + 1);
-      if (heading) out.push(heading);
+      if (heading) out.push(metric(el, [makeParagraph(heading.children)]) ?? heading);
       continue;
     }
     if (tag === "dl") {
@@ -832,6 +986,30 @@ function flowFromChildren(parent: Node, state: HtmlConvertState, depth: number):
       );
       continue;
     }
+    if (el.matches("span[data-d-component=caption],label[data-d-component=label]")) {
+      flush();
+      out.push(...flowFromChildren(el, state, depth + 1));
+      continue;
+    }
+    if (
+      ["span", "strong", "b", "output", "small"].includes(tag) &&
+      ((el as HTMLElement).style?.color ||
+        el.matches('[data-metric],[class*="text-"]') ||
+        el.parentElement?.matches(
+          '.flex,.grid,[data-layout=row],[data-layout=grid],[style*="flex"],[style*="grid"]',
+        ) ||
+        el.querySelector("input[type=number],input[type=range],[role=slider]"))
+    ) {
+      flush();
+      if (el.querySelector("input,[role=slider]"))
+        out.push(...flowFromChildren(el, state, depth + 1));
+      else {
+        const items = paragraphBlocks(inlineFromElement(el, state, depth + 1));
+        const value = metric(el, items);
+        out.push(...(value ? [value] : items));
+      }
+      continue;
+    }
     if (CONTAINER_TAGS.has(tag)) {
       flush();
       out.push(...flowFromChildren(el, state, depth + 1));
@@ -840,8 +1018,17 @@ function flowFromChildren(parent: Node, state: HtmlConvertState, depth: number):
     buffer.push(...inlineFromElement(el, state, depth + 1));
   }
   flush();
-  const container=parent.nodeType===1?parent as Element:null
-  if(container?.matches("body,div,section,aside,main,article,figure,form,fieldset,[data-layout],[role=group]"))return recoverSpace(container,out,state.diagnostics)
+  const container = parent.nodeType === 1 ? (parent as Element) : null;
+  if (container?.matches("div,p,span,output")) {
+    const value = metric(container, out);
+    if (value) return [value];
+  }
+  if (
+    container?.matches(
+      "body,div,section,aside,main,article,figure,form,fieldset,[data-layout],[role=group]",
+    )
+  )
+    return recoverSpace(container, out, state.diagnostics);
   return out;
 }
 

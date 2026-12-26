@@ -26,7 +26,7 @@ export function readState() {
   if (!text || text.length > 512) return;
   const candidates = Array.from(
     document.querySelectorAll(
-      "input[type=range],[role=slider]:not(input),[role=switch]:not(input),input[type=checkbox],[role=tablist],[role=radiogroup],details,button[aria-expanded]",
+      "input[type=range],input[type=number]:not([autocomplete]),[role=slider]:not(input),[role=switch]:not(input),input[type=checkbox],[role=tablist],[role=radiogroup],details,button[aria-expanded]",
     ),
   ).filter(visible);
   if (!candidates.length || candidates.length > 12) return;
@@ -77,8 +77,15 @@ export function readState() {
     } else {
       control.min = Number(attr("min") ?? attr("aria-valuemin"));
       control.max = Number(attr("max") ?? attr("aria-valuemax"));
-      control.step = Number(attr("step"));
-      at = el.type === "range" ? el.valueAsNumber : Number(attr("aria-valuenow"));
+      if (el.type === "number") {
+        if (!group) return;
+        control.kind = "number";
+      }
+      control.step = Number(attr("step") ?? (el.localName === "input" ? 1 : NaN));
+      at =
+        el.type === "range" || el.type === "number"
+          ? el.valueAsNumber
+          : Number(attr("aria-valuenow"));
     }
     if (
       ![control.min, control.max, control.step, at].every(Number.isFinite) ||

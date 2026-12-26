@@ -3,9 +3,10 @@ export type Expr = number | string | [string, ...Expr[]];
 export interface Control {
   id: string;
   kind: "range" | "number" | "switch" | "checkbox" | "radio" | "tabs" | "multi";
-  min: number;
-  max: number;
-  step: number;
+  min: number | null;
+  max: number | null;
+  step: number | "any" | "unknown";
+  label?: string;
   initial: number;
   value: number;
   labels?: string[];
@@ -37,7 +38,8 @@ export interface NumericModel {
   evidence: string;
   loss: string;
   controls: Control[];
-  outputs: { id: string; expr: Expr }[];
+  hypothesis?: true;
+  outputs: { id: string; expr: Expr; unit?: string; label?: string; decimals?: number }[];
   view?: { kind: "cell" | "rect" | "curve" | "bars" | "stacked"; keys: string[] };
   samples?: { at: number | number[]; text: string }[];
 }
@@ -291,6 +293,7 @@ const functions = new Map<string, (...args: number[]) => number>([
 ]);
 export function grade(m: Model) {
   if (m.version === 2) return m.controls.every((c) => c.panels) ? "I3" : "I1";
+  if (m.hypothesis) return "I1";
   return m.samples ? "I2" : m.outputs.length ? "I3" : "I1";
 }
 function shape(item: object, keys: string) {
@@ -308,15 +311,31 @@ function list(a: unknown, max: number) {
   check(Array.isArray(a) && a.length <= max);
 }
 function valid(c: Control, x: number) {
-  const steps = (x - c.min) / c.step;
+  const steps = typeof c.step !== "number" ? 0 : (x - (c.min ?? c.initial)) / c.step;
   check(
-    Number.isFinite(x) && x >= c.min && x <= c.max && Math.abs(steps - Math.round(steps)) < 1e-7,
+    Number.isFinite(x) &&
+      Math.abs(x) <= 1e12 &&
+      (c.min === null || x >= c.min) &&
+      (c.max === null || x <= c.max) &&
+      Math.abs(steps - Math.round(steps)) < 1e-7,
   );
 }
 // Resolve references once. An output may refer to later declarations.
+function unit(value: unknown) {
+  if (value !== undefined)
+    check(typeof value === "string" && /^[a-zA-Zµμ°℃%一-龥²³/]{1,12}$/.test(value));
+}
 export function compile(m: Model) {
   if (m.version === 2) return validateComponent(m);
-  shape(m, "version evidence loss controls outputs view samples");
+  shape(m, "version evidence loss controls outputs view samples hypothesis");
+  if (m.hypothesis !== undefined)
+    check(
+      m.hypothesis === true &&
+        Array.isArray(m.outputs) &&
+        m.outputs.length >= 2 &&
+        !m.samples &&
+        !m.view,
+    );
   check(m.version === 1);
   label(m.evidence);
   label(m.loss);
@@ -334,16 +353,24 @@ export function compile(m: Model) {
     ids.add(id);
   }
   for (const c of m.controls) {
-    shape(c, "id kind min max step initial value labels unit");
-    if (c.unit !== undefined)
-      check(typeof c.unit === "string" && /^[a-zA-Zµμ°℃%一-龥²³/]{1,12}$/.test(c.unit));
+    shape(c, "id kind min max step initial value labels unit label");
+    unit(c.unit);
+    if (c.label !== undefined)
+      check(typeof c.label === "string" && c.label.trim() && c.label.length <= 128);
     claim(c.id);
     check(["range", "number", "checkbox", "switch", "radio", "tabs", "multi"].includes(c.kind));
     check(
-      [c.min, c.max, c.step].every((v) => Number.isFinite(v) && Math.abs(v) <= 1e12) &&
-        c.min < c.max &&
-        c.step > 0 &&
-        (c.max - c.min) / c.step <= 1e7,
+      [c.min, c.max].every((v) =>
+        v === null ? c.kind === "number" : Number.isFinite(v) && Math.abs(v) <= 1e12,
+      ) &&
+        (c.step === "unknown"
+          ? c.kind === "range"
+          : c.step === "any"
+            ? ["range", "number"].includes(c.kind)
+            : Number.isFinite(c.step) && c.step > 0 && c.step <= 1e12) &&
+        (c.min === null ||
+          c.max === null ||
+          (c.min < c.max && (typeof c.step !== "number" || (c.max - c.min) / c.step <= 1e7))),
     );
     valid(c, c.initial);
     valid(c, c.value);
@@ -379,7 +406,12 @@ export function compile(m: Model) {
   }
   const pending = new Map<string, Expr>();
   for (const o of m.outputs) {
-    shape(o, "id expr");
+    shape(o, "id expr unit label decimals");
+    if (o.decimals !== undefined)
+      check(Number.isInteger(o.decimals) && o.decimals >= 0 && o.decimals <= 8);
+    if (o.label !== undefined)
+      check(typeof o.label === "string" && o.label.trim() && o.label.length <= 80);
+    unit(o.unit);
     claim(o.id);
     pending.set(o.id, o.expr);
   }
@@ -395,7 +427,15 @@ export function compile(m: Model) {
     if (v.kind === "cell") check(v.keys.length === 3);
     if (v.kind === "rect" || v.kind === "curve") check(v.keys.length === 2);
     if (v.kind === "curve")
-      check(m.controls.some((c) => c.id === v.keys[0] && ["range", "number"].includes(c.kind)));
+      check(
+        m.controls.some(
+          (c) =>
+            c.id === v.keys[0] &&
+            c.min !== null &&
+            c.max !== null &&
+            ["range", "number"].includes(c.kind),
+        ),
+      );
   }
   let budget = 512;
   type Read = (values: Map<string, number>) => number;
@@ -452,7 +492,12 @@ function describe(m: Model, values: Map<string, number>) {
     const c = m.controls.find((c) => c.id === id);
     const name =
       c?.kind === "multi" ? c.labels?.filter((_, i) => v & (1 << i)).join(", ") : c?.labels?.[v];
-    return id + " = " + (name || Number(v.toPrecision(9))) + (c?.unit ?? "");
+    return (
+      id +
+      " = " +
+      (name || Number(v.toPrecision(9))) +
+      (c?.unit ?? m.outputs.find((o) => o.id === id)?.unit ?? "")
+    );
   });
   if (m.samples)
     parts.push(
@@ -468,7 +513,12 @@ export function snapshot(m: Model) {
   if (m.version === 2)
     return [componentText(m), resultText(m, false), m.loss].filter(Boolean).join("\n");
   try {
-    return grade(m) + " · " + describe(m, compile(m)());
+    return (
+      grade(m) +
+      (m.hypothesis ? " · 推测试算 / Hypothesis" : "") +
+      " · " +
+      describe(m, compile(m)())
+    );
   } catch (e) {
     return String(e);
   }
@@ -499,11 +549,14 @@ function graph(
     const control = m.controls.find((c) => c.id === keys[0]);
     check(control);
     const c = control;
+    check(c.min !== null && c.max !== null);
+    const low = c.min,
+      high = c.max;
     // Subdivide only curved intervals. Leave unresolved jumps and undefined regions open.
     const samples: [number, number][] = [];
     function sample(t: number) {
       try {
-        return read([c.id, c.min + (c.max - c.min) * t]).get(keys[1]) ?? NaN;
+        return read([c.id, low + (high - low) * t]).get(keys[1]) ?? NaN;
       } catch {
         return NaN;
       }
@@ -540,7 +593,7 @@ function graph(
       }
     }
     if (segment.length > 1) path(segment);
-    const x = 10 + (300 * (c.value - c.min)) / (c.max - c.min);
+    const x = 10 + (300 * (c.value - low)) / (high - low);
     path([
       [x, 150],
       [x, y(nums[1])],
@@ -606,37 +659,92 @@ export function mount(root: HTMLElement, m: Model, live: boolean, zh: boolean) {
   caption.textContent =
     grade(m) +
     " · " +
-    (m.samples
+    (m.hypothesis
       ? zh
-        ? "采样回放"
-        : "Replay"
-      : m.outputs.length
+        ? "推测试算 · 原公式未提供"
+        : "Hypothesis · original formula unavailable"
+      : m.samples
         ? zh
-          ? "公式重建"
-          : "Reconstructed"
-        : zh
-          ? "仅状态"
-          : "State only");
+          ? "采样回放"
+          : "Replay"
+        : m.outputs.length
+          ? zh
+            ? "公式重建"
+            : "Reconstructed"
+          : zh
+            ? "仅状态"
+            : "State only");
   root.append(caption);
+  if (m.hypothesis) {
+    caption.className = "ce-hypothesis";
+    const details = make("details"),
+      summary = make("summary"),
+      formula = make("div");
+    summary.textContent = zh ? "查看推测依据" : "Inspect hypothesis";
+    formula.textContent = m.evidence;
+    formula.style.whiteSpace = "pre-wrap";
+    details.append(summary, formula);
+    root.append(details);
+  }
   status.setAttribute("aria-live", "polite");
   function update() {
     plot.replaceChildren();
     try {
+      if (root.querySelector('[aria-invalid="true"]')) throw Error("Invalid input / 输入无效");
       const values = read();
       status.textContent = describe(m, values);
+      if (live && m.version === 1 && m.hypothesis) status.className = "ce-audible";
+      if (m.outputs.length) {
+        const valuesBox = make("div");
+        valuesBox.className = "ce-results";
+        for (const o of m.outputs) {
+          const item = make("div"),
+            value = make("strong");
+          const result = Number(values.get(o.id)?.toPrecision(9));
+          const display =
+            o.decimals === undefined
+              ? String(result)
+              : result.toLocaleString("en-US", {
+                  minimumFractionDigits: o.decimals,
+                  maximumFractionDigits: Math.max(o.decimals, Math.abs(result) < 1 ? 6 : 3),
+                });
+          value.textContent = display + (o.unit ? " " + o.unit : "");
+          item.append(o.label ?? o.id, value);
+          valuesBox.append(item);
+        }
+        plot.append(valuesBox);
+      }
       if (m.view) {
         const legend = make("small");
         legend.textContent = m.view.kind + " · " + m.view.keys.join(" / ");
         plot.append(graph(doc, m, read, values), legend);
       }
     } catch (e) {
+      status.className = "";
       status.textContent = String(e);
     }
   }
   if (live) {
     for (const c of m.controls) {
       const row = make("div");
-      row.append(c.id + " ");
+      const numeric = c.kind === "number" || c.kind === "range";
+      if (numeric) row.className = "ce-parameter";
+      row.append((c.label ?? c.id) + " ");
+      const readout = make("strong");
+      function showValue() {
+        readout.textContent = String(Number(c.value.toPrecision(9))) + (c.unit ? " " + c.unit : "");
+      }
+      if (numeric) {
+        showValue();
+        if (c.kind === "range" || c.unit) row.append(readout);
+        if (c.step === "unknown") {
+          const warning = make("small");
+          warning.textContent = zh
+            ? "步长未知 · 本地连续调整"
+            : "Unknown step · continuous local adjustment";
+          row.append(warning);
+        }
+      }
       const group = "ce-choice-" + ++groupSequence;
       const choices = c.labels ?? [c.id];
       for (const [i, name] of choices.entries()) {
@@ -647,10 +755,11 @@ export function mount(root: HTMLElement, m: Model, live: boolean, zh: boolean) {
         if (input.type === "radio") input.name = group;
         if (c.kind === "switch") input.setAttribute("role", "switch");
         if (c.kind === "tabs") label.className = "ce-tab";
-        input.setAttribute("aria-label", c.labels ? c.id + " " + name : c.id);
-        input.min = String(c.min);
-        input.max = String(c.max);
-        input.step = String(c.step);
+        input.setAttribute("aria-label", c.labels ? c.id + " " + name : (c.label ?? c.id));
+        if (c.min !== null) input.min = String(c.min);
+        else input.defaultValue = String(c.initial);
+        if (c.max !== null) input.max = String(c.max);
+        input.step = c.step === "unknown" ? "any" : String(c.step);
         input.value = String(c.value);
         input.checked =
           c.kind === "multi" ? !!(c.value & (1 << i)) : toggle ? !!c.value : c.value === i;
@@ -667,12 +776,14 @@ export function mount(root: HTMLElement, m: Model, live: boolean, zh: boolean) {
             valid(c, x);
           } catch {
             input.setAttribute("aria-invalid", "true");
+            status.className = "";
             status.textContent = "Invalid input / 输入无效";
             plot.replaceChildren();
             return;
           }
           input.removeAttribute("aria-invalid");
           c.value = x;
+          showValue();
           if (input.type === "radio")
             for (const other of row.querySelectorAll("input")) other.checked = other === input;
           update();
@@ -695,7 +806,13 @@ export function mount(root: HTMLElement, m: Model, live: boolean, zh: boolean) {
   }
   root.append(status, plot);
   const note = make("small");
-  note.textContent = m.loss;
+  note.textContent =
+    (m.hypothesis
+      ? zh
+        ? "试算仅与采集初值吻合。可在编辑组件中修订公式。"
+        : "Only the captured point matches. Edit the formula in Edit components."
+      : m.loss) +
+    (!live && m.controls.some((c) => c.step === "unknown") ? " · 步长未知 / Unknown step" : "");
   root.append(note);
   update();
 }

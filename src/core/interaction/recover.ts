@@ -1,7 +1,16 @@
+import { productProposal } from "./products";
 import { inlineToPlainText } from "../ir";
 import type { Block, SemanticBlock } from "../types";
 import type { DiagnosticsCollector } from "../diagnostics";
-import { compile, grade, validateModel, type NumericModel,type Model, type Control, type Expr } from "./runtime";
+import {
+  compile,
+  grade,
+  validateModel,
+  type NumericModel,
+  type Model,
+  type Control,
+  type Expr,
+} from "./runtime";
 
 function expression(source: string): Expr {
   const tokens =
@@ -81,11 +90,11 @@ const assignment = /^([A-Za-z]\w*)(?:\(([A-Za-z]\w*)\))?\s*=\s*(.+)$/;
 const declaration = new RegExp(
   "^(range|number)\\s+(\\w+)\\s+(" +
     num +
-    ")\\s+(" +
+    "|\\*)\\s+(" +
     num +
-    ")\\s+(" +
+    "|\\*)\\s+(" +
     num +
-    ")\\s+(" +
+    "|any|unknown)\\s+(" +
     num +
     ")(?:\\s+([^\\s]{1,12}))?$",
 );
@@ -107,9 +116,9 @@ export function formulas(text: string): NumericModel {
       m.controls.push({
         kind: d[1] as Control["kind"],
         id: d[2],
-        min: +d[3],
-        max: +d[4],
-        step: +d[5],
+        min: d[3] === "*" ? null : +d[3],
+        max: d[4] === "*" ? null : +d[4],
+        step: d[5] === "any" || d[5] === "unknown" ? d[5] : +d[5],
         ...(d[7] ? { unit: d[7] } : {}),
         initial: +d[6],
         value: +d[6],
@@ -161,10 +170,15 @@ export function formulas(text: string): NumericModel {
       checks.push([test[1], Number(test[2])]);
       continue;
     }
-    const a = assignment.exec(line);
+    const suffix = /\s+\[([^\s\]]{1,12})\]$/.exec(line);
+    const a = assignment.exec(suffix ? line.slice(0, suffix.index) : line);
     if (!a) throw Error("unsupported formula");
     if (a[2]) params.add(aliases.get(a[2]) ?? a[2]);
-    m.outputs.push({ id: a[1], expr: resolve(expression(a[3])) });
+    m.outputs.push({
+      id: a[1],
+      expr: resolve(expression(a[3])),
+      ...(suffix ? { unit: suffix[1] } : {}),
+    });
   }
   if (!m.outputs.length || [...params].some((p) => !m.controls.some((c) => c.id === p)))
     throw Error("missing parameter");
@@ -186,6 +200,11 @@ export function formulas(text: string): NumericModel {
   return m;
 }
 
+export function declarationFor(c: Control) {
+  return [c.kind, c.id, c.min ?? "*", c.max ?? "*", c.step, c.initial, c.unit]
+    .filter((v) => v !== undefined)
+    .join(" ");
+}
 export function widget(m: Model, source: string): SemanticBlock {
   return {
     type: "semantic",
@@ -197,7 +216,171 @@ export function widget(m: Model, source: string): SemanticBlock {
     interaction: m,
   };
 }
+// Scope numeric declarations to one visual component. Never join across
+// nested cards, separate groups, headings or a second independent model.
+function bindGroup(blocks: Block[], diagnostics: DiagnosticsCollector) {
+  const nodes: SemanticBlock[] = [];
+  const rows: string[] = [];
+  const equations = new Set<Block>();
+  let conflict = false;
+  function collect(items: Block[]) {
+    for (const b of items) {
+      if (b.type === "semantic") {
+        if (b.layout) {
+          if (["card", "group"].includes(b.layout.kind)) continue;
+          collect(b.blocks);
+        } else if (
+          b.rule === "control-attributes@1" &&
+          ["number", "range", "slider"].includes(b.source)
+        ) {
+          if (!b.interaction) conflict = true;
+          else nodes.push(b);
+        } else if (b.interaction) conflict = true;
+      } else if (b.type === "heading" && nodes.length) conflict = true;
+      else if (b.type === "paragraph" || b.type === "math") {
+        const text = b.type === "math" ? b.tex : inlineToPlainText(b.children).trim();
+        if (nodes.length && /^(?:check\s|alias\s|[A-Za-z]\w*\s*=)/.test(text)) {
+          rows.push(text);
+          equations.add(b);
+        }
+      }
+    }
+  }
+  collect(blocks);
+  if (conflict || !nodes.length || nodes.length > 12) return;
+  const controls = nodes.flatMap((b) => b.interaction?.controls ?? []);
+  const declarations = controls.map(declarationFor).join("\n");
+  let m: NumericModel = {
+    version: 1,
+    controls,
+    outputs: [],
+    evidence: declarations,
+    loss: "仅状态，原始计算缺失。可在编辑组件中补充公式 / State only. Add formulas in Edit components.",
+  };
+  try {
+    validateModel(m);
+  } catch {
+    diagnostics.warn("interaction-conflict", "控件名不唯一，未合并 / Ambiguous controls");
+    return;
+  }
+  if (rows.length) {
+    try {
+      if (
+        nodes.some(
+          (b, i) =>
+            !["variable", "aria-label", "label"].some((key) =>
+              b.interaction?.evidence.startsWith(key + " = " + controls[i].id + " · "),
+            ),
+        )
+      )
+        throw Error("Missing variable");
+      const bound = formulas(declarations + "\n" + rows.join("\n"));
+      if (bound.controls.length !== controls.length) throw Error("Unexpected declaration");
+      bound.controls = controls;
+      compile(bound)();
+      m = bound;
+      diagnostics.info("interaction-recovered", "I3 · 根据组内显式公式重建 / Scoped equations");
+    } catch {
+      diagnostics.warn(
+        "interaction-rejected",
+        "变量、公式或校验值不一致，未绑定 / Inconsistent or incomplete equations",
+      );
+    }
+  }
+  if (!rows.length) {
+    const guess = productProposal(blocks, controls);
+    if (guess) {
+      try {
+        const proposal = formulas([declarations, ...guess.proposal].join("\n"));
+        proposal.controls = controls;
+        proposal.hypothesis = true;
+        proposal.outputs.forEach((o, i) => {
+          o.label = guess.labels[i];
+          o.decimals = guess.precision[i];
+        });
+        proposal.loss =
+          "按当前读数推测乘积，仅初值吻合。可编辑绑定 / Product hypothesis, only the initial values match.";
+        compile(proposal)();
+        m = proposal;
+        diagnostics.warn("binding-hypothesis", m.loss);
+      } catch {
+        diagnostics.warn("interaction-rejected", "候选关系无法核对 / Proposal rejected");
+      }
+    }
+  }
+  if (!m.outputs.length) diagnostics.warn("interaction-incomplete", m.loss);
+  // Keep the source observations available separately from the live model.
+  const original = new Set<Block>(nodes);
+  const first = nodes[0];
+  const block = { ...widget(m, "numeric-group"), blocks: nodes.flatMap((n) => n.blocks) };
+  const observed = new Set<Block>();
+  function observations(items: Block[]) {
+    for (const [i, b] of items.entries()) {
+      if (b.type !== "semantic") continue;
+      if (b.layout && !["card", "group"].includes(b.layout.kind)) observations(b.blocks);
+      if (!original.has(b)) continue;
+      const c = b.interaction?.controls[0],
+        before = items[i - 1];
+      if (!c?.label || !before) continue;
+      const label = c.label.replace(/\s*[(（][A-Za-z]\w*[)）]$/, "").trim();
+      const captions =
+        before.type === "semantic" && before.layout?.kind === "row" ? before.blocks : [before];
+      if (captions.some((v) => v.type !== "paragraph")) continue;
+      const parts = captions.map((v) =>
+        v.type === "paragraph" ? inlineToPlainText(v.children).trim() : "",
+      );
+      if (
+        parts[0] === label &&
+        (parts.length === 1 ||
+          (parts.length === 2 && parts[1].replace(/\s/g, "") === String(c.value) + (c.unit ?? "")))
+      )
+        observed.add(before);
+    }
+  }
+  observations(blocks);
+  if (m.outputs.length) for (const b of equations) observed.add(b);
+  if (m.hypothesis) {
+    for (const b of blocks) if (b.type === "semantic" && b.layout?.kind === "grid") observed.add(b);
+  }
+  block.blocks.push(...observed);
+  function merge(items: Block[]): Block[] {
+    return items.flatMap((b): Block[] => {
+      if (observed.has(b)) return [];
+      if (original.has(b)) return b === first ? [block] : [];
+      if (b.type === "semantic" && b.layout && !["card", "group"].includes(b.layout.kind)) {
+        const size = b.blocks.length;
+        b.blocks = merge(b.blocks);
+        if (size && !b.blocks.length && !b.layout.label && !b.layout.note) return [];
+      }
+      return [b];
+    });
+  }
+  const result = merge(blocks);
+  if (!m.outputs.length) {
+    for (const b of result) {
+      if (
+        b.type === "semantic" &&
+        b.layout?.kind === "grid" &&
+        b.blocks.some(
+          (item) =>
+            item.type === "semantic" &&
+            item.blocks.some((n) => n.type === "semantic" && n.layout?.tone),
+        )
+      ) {
+        b.layout.note ??= "采集时的读数，不随输入变化 / Captured values, not linked";
+      }
+    }
+  }
+  return result;
+}
 export function recoverInteractions(blocks: Block[], diagnostics: DiagnosticsCollector) {
+  for (const b of blocks) {
+    if (b.type !== "semantic" || !b.layout) continue;
+    const scoped = ["card", "group"].includes(b.layout.kind)
+      ? bindGroup(b.blocks, diagnostics)
+      : undefined;
+    b.blocks = recoverInteractions(scoped ?? b.blocks, diagnostics);
+  }
   const result: Block[] = [];
   let pending: string[] = [];
   let controls: SemanticBlock[] = [];
@@ -208,7 +391,12 @@ export function recoverInteractions(blocks: Block[], diagnostics: DiagnosticsCol
     try {
       const m = json ? validateModel(JSON.parse(text)) : formulas(text);
       if (!json && controls.length) {
-        for (const control of controls) delete control.interaction;
+        for (const control of controls) {
+          const c = control.interaction?.controls[0];
+          const dest = m.controls.find((item) => item.id === c?.id);
+          if (dest && c?.label) dest.label = c.label;
+          delete control.interaction;
+        }
       }
       recovered = true;
       result.push(
@@ -254,11 +442,7 @@ export function recoverInteractions(blocks: Block[], diagnostics: DiagnosticsCol
         (block.interaction.evidence.startsWith("aria-label = " + c.id + " · ") ||
           block.interaction.evidence.startsWith("variable = " + c.id + " · "))
       ) {
-        pending.push(
-          [c.kind, c.id, c.min, c.max, c.step, c.value, c.unit]
-            .filter((v) => v !== undefined)
-            .join(" "),
-        );
+        pending.push(declarationFor(c));
         controls.push(block);
         result.push(block);
         continue;

@@ -10,6 +10,6 @@ Open the empty official chat-exportable page, invoke the extension on that tab a
 
 ## Visible layout and choices
 
-Select visible text inside a section, article, fieldset or form. Choose Visible layout and choices and review the local preview. Only ordinary choices and ranges are copied. Regions with editable fields, passwords or textareas are declined. Hidden values, form actions and source IDs stay out. Associations use local names. The extension reads limited flex/grid/card cues, never the full style sheet. The separate Sample mode also recognizes a visible ARIA radio group or disclosure near selected feedback outside forms. Each observation requires another user action. Unsupported or hidden states remain unknown.
+Select visible text inside a section, article, fieldset or form. Choose Layout, numbers and choices and review the local preview. This mode also captures visible numeric values outside forms and autofill fields, limited colors, track widths and progress. A visible number may be private. Inspect the preview carefully. Regions with editable fields, passwords or textareas are declined. Hidden values, form actions and source IDs stay out. Associations use local names. The extension reads limited flex/grid/card cues, never the full style sheet. The separate Sample mode also recognizes a visible ARIA radio group or disclosure near selected feedback outside forms. Each observation requires another user action. Unsupported or hidden states remain unknown.
 
-选择获授权区域中的可见文字，再选“可见布局与选项”。确认预览后手动导入。若只需记录某次可见反馈，手动操作后选中输出，使用采样模式。采集不主动点击、提交或访问隐藏状态。
+选择获授权区域中的可见文字，再选“可见布局、数字与选项”。确认预览后手动导入。若只需记录某次可见反馈，手动操作后选中输出，使用采样模式。采集不主动点击、提交或访问隐藏状态。

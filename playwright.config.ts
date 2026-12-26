@@ -35,7 +35,7 @@ export default defineConfig({
   },
   projects: desktopProjects,
   webServer: {
-    command: `npm run preview -- --port ${PORT} --strictPort`,
+    command: `npm run preview -- --port ${PORT} --strictPort --bypass-lock`,
     url: BASE_URL,
     reuseExistingServer: false,
     timeout: 180000,
