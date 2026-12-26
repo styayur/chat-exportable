@@ -15,6 +15,7 @@ const TURN_SELECTOR =
 
 export function hasChatGptMarkers(html: string): boolean {
   return (
+    /\bdata-(?:dil-response|user-message-bubble|chatgpt-assistant-response)\b/i.test(html) ||
     /data-message-author-role\s*=/i.test(html) ||
     /data-message-id\s*=/i.test(html) ||
     /data-testid\s*=\s*["'][^"']*(?:conversation-turn|user-message)/i.test(html) ||
@@ -45,9 +46,20 @@ function topmost(elements: Element[]): Element[] {
   });
 }
 
+function visibleRoot(el: Element) {
+  if (
+    el.closest("[hidden],[inert],[aria-hidden=true],script,style,template,iframe,object,embed,svg")
+  )
+    return false;
+  for (let p: Element | null = el; p; p = p.parentElement) {
+    const style = (p as HTMLElement).style;
+    if (style?.display === "none" || style?.visibility === "hidden") return false;
+  }
+  return true;
+}
 function roleNodes(doc: Document): Element[] {
   const all = Array.from(doc.querySelectorAll(ROLE_NODE_SELECTOR));
-  return topmost(all).filter((el) => {
+  return topmost(all.filter(visibleRoot)).filter((el) => {
     const parent = el.parentElement;
     return !parent || !parent.closest(ROLE_NODE_SELECTOR);
   });
@@ -65,7 +77,7 @@ function richRoot(el: Element) {
   const markdown = el.querySelectorAll(".markdown");
   if (markdown.length !== 1) return el;
   const extra = el.querySelectorAll(
-    "form,fieldset,[role=tablist],[role=radiogroup],input[type=radio],[data-layout],.card",
+    "form,fieldset,[role=tablist],[role=radiogroup],input[type=radio],input[type=number],input[type=range],[role=slider],progress,meter,[role=progressbar],[data-layout],[data-card],.card,.grid,[style*=grid],[style*=flex],[style*=border]",
   );
   return Array.from(extra).some((n) => !markdown[0].contains(n)) ? el : markdown[0];
 }
@@ -95,7 +107,7 @@ function detectTurnRole(turn: Element): { role: Role; root: Element } {
     }
   }
   const markdown = turn.querySelector(".markdown");
-  if (markdown) return { role: "assistant", root: markdown };
+  if (markdown) return { role: "assistant", root: richRoot(turn) };
   return { role: "unknown", root: turn };
 }
 
@@ -108,6 +120,31 @@ export function parseChatGptHtml(
   const state = createHtmlState(diagnostics, doc);
   const out: ParsedMessage[] = [];
 
+  // Saved pages can contain inactive tabs and dozens of shell wrappers.
+  // Start at the visible message boundaries before the content depth budget.
+  const saved = topmost(
+    Array.from(
+      doc.querySelectorAll(
+        "[data-user-message-bubble],[data-chatgpt-assistant-response],[data-dil-response]",
+      ),
+    ).filter(visibleRoot),
+  );
+  if (saved.length && !doc.querySelector(ROLE_NODE_SELECTOR)) {
+    diagnostics.info("chatgpt-response", "已按可见消息正文解析 / Visible response boundaries");
+    for (const root of saved) {
+      const user = root.hasAttribute("data-user-message-bubble");
+      const body = user ? root : (root.querySelector("[data-response-body]") ?? root);
+      const parts = Array.from(body.querySelectorAll("[data-dil-response]")).filter(visibleRoot);
+      const content =
+        parts.length === 1 && body.textContent?.trim() === parts[0].textContent?.trim()
+          ? parts[0]
+          : body;
+      if (!visibleRoot(content)) continue;
+      const blocks = blocksFromHtmlElement(content, state, 0);
+      if (blocks.length) out.push({ role: user ? "user" : "assistant", blocks });
+    }
+    if (out.length) return out;
+  }
   const explicitRoles = roleNodes(doc);
   if (explicitRoles.length) {
     diagnostics.info("chatgpt-structure", "已按消息角色标记识别对话结构。");

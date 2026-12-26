@@ -28,6 +28,23 @@ try {
   assert.match(quiz, /radio/);
   assert.match(quiz, /checked/);
   assert.doesNotMatch(quiz, /secret|hidden|<form/);
+  await scoped.setContent(
+    '<section style="border:1px solid; padding:16px"><h3>Public card</h3><div style="display:flex;height:12px"><span style="width:40%;background:green"></span><span style="width:60%;background:red"></span></div><input type=number name=private min=1 step=1 value=2><input type=range aria-label=width value=5 min=1 max=10><input type=number autocomplete=one-time-code value=888888><div hidden>secret</div></section>',
+  );
+  await scoped.evaluate(() => {
+    document.querySelector("input").value = "17";
+    getSelection().selectAllChildren(document.querySelector("h3"));
+  });
+  const capture = await scoped.evaluate(readScope, "component");
+  assert.match(capture, /value="17"/);
+  assert.match(capture, /data-share="40%"/);
+  assert.match(capture, /data-share="60%"/);
+  assert.doesNotMatch(capture, /private|secret|888888/);
+  await scoped.setContent(
+    '<section><p>Visible</p><input type="number" value="2"><input type=password value="unsafe"></section>',
+  );
+  await scoped.evaluate(() => getSelection().selectAllChildren(document.querySelector("p")));
+  assert.equal(await scoped.evaluate(readScope, "component"), undefined);
   await scoped.close();
   let group;
   for (const checked of [false, true]) {

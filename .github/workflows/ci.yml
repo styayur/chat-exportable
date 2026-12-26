@@ -48,6 +48,7 @@ jobs:
       - run: npm run test:sdk
       - run: npm run test:sampler
       - run: npm run cfb:v5
+      - run: npm run cfb:v6
       - run: npm run test:package
       - run: npm run test:e2e:built -- --project=chromium --project=firefox
       - name: Upload Playwright report

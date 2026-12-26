@@ -2,6 +2,7 @@ import { DiagnosticsCollector } from "./diagnostics";
 import { identity, nodeEntries, reconcile, restoreIdentity } from "./identity";
 import { attachEvidence, originalEvidence } from "./evidence";
 import { computeStats, deriveTitle, inlineToPlainText } from "./ir";
+import { formulas } from "./interaction/recover";
 import { validateLayout, type Layout } from "./layout";
 import { validateModel, type Component, compile } from "./interaction/runtime";
 import { normalizeMessages } from "./normalize";
@@ -21,6 +22,7 @@ export type Operation =
   | { type: "updateHeading"; level: HeadingBlock["level"] }
   | { type: "updateMetric"; label: string; quantity: string }
   | { type: "updateReference"; url: string; name?: string }
+  | { type: "repairBinding"; declaration: string }
   | { type: "updateLayout"; layout: Layout }
   | { type: "updateComponent"; component: Component }
   | { type: "updateInteraction"; values: Record<string, number> };
@@ -268,6 +270,32 @@ export function applyTransaction(doc: Conversation, step: Step, floor = 0) {
         );
         node.layout = structuredClone(validateLayout(step.layout));
         node.level = "reconstructed";
+        break;
+      }
+      case "repairBinding": {
+        requireEdit(
+          node.type === "semantic" &&
+            node.kind === "snapshot" &&
+            (node.source === "numeric-group" ||
+              node.source === "user-binding" ||
+              (node.rule === "control-attributes@1" &&
+                ["number", "range", "slider"].includes(node.source))),
+        );
+        const m = formulas(step.declaration);
+        for (const c of m.controls) {
+          const previous = node.interaction?.controls.find((p) => p.id === c.id);
+          if (previous?.label) c.label = previous.label;
+        }
+        for (const o of m.outputs) {
+          const previous = node.interaction?.outputs.find((item) => item.id === o.id);
+          if (previous?.label) o.label = previous.label;
+        }
+        m.loss = "用户补充的公式，未验证原始行为 / User binding, original behavior unverified";
+        node.interaction = m;
+        node.source = "user-binding";
+        node.level = "reconstructed";
+        delete node.missing;
+        diagnostics.info("binding-edited", m.loss);
         break;
       }
       case "updateComponent": {

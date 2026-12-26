@@ -9,6 +9,10 @@ A local-first web renderer and exporter for AI conversations. Copy an AI answer 
 - No ChatGPT private endpoints are called. Pasted content is treated as untrusted input.
 - Portable exports: self-contained offline HTML, standard Markdown, structured JSON, and print-to-PDF.
 
+## v0.9.1 · Fidelity
+
+Open authorized saved HTML to recover nested cards, metric colors, proportions and numeric controls. Repair bindings in Edit components. Single-point product hypotheses are explicitly marked. [CFB v6](docs/cfb-v6.md) · [Release notes](docs/releases/v0.9.1.md)
+
 ## v0.9.0 · Consonance
 
 Open the [synthetic layout and quiz](tests/fixtures/consonance.html) with the file picker. Explicit arrows stay connected to their adjacent cards. Select answers, record them locally and reset. Use **Edit → Edit components** to change labels, layout or an answer key. A missing key leaves grading unavailable. Save JSON to resume editing, or choose Interactive HTML to work offline.
@@ -108,6 +112,7 @@ Other scripts:
 | `v0.3.0` | Dialogue | Multi-turn roles, TOC, full-text search, collapse/copy messages, local sessions, JSON import/export, adapter interface |
 | `v0.4.0` | Portability | Self-contained offline HTML, Markdown/JSON/PDF exports, print styles, PWA offline, cross-browser tests, benchmarks, release verification and online acceptance |
 | `v0.7.0` | Empiria | Editing, source evidence, metric groups and CFB v3 |
+| `v0.9.1` | Fidelity | Visual recovery, numeric bindings and CFB v6 |
 | `v0.9.0` | Consonance | Nested layouts, local quizzes, component editing and CFB v5 |
 | `v0.8.0` | Universality | Stable IDs, transactions, local preview, SDK, CLI and CFB v4 |
 | `v0.6.0` | Reanimation | Sidebar, formula reconstruction, offline replay and CFB v2 |

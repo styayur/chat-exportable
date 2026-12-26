@@ -1,0 +1,532 @@
+{
+  "version": 6,
+  "suite": "synthetic",
+  "cases": 2,
+  "checks": 44,
+  "passed": 44,
+  "originalBehavior": "NOT_APPLICABLE",
+  "rows": [
+    {
+      "case": 0,
+      "id": "cards",
+      "ok": true,
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "case": 0,
+      "id": "grids",
+      "ok": true,
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "case": 0,
+      "id": "bars",
+      "ok": true,
+      "expected": [
+        [
+          [
+            75,
+            "green"
+          ],
+          [
+            25,
+            "red"
+          ]
+        ],
+        [
+          [
+            30,
+            "neutral"
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          [
+            75,
+            "green"
+          ],
+          [
+            25,
+            "red"
+          ]
+        ],
+        [
+          [
+            30,
+            "neutral"
+          ]
+        ]
+      ]
+    },
+    {
+      "case": 0,
+      "id": "metric colors",
+      "ok": true,
+      "expected": [
+        "green",
+        "red"
+      ],
+      "actual": [
+        "green",
+        "red"
+      ]
+    },
+    {
+      "case": 0,
+      "id": "controls",
+      "ok": true,
+      "expected": [
+        [
+          "number",
+          12,
+          1,
+          500,
+          1,
+          null
+        ],
+        [
+          "range",
+          6,
+          2,
+          20,
+          2,
+          "份"
+        ],
+        [
+          "range",
+          1.5,
+          0.5,
+          5,
+          0.5,
+          "kg"
+        ]
+      ],
+      "actual": [
+        [
+          "number",
+          12,
+          1,
+          500,
+          1,
+          null
+        ],
+        [
+          "range",
+          6,
+          2,
+          20,
+          2,
+          "份"
+        ],
+        [
+          "range",
+          1.5,
+          0.5,
+          5,
+          0.5,
+          "kg"
+        ]
+      ]
+    },
+    {
+      "case": 0,
+      "id": "detection denominator",
+      "ok": true,
+      "expected": [
+        2,
+        1,
+        2,
+        3
+      ],
+      "actual": [
+        2,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "case": 0,
+      "id": "inference separated",
+      "ok": true,
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": 0,
+      "id": "JSON",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": 0,
+      "id": "archive scripts",
+      "ok": true,
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "case": 0,
+      "id": "archive inputs",
+      "ok": true,
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "case": 0,
+      "id": "initial output",
+      "ok": true,
+      "expected": [
+        "72",
+        "108"
+      ],
+      "actual": [
+        "72",
+        "108"
+      ]
+    },
+    {
+      "case": 0,
+      "id": "nonce reader",
+      "ok": true,
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "case": 0,
+      "id": "interactive controls",
+      "ok": true,
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "case": 0,
+      "id": "initial output",
+      "ok": true,
+      "expected": [
+        "72",
+        "108"
+      ],
+      "actual": [
+        "72",
+        "108"
+      ]
+    },
+    {
+      "case": 0,
+      "id": "width 320",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": 0,
+      "id": "width 390",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": 0,
+      "id": "width 768",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": 0,
+      "id": "width 1024",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": 0,
+      "id": "width 1440",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": 0,
+      "id": "declared calculation",
+      "ok": true,
+      "expected": [
+        "90",
+        "135"
+      ],
+      "actual": [
+        "90",
+        "135"
+      ]
+    },
+    {
+      "case": 0,
+      "id": "reset",
+      "ok": true,
+      "expected": [
+        "72",
+        "108"
+      ],
+      "actual": [
+        "72",
+        "108"
+      ]
+    },
+    {
+      "case": 0,
+      "id": "network attempts",
+      "ok": true,
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "case": 1,
+      "id": "cards",
+      "ok": true,
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "case": 1,
+      "id": "grids",
+      "ok": true,
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "case": 1,
+      "id": "bars",
+      "ok": true,
+      "expected": [],
+      "actual": []
+    },
+    {
+      "case": 1,
+      "id": "metric colors",
+      "ok": true,
+      "expected": [
+        "neutral",
+        "neutral"
+      ],
+      "actual": [
+        "neutral",
+        "neutral"
+      ]
+    },
+    {
+      "case": 1,
+      "id": "controls",
+      "ok": true,
+      "expected": [
+        [
+          "number",
+          8,
+          null,
+          null,
+          1,
+          null
+        ],
+        [
+          "range",
+          3,
+          2,
+          11,
+          "unknown",
+          "pcs"
+        ],
+        [
+          "range",
+          5,
+          1,
+          25,
+          0.5,
+          "kg"
+        ]
+      ],
+      "actual": [
+        [
+          "number",
+          8,
+          null,
+          null,
+          1,
+          null
+        ],
+        [
+          "range",
+          3,
+          2,
+          11,
+          "unknown",
+          "pcs"
+        ],
+        [
+          "range",
+          5,
+          1,
+          25,
+          0.5,
+          "kg"
+        ]
+      ]
+    },
+    {
+      "case": 1,
+      "id": "detection denominator",
+      "ok": true,
+      "expected": [
+        1,
+        1,
+        0,
+        3
+      ],
+      "actual": [
+        1,
+        1,
+        0,
+        3
+      ]
+    },
+    {
+      "case": 1,
+      "id": "inference separated",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": 1,
+      "id": "JSON",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": 1,
+      "id": "archive scripts",
+      "ok": true,
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "case": 1,
+      "id": "archive inputs",
+      "ok": true,
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "case": 1,
+      "id": "initial output",
+      "ok": true,
+      "expected": [
+        "24",
+        "120 kg"
+      ],
+      "actual": [
+        "24",
+        "120 kg"
+      ]
+    },
+    {
+      "case": 1,
+      "id": "nonce reader",
+      "ok": true,
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "case": 1,
+      "id": "interactive controls",
+      "ok": true,
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "case": 1,
+      "id": "initial output",
+      "ok": true,
+      "expected": [
+        "24",
+        "120 kg"
+      ],
+      "actual": [
+        "24",
+        "120 kg"
+      ]
+    },
+    {
+      "case": 1,
+      "id": "width 320",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": 1,
+      "id": "width 390",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": 1,
+      "id": "width 768",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": 1,
+      "id": "width 1024",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": 1,
+      "id": "width 1440",
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": 1,
+      "id": "hypothetical calculation only",
+      "ok": true,
+      "expected": [
+        "30",
+        "150 kg"
+      ],
+      "actual": [
+        "30",
+        "150 kg"
+      ]
+    },
+    {
+      "case": 1,
+      "id": "reset",
+      "ok": true,
+      "expected": [
+        "24",
+        "120 kg"
+      ],
+      "actual": [
+        "24",
+        "120 kg"
+      ]
+    },
+    {
+      "case": 1,
+      "id": "network attempts",
+      "ok": true,
+      "expected": 0,
+      "actual": 0
+    }
+  ]
+}

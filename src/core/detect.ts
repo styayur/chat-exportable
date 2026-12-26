@@ -10,7 +10,7 @@ export interface DetectionResult {
 }
 
 const SUBSTANTIVE_HTML_RE =
-  /<(?:user-query|model-response|p|div|section|article|main|header|footer|nav|aside|h[1-6]|ul|ol|li|table|thead|tbody|tfoot|tr|td|th|pre|blockquote|img\s|hr|figure|figcaption|dl|dt|dd|details|summary|math|mjx-container|annotation|svg|input|canvas|iframe|form|video|audio)\b/i;
+  /<(?:user-query|model-response|p|div|section|article|main|header|footer|nav|aside|h[1-6]|ul|ol|li|table|thead|tbody|tfoot|tr|td|th|pre|blockquote|img\s|hr|figure|figcaption|dl|dt|dd|details|summary|math|mjx-container|annotation|svg|input|progress|meter|canvas|iframe|form|video|audio)\b/i;
 
 const MARKDOWN_SIGNALS: Array<{ name: string; pattern: RegExp }> = [
   { name: "diagram-style", pattern: /^\\?#chatgpt-mermaid-/m },

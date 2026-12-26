@@ -203,7 +203,7 @@ export function buildConversation(
     source.includes("\\le") ||
     source.includes("<=") ||
     source.includes("≤") ||
-    Boolean(html && /<input\b|role=["']slider/i.test(html));
+    Boolean(html && /<input\b|role\s*=\s*["']?slider/i.test(html));
   const mathCandidates =
     html &&
     detection.format.startsWith("html") &&

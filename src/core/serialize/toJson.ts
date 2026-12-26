@@ -1,4 +1,4 @@
-import {validateLayout} from "../layout";
+import { validateLayout } from "../layout";
 import { identity, validateIdentity, type Identity } from "../identity";
 import { validateModel } from "../interaction/runtime";
 import { analyze } from "../evidence";
@@ -53,16 +53,29 @@ export function buildConversationExport(
   conversation: Conversation,
   exportedAt: string = new Date().toISOString(),
 ): ConversationExport {
-  let structured=false,rich = false,
+  let structured = false,
+    rich = false,
     interactive = false;
   for (const message of conversation.messages)
     walkBlocks(message.blocks, (b) => {
-      if (b.type === "semantic") { rich = true; if(b.layout||b.interaction?.version===2)structured=true }
+      if (b.type === "semantic") {
+        rich = true;
+        if (
+          b.layout ||
+          b.interaction?.version === 2 ||
+          b.interaction?.hypothesis ||
+          b.interaction?.controls.some(
+            (c) => c.label || c.min === null || c.max === null || typeof c.step !== "number",
+          ) ||
+          b.interaction?.outputs.some((o) => o.label || o.unit || o.decimals !== undefined)
+        )
+          structured = true;
+      }
       if (b.type === "semantic" && b.interaction) interactive = true;
     });
   return {
     format: "chat-exportable/conversation",
-    schemaVersion: structured?4:interactive ? 3 : rich ? 2 : 1,
+    schemaVersion: structured ? 4 : interactive ? 3 : rich ? 2 : 1,
     exportedAt,
     conversation: {
       irVersion: 1,
@@ -89,7 +102,8 @@ export function buildConversationExport(
 export function conversationToJson(conversation: Conversation, pretty = true): string {
   const payload = buildConversationExport(conversation);
   let json = JSON.stringify(payload, null, pretty ? 2 : 0).replace(/</g, "\\u003c");
-  if(pretty&&json.length>=LIMITS.maxTextChars)json=JSON.stringify(payload).replace(/</g,"\\u003c");
+  if (pretty && json.length >= LIMITS.maxTextChars)
+    json = JSON.stringify(payload).replace(/</g, "\\u003c");
   return `${json}\n`;
 }
 
@@ -244,7 +258,7 @@ function validateBlocks(value: unknown, path: string): Block[] {
       case "semantic": {
         const kind = expectString(block.kind, at) as SemanticBlock["kind"];
         const level = block.level;
-        if ((kind==="layout")!==(block.layout!==undefined))fail(at,"matching layout kind");
+        if ((kind === "layout") !== (block.layout !== undefined)) fail(at, "matching layout kind");
         if (!semanticKinds.includes(kind)) fail(at, "semantic kind");
         if (level !== "exact" && level !== "reconstructed" && level !== "partial")
           fail(at, "recovery level");
@@ -259,7 +273,7 @@ function validateBlocks(value: unknown, path: string): Block[] {
           source: expectString(block.source, at),
           ...(missing ? { missing } : {}),
           ...(geometry ? { geometry } : {}),
-          ...(block.layout!==undefined?{layout:validateLayout(block.layout)}:{}),
+          ...(block.layout !== undefined ? { layout: validateLayout(block.layout) } : {}),
           ...(block.interaction !== undefined
             ? { interaction: validateModel(block.interaction) }
             : {}),
@@ -390,7 +404,8 @@ function validateDiagnostics(value: unknown, path: string): Diagnostic[] {
 }
 
 export function parseConversationJson(text: string): ConversationExport {
-  if(text.length>LIMITS.maxTextChars)throw new InputLimitError("input-too-large","JSON character limit");
+  if (text.length > LIMITS.maxTextChars)
+    throw new InputLimitError("input-too-large", "JSON character limit");
   let raw: unknown;
   try {
     raw = JSON.parse(text);
@@ -400,14 +415,19 @@ export function parseConversationJson(text: string): ConversationExport {
   if (!isRecord(raw)) fail("$", "object");
   if (raw.format !== "chat-exportable/conversation")
     fail("$.format", '"chat-exportable/conversation"');
-  if (raw.schemaVersion !== 1 && raw.schemaVersion !== 2 && raw.schemaVersion !== 3 && raw.schemaVersion!==4)
+  if (
+    raw.schemaVersion !== 1 &&
+    raw.schemaVersion !== 2 &&
+    raw.schemaVersion !== 3 &&
+    raw.schemaVersion !== 4
+  )
     fail("$.schemaVersion", "1, 2, 3 or 4");
   // Bound recursive validation before descending into untrusted objects.
   const pending: [unknown, number][] = [[raw, 0]];
   while (pending.length) {
-    const pair=pending.pop();
-    if(!pair)break;
-    const [item,depth]=pair;
+    const pair = pending.pop();
+    if (!pair) break;
+    const [item, depth] = pair;
     if (depth > LIMITS.maxDomDepth)
       throw new InputLimitError("nesting-limit", "JSON nesting limit");
     if (item && typeof item === "object") {
@@ -425,7 +445,12 @@ export function parseConversationJson(text: string): ConversationExport {
   const messages = expectArray(conv.messages, "$.conversation.messages").map((message, index) =>
     validateMessage(message, `$.conversation.messages[${index}]`),
   );
-  if(raw.schemaVersion!==4)for(const m of messages)walkBlocks(m.blocks,b=>{if(b.type==="semantic"&&(b.layout||b.interaction?.version===2))fail("$.schemaVersion","4 for structured content")});
+  if (raw.schemaVersion !== 4)
+    for (const m of messages)
+      walkBlocks(m.blocks, (b) => {
+        if (b.type === "semantic" && (b.layout || b.interaction?.version === 2))
+          fail("$.schemaVersion", "4 for structured content");
+      });
   let mapped: Identity | undefined;
   const diagnostics = validateDiagnostics(conv.diagnostics, "$.conversation.diagnostics");
   if (conv.identity !== undefined)

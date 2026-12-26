@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.1 · Fidelity
+
+- Read visible saved response boundaries, nested metric grids, themed proportions and progress.
+- Preserve numeric control state and uncertain steps. Support editable expressions and clearly marked product hypotheses.
+- Separate private and synthetic [CFB v6](docs/cfb-v6.md) evidence. See [release notes](docs/releases/v0.9.1.md).
+
 ## 0.9.0 · Consonance
 
 - Preserve nested layouts, labelled cards and explicit directional connectors before HTML flattening.

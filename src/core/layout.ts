@@ -21,7 +21,16 @@ export const spaces = [
   "metricGroup",
 ] as const;
 export const arrows = ["↑", "→", "↓", "←", "↔", "↕", "⇢", "⇣", "⇒", "⇓"] as const;
+export const tones = ["green", "red", "blue", "amber", "neutral"] as const;
+export type Tone = (typeof tones)[number];
+export interface Segment {
+  percent: number;
+  tone: Tone;
+}
 export interface Layout {
+  segments?: Segment[];
+  tone?: Tone;
+  spread?: boolean;
   version: 1;
   kind: (typeof spaces)[number];
   axis: "row" | "column";
@@ -39,6 +48,23 @@ export function validateLayout(value: unknown) {
     !l ||
     l.version !== 1 ||
     !spaces.includes(l.kind) ||
+    (l.tone !== undefined && !tones.includes(l.tone)) ||
+    (l.spread !== undefined && typeof l.spread !== "boolean") ||
+    (l.segments !== undefined &&
+      (l.kind !== "container" ||
+        !Array.isArray(l.segments) ||
+        l.segments.length < 1 ||
+        l.segments.length > 16 ||
+        l.segments.some(
+          (s) =>
+            !s ||
+            !Number.isFinite(s.percent) ||
+            s.percent < 0 ||
+            s.percent > 100 ||
+            !tones.includes(s.tone) ||
+            Object.keys(s).some((k) => k !== "percent" && k !== "tone"),
+        ) ||
+        l.segments.reduce((n, s) => n + s.percent, 0) > 100.000001)) ||
     !["row", "column"].includes(l.axis) ||
     !["start", "center", "end", "stretch"].includes(l.align) ||
     typeof l.emphasis !== "boolean" ||
@@ -58,13 +84,16 @@ export function validateLayout(value: unknown) {
           "label",
           "note",
           "arrow",
+          "segments",
+          "tone",
+          "spread",
         ].includes(k),
     )
   )
     throw new InputLimitError("layout-invalid", "Invalid layout / 布局声明无效");
   return l;
 }
-function layout(
+export function layout(
   kind: Layout["kind"],
   blocks: Block[],
   source: string,
@@ -98,13 +127,20 @@ export function recoverSpace(
   if (!blocks.length) return blocks;
   const style = (el as HTMLElement | null)?.style;
   const cls = el?.classList;
-  const hint = el?.getAttribute("data-layout");
+  const component = el?.getAttribute("data-d-component");
+  const hint =
+    el?.getAttribute("data-layout") ??
+    (component === "grid-item"
+      ? "container"
+      : component === "card" || component === "grid" || component === "row"
+        ? component
+        : null);
   const axis =
     style?.flexDirection.startsWith("column") || cls?.contains("flex-col") ? "column" : "row";
   let kind = spaces.find((k) => k === hint && k !== "connector");
   const direction = blocks.map(asArrow);
   const flow = direction.some(Boolean) && blocks.length > 1;
-  const grid = style?.display === "grid" || cls?.contains("grid");
+  const grid = !!style?.gridTemplateColumns || style?.display === "grid" || cls?.contains("grid");
   const flex = style?.display === "flex" || cls?.contains("flex");
   const border =
     (style?.border && !/^0|none/.test(style.border)) ||
@@ -116,6 +152,12 @@ export function recoverSpace(
     border ||
     (style?.borderRadius && (style.backgroundColor || style.padding)) ||
     Array.from(cls ?? []).some((c) => /^rounded(?:-\w+)?$/.test(c));
+  const spread =
+    el?.getAttribute("data-d-justify") === "between" ||
+    !!el?.querySelector(":scope > [data-d-component=spacer]") ||
+    style?.justifyContent === "space-between" ||
+    cls?.contains("justify-between") ||
+    el?.hasAttribute("data-spread");
   const label = el?.getAttribute("aria-label")?.slice(0, 512);
   if (flow && (kind === "row" || kind === "column")) kind = "flow";
   if (!kind) {
@@ -167,6 +209,7 @@ export function recoverSpace(
       align: align === "center" || align === "end" || align === "start" ? align : "stretch",
       columns: Math.min(12, Math.max(1, cols)),
       span: Math.min(12, Math.max(1, span)),
+      ...(spread && kind === "row" ? { spread: true } : {}),
       emphasis: !!(style?.borderLeft || style?.backgroundColor || cls?.contains("accent")),
       ...(label ? { label } : {}),
     },
@@ -174,6 +217,8 @@ export function recoverSpace(
   if (kind === "flow" && !flow)
     issues.warn("connector-unknown", "未提供连接方向 / No explicit direction");
   issues.info("layout-recovered", "根据容器或箭头恢复布局 / Layout from containers or arrows");
+  if (card && ["grid", "row", "column", "metricGroup"].includes(kind))
+    return [layout("card", [node], "border")];
   return [node];
 }
 

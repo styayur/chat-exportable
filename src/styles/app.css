@@ -1353,6 +1353,8 @@ dialog.dialog::backdrop {
 #component-fields :is(input,select){font:inherit;font-size:16px;max-width:100%;min-width:0;background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:.35em;border-radius:.35em}
 #component-fields label {display:flex;align-items:center;gap:.5em;margin-block:.5em;overflow-wrap:anywhere}
 #component-fields label input:not([type]){flex:1}
+#component-fields .ce-binding {display:grid;grid-template-columns:minmax(0,1fr)}
+#component-fields textarea {width:100%;resize:vertical;font: .95rem/1.55 var(--font-mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:.45rem}
 #component-fields small{display:block;color:var(--muted)}
 #component-fields select {margin-block:.45rem}
 #component-fields [role=alert]{color:var(--danger)}

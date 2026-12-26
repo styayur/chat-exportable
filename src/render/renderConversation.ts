@@ -372,6 +372,8 @@ function renderBlock(
         box.setAttribute("role", l.kind === "divider" ? "separator" : "group");
         if (l.label) box.setAttribute("aria-label", l.label);
         if (l.emphasis) box.classList.add("ce-emphasis");
+        if (l.tone) box.classList.add("ce-number", "ce-tone-" + l.tone);
+        if (l.spread) box.classList.add("ce-spread");
         if (l.arrow) box.append(l.arrow);
         box.style.setProperty(
           "--ce-cols",
@@ -384,6 +386,19 @@ function renderBlock(
         box.style.setProperty("--ce-span", String(l.span));
         box.style.textAlign = l.arrow ? "center" : l.align === "stretch" ? "inherit" : l.align;
         if (l.label) box.append(make(doc, "strong", "ce-space-title", l.label));
+        if (l.segments) {
+          const track = make(doc, "div", "ce-share");
+          track.setAttribute("role", "img");
+          const captions = l.segments.map(({ tone, percent }) => {
+            const part = make(doc, "span", "ce-tone-" + tone);
+            part.style.width = percent + "%";
+            part.title = Number(percent.toFixed(4)) + "%";
+            track.append(part);
+            return part.title;
+          });
+          track.setAttribute("aria-label", [l.label, ...captions].filter(Boolean).join(" · "));
+          box.append(track);
+        }
         box.append(renderBlocks(doc, block.blocks, ctx, mermaidTasks));
         if (l.note) box.append(make(doc, "small", "ce-space-note", l.note));
         return box;
@@ -449,6 +464,27 @@ function renderBlock(
         }
       }
       const body = renderBlocks(doc, block.blocks, ctx, mermaidTasks);
+      if (
+        block.interaction?.version === 1 &&
+        (block.source === "numeric-group" ||
+          block.source === "user-binding" ||
+          block.rule === "control-attributes@1")
+      ) {
+        if (body.childNodes.length) {
+          const details = make(doc, "details");
+          details.append(
+            make(
+              doc,
+              "summary",
+              undefined,
+              ctx.locale === "zh" ? "原始读数与声明" : "Captured values and declarations",
+            ),
+            body,
+          );
+          box.append(details);
+        }
+        return box;
+      }
       if (block.rule === "metric-lines@1") box.classList.add("ce-observations");
       if (block.kind === "reference" && block.rule === "source-list@1" && body.firstChild) {
         const details = make(doc, "details");
