@@ -35,7 +35,14 @@ export function productProposal(blocks: Block[], controls: Control[]) {
   let used = 0;
   for (const [index, cell] of grid.blocks.entries()) {
     if (cell.type !== "semantic" || cell.blocks.length !== 2) return;
-    const [caption, num] = cell.blocks;
+    const [field, num] = cell.blocks;
+    const caption =
+      field.type === "semantic" &&
+      field.rule === "component-field@1" &&
+      field.source === "caption" &&
+      field.blocks.length === 1
+        ? field.blocks[0]
+        : field;
     if (
       caption.type !== "paragraph" ||
       num.type !== "semantic" ||

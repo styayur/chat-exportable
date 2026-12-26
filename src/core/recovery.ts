@@ -86,6 +86,7 @@ const paragraph = (b: Block): Block =>
 
 export function recover(input: Block[], diagnostics: DiagnosticsCollector): Block[] {
   const out: Block[] = [];
+  let images = 0;
   const texts = input.map(value);
   const quantities = new Map<number, ReturnType<typeof parseQuantity>>();
   const quantity = (i: number) => {
@@ -210,14 +211,7 @@ export function recover(input: Block[], diagnostics: DiagnosticsCollector): Bloc
         "reference",
         complete ? end : i + 1,
         complete ? "source-list" : "source-label",
-        complete
-          ? undefined
-          : [
-              !href(b) ? "未提供直接链接 / Link unavailable" : "",
-              extra ? "另 " + extra + " 个来源不可恢复 / Additional sources unavailable" : "",
-            ]
-              .filter(Boolean)
-              .join(" · ") || undefined,
+        complete || (!extra && href(b)) ? undefined : "Incomplete source links",
       );
       continue;
     }
@@ -346,8 +340,8 @@ export function recover(input: Block[], diagnostics: DiagnosticsCollector): Bloc
     }
     if (icon(i)) {
       diagnostics.info("favicon-omitted", "来源图标已省略，保留可用的来源名称。");
-      if (label(i + 1))
-        take("reference", i + 2, "source-name", "未提供直接来源链接。", [input[i + 1]]);
+      if (label(i + 1) || (sourceLabel(texts[i + 1]) && single(input[i + 1])?.type === "text"))
+        take("reference", i + 2, "source-name", "Incomplete source links", [input[i + 1]]);
       else take("reference", i + 1, "source-icon", "仅有来源图标，未提供正文链接。", []);
       continue;
     }
@@ -371,11 +365,68 @@ export function recover(input: Block[], diagnostics: DiagnosticsCollector): Bloc
         ];
         // Repository blob links lead to a viewer. Never rewrite them into a guessed asset URL.
         if (url.hostname === "github.com" && url.pathname.includes("/blob/")) blocks[0] = b;
+        images++;
         take("figure", i + 1, "image-link", "仅保留图像链接，未嵌入远程资源。", blocks);
         continue;
       }
     }
     out.push(b);
   }
-  return out;
+  return images >= 2 ? repeatedFigures(out, diagnostics) : out;
+}
+
+function repeatedFigures(blocks: Block[], diagnostics: DiagnosticsCollector): Block[] {
+  const groups = new Map<string, number[]>();
+  for (let i = 0; i <= blocks.length - 4; i++) {
+    const image = blocks[i],
+      title = blocks[i + 1],
+      section = blocks[i - 1];
+    if (
+      image.type !== "semantic" ||
+      image.rule !== "image-link@1" ||
+      title.type !== "heading" ||
+      section?.type !== "heading"
+    )
+      continue;
+    let end = i + 2;
+    while (
+      end < i + 8 &&
+      blocks[end]?.type === "paragraph" &&
+      single(blocks[end])?.type === "text" &&
+      value(blocks[end]).length <= 32 &&
+      !/[。！？.!?]$/.test(value(blocks[end])) &&
+      !sourceLabel(value(blocks[end]))
+    )
+      end++;
+    if (end < i + 4 || end === i + 8) continue;
+    const key = [section.level, title.level, end - i].join("/");
+    const indices = groups.get(key) ?? [];
+    indices.push(i);
+    groups.set(key, indices);
+  }
+  const lengths = new Map<number, number>();
+  for (const [key, indices] of groups) {
+    if (indices.length < 2) continue;
+    for (const i of indices) lengths.set(i, Number(key.split("/")[2]));
+  }
+  if (!lengths.size) return blocks;
+  const result: Block[] = [];
+  for (let i = 0; i < blocks.length; i++) {
+    const length = lengths.get(i);
+    if (!length) {
+      result.push(blocks[i]);
+      continue;
+    }
+    result.push(
+      group(
+        "figure",
+        blocks.slice(i, i + length),
+        "repeated-figure",
+        "blocks " + (i + 1) + "–" + (i + length),
+      ),
+    );
+    diagnostics.info("figure-grouped", "Repeated image, heading and short fields");
+    i += length - 1;
+  }
+  return result;
 }

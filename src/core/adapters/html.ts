@@ -1,5 +1,6 @@
 import { metric, visualBar } from "./visual";
-import { recoverSpace } from "../layout";
+import { citationEvidence } from "../evidence";
+import { layout, recoverSpace } from "../layout";
 import { recoverControls } from "../interaction/controls";
 import { validateModel } from "../interaction/runtime";
 import type { DiagnosticsCollector } from "../diagnostics";
@@ -7,7 +8,10 @@ import { group, chartRows } from "../recovery";
 import { readGeometry } from "../geometry";
 import { InputLimitError, LIMITS } from "../limits";
 import {
-  sanitizedInputDocument, hadUnsafeInput, removedTarget, rejectedDiagram,
+  sanitizedInputDocument,
+  hadUnsafeInput,
+  removedTarget,
+  rejectedDiagram,
   classifyAttachment,
   classifyImageSrc,
   normalizeLang,
@@ -43,7 +47,8 @@ export function createHtmlState(
   diagnostics: DiagnosticsCollector,
   doc: Document,
 ): HtmlConvertState {
-  if (hadUnsafeInput(doc)) diagnostics.warn("unsafe-html-removed","已移除粘贴内容中的不安全或不可执行元素。");
+  if (hadUnsafeInput(doc))
+    diagnostics.warn("unsafe-html-removed", "已移除粘贴内容中的不安全或不可执行元素。");
   return {
     diagnostics,
     doc,
@@ -140,12 +145,20 @@ function tagOf(el: Element): string {
   return el.localName.toLowerCase();
 }
 
-function hasHiddenMarker(el: Element): boolean {
+export function hasHiddenMarker(el: Element): boolean {
+  if (
+    (el.hasAttribute("data-ce-generated") ||
+      /\bce-(?:loss|space-note|render-note|attachment-note)\b/.test(
+        el.getAttribute("class") ?? "",
+      )) &&
+    el.closest(".ce-export-doc")
+  )
+    return true;
   if (el.hasAttribute("inert")) return true;
   if (el.hasAttribute("hidden")) return true;
   if (el.getAttribute("aria-hidden") === "true") return true;
   const cls = el.getAttribute("class") ?? "";
-  if (/(?:^|\s)(?:sr-only|visually-hidden|screen-reader-text|u-hidden)(?:\s|$)/i.test(cls)) {
+  if (/(?:^|\s)(?:sf-hidden|sr-only|visually-hidden|screen-reader-text|u-hidden)(?:\s|$)/i.test(cls)) {
     return true;
   }
   const style = (el as HTMLElement).style;
@@ -206,8 +219,21 @@ function normalizeInlineCode(value: string): string {
   return stripControlChars(stripZeroWidth(value)).replace(/\s+/g, " ").trim();
 }
 
+function visibleText(el: Element): string {
+  let value = "";
+  for (const n of el.childNodes) {
+    if (n.nodeType === Node.TEXT_NODE) value += n.nodeValue;
+    else if (
+      n.nodeType === Node.ELEMENT_NODE &&
+      !hasHiddenMarker(n as Element) &&
+      !SKIP_TAGS.has(tagOf(n as Element))
+    )
+      value += visibleText(n as Element);
+  }
+  return value;
+}
 function deepText(el: Element): string {
-  return normalizeWhitespace(stripZeroWidth(el.textContent ?? "")).trim();
+  return normalizeWhitespace(stripZeroWidth(visibleText(el))).trim();
 }
 
 interface MathExtraction {
@@ -289,6 +315,7 @@ function inlineFromChildren(parent: Node, state: HtmlConvertState, depth: number
 }
 
 function inlineFromElement(el: Element, state: HtmlConvertState, depth: number): Inline[] {
+  if (hasHiddenMarker(el) || state.consumed.has(el)) return [];
   if (depth > LIMITS.maxNestingDepth) {
     const text = deepText(el);
     return text ? [{ type: "text", value: text }] : [];
@@ -308,10 +335,11 @@ function inlineFromElement(el: Element, state: HtmlConvertState, depth: number):
   if (tag === "br") return [{ type: "break" }];
 
   if (tag === "code") {
-    const value = normalizeInlineCode(el.textContent ?? "");
+    const value = normalizeInlineCode(visibleText(el));
     return value ? [{ type: "inlineCode", value }] : [];
   }
 
+  if (el.matches("[data-d-component=favicon]") && el.closest("[data-d-component=badge]")) return [];
   if (tag === "img") {
     return imageFromElement(el, state);
   }
@@ -321,11 +349,20 @@ function inlineFromElement(el: Element, state: HtmlConvertState, depth: number):
     return img ? imageFromElement(img, state) : inlineFromChildren(el, state, depth);
   }
 
-  if (tag === "a") {
-    return linkFromElement(el, state, depth);
+  const children =
+    tag === "a" ? linkFromElement(el, state, depth) : inlineFromChildren(el, state, depth);
+  if (
+    isSource(el) &&
+    !el.parentElement?.closest("cite,[data-citation],.ce-export-doc .ce-reference")
+  ) {
+    if (
+      citationEvidence({ rule: "inline-source@1", blocks: [makeParagraph(children)] }, "")
+        .missingCount
+    )
+      state.diagnostics.warn("reference-partial", "Incomplete source links");
+    return children.length ? [{ type: "emphasis", citation: true, children }] : [];
   }
-
-  const children = inlineFromChildren(el, state, depth);
+  if (tag === "a") return children;
 
   switch (tag) {
     case "strong":
@@ -623,6 +660,92 @@ function numericContext(el: Element) {
   return { label: deepText(labels[0]), unit: value[2] };
 }
 
+// Structural attributes are read only from the sanitized tree. Only an explicit
+// citation or a badge with source evidence is a reference, not a status label.
+const knownComponents = new Set([
+  "box",
+  "row",
+  "column",
+  "stack",
+  "card",
+  "group",
+  "grid",
+  "grid-item",
+  "text",
+  "label",
+  "caption",
+  "badge",
+  "title",
+  "divider",
+  "spacer",
+  "list",
+  "list-item",
+  "table",
+  "table-row",
+  "table-cell",
+  "icon",
+  "image",
+  "svg",
+  "link",
+  "math",
+  "input",
+  "code",
+  "slider",
+  "pressable",
+  "popover-trigger",
+  "loading-block",
+  "favicon",
+]);
+function isSource(el: Element) {
+  return (
+    el.localName === "cite" ||
+    el.hasAttribute("data-citation") ||
+    (el.getAttribute("data-d-component") === "badge" &&
+      !!el.querySelector('[data-d-component="favicon"]'))
+  );
+}
+function structuredChild(el: Element, state: HtmlConvertState, depth: number): Block[] | undefined {
+  const component = el.getAttribute("data-d-component") ?? el.getAttribute("data-w-component");
+  const badge = component === "badge";
+  const cite = isSource(el) || el.matches(".ce-export-doc .ce-reference");
+  if (cite) {
+    for (const icon of el.querySelectorAll('[data-d-component="favicon"]'))
+      state.consumed.add(icon);
+    const blocks =
+      el.localName === "a"
+        ? paragraphBlocks(linkFromElement(el, state, depth + 1))
+        : flowFromChildren(el, state, depth + 1);
+    const ref = group(
+      "reference",
+      blocks,
+      "html-layout",
+      badge ? "source-badge" : el.localName,
+      undefined,
+      true,
+    );
+    const evidence = citationEvidence(ref, "");
+    if (evidence.missingCount) {
+      ref.level = "partial";
+      ref.missing = "Incomplete source links";
+      state.diagnostics.warn("reference-partial", ref.missing);
+    }
+    return [ref];
+  }
+  const unknown = component && !knownComponents.has(component);
+  const label = component === "label" && !el.hasAttribute("data-d-list-item-content");
+  if (!unknown && !label && !badge && component !== "caption" && component !== "title") return;
+  const blocks = flowFromChildren(el, state, depth + 1);
+  if (!blocks.length) return [];
+  const node = layout(unknown ? "group" : "container", blocks, unknown ? "unknown" : component!);
+  node.rule = unknown ? "unknown-component@1" : "component-field@1";
+  node.level = unknown ? "partial" : "exact";
+  if (unknown) {
+    node.missing = "Unknown component, visible content retained";
+    state.diagnostics.warn("component-unknown", node.missing);
+  }
+  return [node];
+}
+
 function flowFromChildren(parent: Node, state: HtmlConvertState, depth: number): Block[] {
   if (depth > LIMITS.maxNestingDepth) {
     const text = deepText(parent as Element);
@@ -646,6 +769,7 @@ function flowFromChildren(parent: Node, state: HtmlConvertState, depth: number):
     if (child.nodeType !== Node.ELEMENT_NODE) continue;
     const el = child as Element;
     const tag = tagOf(el);
+    if (hasHiddenMarker(el) || state.consumed.has(el)) continue;
 
     const math = extractMath(el, state);
     if (math) {
@@ -664,8 +788,7 @@ function flowFromChildren(parent: Node, state: HtmlConvertState, depth: number):
       continue;
     }
 
-    if (state.consumed.has(el)) continue;
-    if (!hasHiddenMarker(el) && !SKIP_TAGS.has(tag) && tag !== "svg") {
+    if (!SKIP_TAGS.has(tag) && tag !== "svg") {
       const bar = visualBar(el, state.diagnostics);
       if (bar) {
         flush();
@@ -979,17 +1102,30 @@ function flowFromChildren(parent: Node, state: HtmlConvertState, depth: number):
       out.push(...flowFromChildren(el, state, depth + 1));
       continue;
     }
-    if (tag === "figure" || el.getAttribute("data-layout") === "columns" || tag === "cite") {
+    if (
+      tag === "cite" ||
+      el.hasAttribute("data-citation") ||
+      el.hasAttribute("data-d-component") ||
+      el.hasAttribute("data-w-component") ||
+      el.classList.contains("ce-reference")
+    ) {
+      if (isSource(el) && (parent as Element).localName === "p") {
+        buffer.push(...inlineFromElement(el, state, depth + 1));
+        continue;
+      }
+      const structured = structuredChild(el, state, depth);
+      if (structured) {
+        flush();
+        out.push(...structured);
+        continue;
+      }
+    }
+    if (tag === "figure" || el.getAttribute("data-layout") === "columns") {
       flush();
-      const kind = tag === "figure" ? "figure" : tag === "cite" ? "reference" : "columns";
+      const kind = tag === "figure" ? "figure" : "columns";
       out.push(
         group(kind, flowFromChildren(el, state, depth + 1), "html-layout", tag, undefined, true),
       );
-      continue;
-    }
-    if (el.matches("span[data-d-component=caption],label[data-d-component=label]")) {
-      flush();
-      out.push(...flowFromChildren(el, state, depth + 1));
       continue;
     }
     if (
@@ -1011,7 +1147,12 @@ function flowFromChildren(parent: Node, state: HtmlConvertState, depth: number):
       }
       continue;
     }
-    if (CONTAINER_TAGS.has(tag)) {
+    if (
+      CONTAINER_TAGS.has(tag) ||
+      el.matches(
+        "[data-layout],[data-d-component=box]:not([data-d-inline]),[data-d-component=row],[data-d-component=grid],[data-d-component=grid-item]",
+      )
+    ) {
       flush();
       out.push(...flowFromChildren(el, state, depth + 1));
       continue;
@@ -1026,7 +1167,7 @@ function flowFromChildren(parent: Node, state: HtmlConvertState, depth: number):
   }
   if (
     container?.matches(
-      "body,div,section,aside,main,article,figure,form,fieldset,[data-layout],[role=group]",
+      "body,div,section,aside,main,article,figure,form,fieldset,[data-layout],[data-d-component=box],[data-d-component=row],[data-d-component=grid],[data-d-component=grid-item],[role=group]",
     )
   )
     return recoverSpace(container, out, state.diagnostics);
@@ -1086,23 +1227,25 @@ export function expandPreWrappedText(root: Element, doc: Document): void {
 
 // Markdown emits each HTML comment as a fragment. A complete, standalone
 // comment has no visible content. Keep adjacent markup on the sanitizer path.
-function readFragment(html:string,state:HtmlConvertState) {
-  const value=html.trim();
-  if (value.startsWith("<!--") && value.endsWith("-->") && !/[<>]|--/.test(value.slice(4,-3))) return;
-  const doc=parseHtmlDocument("<!doctype html><html><body>"+html+"</body></html>");
-  if(hadUnsafeInput(doc)) state.diagnostics.warn("unsafe-html-removed","已移除粘贴内容中的不安全或不可执行元素。");
+function readFragment(html: string, state: HtmlConvertState) {
+  const value = html.trim();
+  if (value.startsWith("<!--") && value.endsWith("-->") && !/[<>]|--/.test(value.slice(4, -3)))
+    return;
+  const doc = parseHtmlDocument("<!doctype html><html><body>" + html + "</body></html>");
+  if (hadUnsafeInput(doc))
+    state.diagnostics.warn("unsafe-html-removed", "已移除粘贴内容中的不安全或不可执行元素。");
   return doc;
 }
 
 export function blocksFromHtmlFragment(html: string, state: HtmlConvertState): Block[] {
-  const doc=readFragment(html,state);
-  if(!doc)return [];
+  const doc = readFragment(html, state);
+  if (!doc) return [];
   return flowFromChildren(doc.body, state, 0);
 }
 
 export function inlineFromHtmlFragment(html: string, state: HtmlConvertState): Inline[] {
-  const doc=readFragment(html,state);
-  if(!doc)return [];
+  const doc = readFragment(html, state);
+  if (!doc) return [];
   const out: Inline[] = [];
   for (const child of Array.from(doc.body.childNodes)) {
     if (child.nodeType === Node.TEXT_NODE) {
@@ -1115,7 +1258,7 @@ export function inlineFromHtmlFragment(html: string, state: HtmlConvertState): I
 }
 
 export function blocksFromHtmlElement(el: Element, state: HtmlConvertState, depth = 0): Block[] {
-  return flowFromChildren(el, state, depth);
+  return hasHiddenMarker(el) ? [] : flowFromChildren(el, state, depth);
 }
 
 function blockFromHeading(
@@ -1163,10 +1306,11 @@ function extractPreText(pre: Element, code: Element | null): string {
   let text: string;
   if (lineNodes.length > 0) {
     text = Array.from(lineNodes)
-      .map((node) => node.textContent ?? "")
+      .filter((node) => !hasHiddenMarker(node))
+      .map(visibleText)
       .join("\n");
   } else {
-    text = target.textContent ?? "";
+    text = visibleText(target);
   }
   text = text
     .replace(/\r\n?/g, "\n")
@@ -1190,7 +1334,9 @@ function blockFromPre(el: Element, state: HtmlConvertState): Block | null {
 }
 
 function directChildren(el: Element, ...names: string[]): Element[] {
-  return Array.from(el.children).filter((child) => names.includes(tagOf(child)));
+  return Array.from(el.children).filter(
+    (child) => !hasHiddenMarker(child) && names.includes(tagOf(child)),
+  );
 }
 
 function blockFromList(el: Element, state: HtmlConvertState, depth: number): ListBlock | null {
@@ -1236,10 +1382,11 @@ function collectTableRows(table: Element): Element[] {
   const rows: Element[] = [];
   for (const child of Array.from(table.children)) {
     const tag = tagOf(child);
+    if (hasHiddenMarker(child)) continue;
     if (tag === "tr") rows.push(child);
     else if (tag === "thead" || tag === "tbody" || tag === "tfoot") {
       for (const tr of Array.from(child.children)) {
-        if (tagOf(tr) === "tr") rows.push(tr);
+        if (!hasHiddenMarker(tr) && tagOf(tr) === "tr") rows.push(tr);
       }
     }
   }
@@ -1292,6 +1439,7 @@ function blocksFromDefinitionList(el: Element, state: HtmlConvertState, depth: n
   const out: Block[] = [];
   for (const child of Array.from(el.children)) {
     const tag = tagOf(child);
+    if (hasHiddenMarker(child)) continue;
     if (tag === "dt") {
       const inlines = mergeAndTrimInlines(inlineFromChildren(child, state, depth));
       if (inlines.length) out.push(makeParagraph([{ type: "strong", children: inlines }]));
@@ -1309,16 +1457,8 @@ function blocksFromDetails(el: Element, state: HtmlConvertState, depth: number):
     const inlines = mergeAndTrimInlines(inlineFromChildren(summary, state, depth));
     if (inlines.length) out.push(makeParagraph([{ type: "strong", children: inlines }]));
   }
-  for (const child of Array.from(el.childNodes)) {
-    if (child.nodeType === Node.ELEMENT_NODE && tagOf(child as Element) === "summary") continue;
-    if (child.nodeType === Node.TEXT_NODE) {
-      if (!(child as Text).data.trim()) continue;
-      const node = textInline((child as Text).data);
-      if (node) out.push(makeParagraph([node]));
-    } else if (child.nodeType === Node.ELEMENT_NODE) {
-      out.push(...flowFromChildren(child as Element, state, depth + 1));
-    }
-  }
+  if (summary) state.consumed.add(summary);
+  out.push(...flowFromChildren(el, state, depth + 1));
   return out;
 }
 

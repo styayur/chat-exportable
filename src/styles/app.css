@@ -1412,3 +1412,7 @@ dialog.dialog::backdrop {
   #edit-pane { min-width:0; padding-inline:0 }
   .adaptive-review pre { max-height: min(12rem, 30dvh) }
 }
+
+#citation-review { margin-block:1rem;overflow-wrap:anywhere }
+#citation-review summary { cursor:pointer }
+#citation-review li { margin-block:.55rem }

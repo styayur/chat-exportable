@@ -5,7 +5,7 @@ import type { RawInput } from "./core/types";
 export type * from "./core/types";
 export type { Model, Control, Expr } from "./core/interaction/runtime";
 import { originalEvidence as evidenceIndex } from "./core/evidence";
-export { analyze, sections, sourceIndex, captureSHA256, capturedInput } from "./core/evidence";
+export { readingEvidence, type Citation, type Reference, analyze, sections, sourceIndex, captureSHA256, capturedInput } from "./core/evidence";
 export function originalEvidence(doc: Parameters<typeof evidenceIndex>[0]) {
   return structuredClone(evidenceIndex(doc));
 }
@@ -18,6 +18,7 @@ export {
   buildConversationExport as serialize,
 } from "./core/serialize/toJson";
 export { conversationToMarkdown as exportMarkdown } from "./core/serialize/toMarkdown";
+export { exportDOCX } from "./export/exportDocx";
 export { buildOfflineHtml as exportHTML } from "./export/exportHtml";
 export { spaces, arrows, connections, validateLayout, type Layout } from "./core/layout";
 export {

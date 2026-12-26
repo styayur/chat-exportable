@@ -380,7 +380,7 @@ function normalizeInlines(
         const children = normalizeInlines(node.children, diagnostics, counters);
         if (!children.length) break;
         if (node.type === "strong") out.push({ type: "strong", children });
-        else if (node.type === "emphasis") out.push({ type: "emphasis", children });
+        else if (node.type === "emphasis") out.push({ type: "emphasis", children, ...(node.citation ? {citation:true as const}: {}) });
         else if (node.type === "delete") out.push({ type: "delete", children });
         else if (node.type === "sub") out.push({ type: "sub", children });
         else if (node.type === "sup") out.push({ type: "sup", children });

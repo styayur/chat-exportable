@@ -252,17 +252,14 @@ function mountComponent(root: HTMLElement, m: Component, live: boolean, zh: bool
     });
     root.append(actions);
   }
-  const note = doc.createElement("small");
-  const missing = m.controls.some((c) => !c.answer && ["radio", "multi"].includes(c.kind));
-  note.textContent = [
-    !live ? (zh ? "静态快照" : "Static snapshot") : "",
-    missing ? (zh ? "无答案的题目无法评分" : "Scoring unavailable without a key") : "",
-    m.controls.some((c) => c.answer) ? (zh ? "答案由用户补充" : "User-supplied answers") : "",
-    m.loss.includes(" / ") ? m.loss.split(" / ")[zh ? 0 : 1] : m.loss,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-  root.append(status, note);
+  status.dataset.ceGenerated="";
+  root.append(status);
+  if(m.controls.some(c=>c.answer)) {
+    const provenance=doc.createElement("small");
+    provenance.dataset.ceGenerated="";
+    provenance.textContent=zh?"答案由用户补充":"User-supplied answers";
+    root.append(provenance);
+  }
   refresh();
 }
 function check(ok: unknown): asserts ok {
@@ -490,7 +487,7 @@ export function validateModel(raw: unknown) {
   compile(model);
   return model;
 }
-function describe(m: Model, values: Map<string, number>) {
+function describe(m: Model, values: Map<string, number>, reading=false) {
   const parts = [...values].map(([id, v]) => {
     const c = m.controls.find((c) => c.id === id);
     const name =
@@ -508,9 +505,18 @@ function describe(m: Model, values: Map<string, number>) {
         Array.isArray(s.at)
           ? s.at.every((v, i) => v === m.controls[i].value)
           : s.at === m.controls[0].value,
-      )?.text ?? "Unsampled / 未采样",
+      )?.text ?? (reading ? "" : "Unsampled / 未采样"),
     );
   return parts.join(" · ");
+}
+// The public snapshot API includes diagnostics. Reading exports carry values only.
+export function readingSnapshot(m: Model) {
+  if (m.version === 2) return componentText(m);
+  try {
+    return (m.hypothesis ? "Hypothesis · " : "") + describe(m, compile(m)(), true);
+  } catch {
+    return m.controls.map(c=>(c.label || c.id)+" = "+c.value+(c.unit??"")).join(" · ");
+  }
 }
 export function snapshot(m: Model) {
   if (m.version === 2)
@@ -677,6 +683,7 @@ export function mount(root: HTMLElement, m: Model, live: boolean, zh: boolean) {
           : zh
             ? "仅状态"
             : "State only");
+  caption.dataset.ceGenerated="";
   root.append(caption);
   if (m.hypothesis) {
     caption.className = "ce-hypothesis";
@@ -808,14 +815,5 @@ export function mount(root: HTMLElement, m: Model, live: boolean, zh: boolean) {
     root.append(reset);
   }
   root.append(status, plot);
-  const note = make("small");
-  note.textContent =
-    (m.hypothesis
-      ? zh
-        ? "试算仅与采集初值吻合。可在编辑组件中修订公式。"
-        : "Only the captured point matches. Edit the formula in Edit components."
-      : m.loss) +
-    (!live && m.controls.some((c) => c.step === "unknown") ? " · 步长未知 / Unknown step" : "");
-  root.append(note);
   update();
 }

@@ -22,6 +22,7 @@ jobs:
       - run: npm run check
       - run: npm run format:check
       - run: npm run lint
+      - run: npm run rfb
       - run: npm run cfb
       - run: npm run cfb:v2
       - run: npm run cfb:v3

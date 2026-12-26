@@ -11,8 +11,8 @@ export interface ExportFile {
   mime: string;
 }
 
-export function downloadFile(file: ExportFile): void {
-  const blob = new Blob([file.content], { type: `${file.mime};charset=utf-8` });
+export function downloadFile(file: ExportFile | { filename:string;content:Uint8Array<ArrayBuffer>;mime:string }): void {
+  const blob = new Blob([file.content], { type: file.mime+(typeof file.content==="string"?";charset=utf-8":"") });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;

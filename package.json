@@ -1,6 +1,6 @@
 {
   "name": "chat-exportable",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "private": true,
   "type": "module",
   "description": "Local-first web renderer and exporter for AI conversations — paste, read, export.",
@@ -34,6 +34,8 @@
     "verify:release": "node scripts/verify-release.mjs",
     "accept:online": "node scripts/online-acceptance.mjs",
     "audit": "npm audit --audit-level=high",
+    "prerfb": "node scripts/build-katex-inline.mjs",
+    "rfb": "vitest run tests/integration/rfb.test.ts",
     "cfb": "node --import tsx scripts/cfb.mjs",
     "lint": "biome lint capture sdk src scripts tests vite.config.ts playwright.config.ts",
     "format:check": "biome format src/core/recovery.ts src/core/geometry.ts tests/integration/veracity.test.ts scripts/cfb.mjs scripts/local-evidence.mjs tests/integration/recovery-safety.test.ts tests/e2e/veracity.spec.ts scripts/bench-rich.mjs",

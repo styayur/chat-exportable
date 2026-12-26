@@ -128,13 +128,32 @@ export function recoverSpace(
   const style = (el as HTMLElement | null)?.style;
   const cls = el?.classList;
   const component = el?.getAttribute("data-d-component");
+  const directionHint = el?.getAttribute("data-d-direction");
+  const box = component === "box";
+  const bordered =
+    box &&
+    el?.hasAttribute("data-d-has-border") &&
+    el.getAttribute("data-d-has-border") !== "false";
   const hint =
     el?.getAttribute("data-layout") ??
-    (component === "grid-item"
-      ? "container"
-      : component === "card" || component === "grid" || component === "row"
-        ? component
-        : null);
+    (box
+      ? directionHint === "row"
+        ? "row"
+        : bordered
+          ? "card"
+          : directionHint === "col" || directionHint === "column"
+            ? "column"
+            : "container"
+      : component === "grid-item"
+        ? "container"
+        : component === "card" ||
+            component === "grid" ||
+            component === "row" ||
+            component === "column" ||
+            component === "stack" ||
+            component === "group"
+          ? component
+          : null);
   const axis =
     style?.flexDirection.startsWith("column") || cls?.contains("flex-col") ? "column" : "row";
   let kind = spaces.find((k) => k === hint && k !== "connector");
@@ -147,6 +166,7 @@ export function recoverSpace(
     (style?.borderLeft && !/^0|none/.test(style.borderLeft)) ||
     cls?.contains("border");
   const card =
+    bordered ||
     cls?.contains("card") ||
     el?.hasAttribute("data-card") ||
     border ||
@@ -191,12 +211,18 @@ export function recoverSpace(
       (tracks ? tracks.split(/\s+/).length : Math.min(3, blocks.length)),
   );
   const span = Number(style?.gridColumn?.match(/span\s+(\d+)/)?.[1] ?? 1);
-  const align = style?.alignItems?.replace(/^flex-/, "");
+  const align = el?.getAttribute("data-d-align") ?? style?.alignItems?.replace(/^flex-/, "");
   const horiz = direction.some((a) => a && "→←↔⇢⇒".includes(a));
   const node = layout(
     kind,
     children,
-    hint ? "data-layout" : flow ? "glyph" : (el?.localName ?? "text"),
+    hint
+      ? el?.hasAttribute("data-layout")
+        ? "data-layout"
+        : "component-" + component
+      : flow
+        ? "glyph"
+        : (el?.localName ?? "text"),
     {
       axis:
         kind === "flow"
@@ -214,6 +240,10 @@ export function recoverSpace(
       ...(label ? { label } : {}),
     },
   );
+  if (hint && !flow && (kind !== "grid" || tracks || cls?.value.match(/grid-cols-\d+/))) {
+    node.level = "exact";
+    node.rule = "explicit-container@1";
+  }
   if (kind === "flow" && !flow)
     issues.warn("connector-unknown", "未提供连接方向 / No explicit direction");
   issues.info("layout-recovered", "根据容器或箭头恢复布局 / Layout from containers or arrows");

@@ -1,5 +1,5 @@
 import { DiagnosticsCollector } from "../core/diagnostics";
-import { roleLabel, safeFileStem } from "../core/ir";
+import { roleLabel, safeFileStem, inlineToPlainText } from "../core/ir";
 import { sanitizeHref } from "../core/sanitize";
 import type { Conversation, Diagnostic, RenderTimings } from "../core/types";
 import { renderConversationInto } from "../render/renderConversation";
@@ -170,7 +170,9 @@ export async function buildOfflineHtml(
     `${t.exportedPrefix} ${date}`,
     `chat-exportable ${APP_VERSION}`,
   ].join(" · ");
-  if (conversation.stats.headingCount) header.append(kicker,title,meta);
+  const first=conversation.messages[0]?.blocks[0];
+  const titleAlreadyVisible=first?.type==="heading" && inlineToPlainText(first.children).trim()===titleText;
+  if (conversation.stats.headingCount && !titleAlreadyVisible) header.append(kicker,title,meta);
   else header.append(kicker,meta);
   article.appendChild(header);
 

@@ -263,7 +263,10 @@ describe("Markdown serialization", () => {
     expect(md).toContain("$$");
     expect(md).toContain("| 方法 |");
     expect(md).toContain("![损失曲线](https://example.com/plot.png)");
-    expect(md).toContain("**Attachment:** `report.pdf` (unavailable outside the original platform)");
+    expect(md).toContain("`report.pdf`");
+    expect(md).not.toContain("unavailable outside the original platform");
+    expect(md).not.toContain("sandbox:");
+    expect(diagnosticCodes(conversation)).toContain("attachment-link-unavailable");
     expect(md).not.toMatch(/javascript:/i);
   });
 

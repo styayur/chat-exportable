@@ -49,6 +49,10 @@
               <span class="menu-item-title" data-i18n="exportMarkdown">Markdown（.md）</span>
               <span class="menu-item-hint" data-i18n="exportMarkdownHint">标准 Markdown，可回到任意编辑器继续使用</span>
             </button>
+            <button type="button" class="menu-item" role="menuitem" data-export="docx">
+              <span class="menu-item-title">Word (.docx)</span>
+              <span class="menu-item-hint" data-i18n="exportDocxHint">保留标题、分组、表格和列表</span>
+            </button>
             <button type="button" class="menu-item" role="menuitem" data-export="json">
               <span class="menu-item-title" data-i18n="exportJson">结构化 JSON（.json）</span>
               <span class="menu-item-hint" data-i18n="exportJsonHint">完整对话 IR，适合重新导入或程序处理</span>
@@ -237,6 +241,10 @@
             <div id="diagnostics-content" hidden>
               <div id="adaptive-review" class="adaptive-review" hidden></div>
               <dl class="diag-grid" id="diag-grid"></dl>
+              <details id="citation-review" hidden>
+                <summary></summary>
+                <ul></ul>
+              </details>
               <h3 class="info-subtitle" id="diag-parse-title">解析与规范化记录</h3>
               <div class="diag-list" id="diag-parse-list"></div>
               <h3 class="info-subtitle" id="diag-render-title">渲染记录</h3>

@@ -1,4 +1,4 @@
-import {snapshot} from "../interaction/runtime";
+import { readingSnapshot } from "../interaction/runtime";
 import { roleLabel } from "../ir";
 import type { Block, Conversation, Inline, Message } from "../types";
 
@@ -24,9 +24,7 @@ function inlineCodeToMarkdown(value: string): string {
   const longest = runs.reduce((max, run) => Math.max(max, run.length), 0);
   const fence = "`".repeat(longest + 1);
   const needsPadding =
-    value.startsWith("`") ||
-    value.endsWith("`") ||
-    (value.startsWith(" ") && value.endsWith(" "));
+    value.startsWith("`") || value.endsWith("`") || (value.startsWith(" ") && value.endsWith(" "));
   const pad = needsPadding ? " " : "";
   return `${fence}${pad}${value}${pad}${fence}`;
 }
@@ -47,7 +45,12 @@ export function inlineToMarkdown(inlines: readonly Inline[], ctx: InlineContext 
   for (const node of inlines) {
     switch (node.type) {
       case "text":
-        out += inTable ? escapeText(node.value,true) : node.value.split("\n").map(s=>escapeText(s,false)).join("  \n");
+        out += inTable
+          ? escapeText(node.value, true)
+          : node.value
+              .split("\n")
+              .map((s) => escapeText(s, false))
+              .join("  \n");
         break;
       case "strong":
         out += `**${inlineToMarkdown(node.children, ctx)}**`;
@@ -76,7 +79,7 @@ export function inlineToMarkdown(inlines: readonly Inline[], ctx: InlineContext 
       }
       case "image": {
         if (node.kind === "blocked" || !node.src) {
-          out += escapeText(node.alt || "[image blocked]", inTable);
+          out += escapeText(node.alt, inTable);
         } else {
           const alt = node.alt.replace(/[[\]]/g, (char) => `\\${char}`);
           out += `![${alt}](${linkDestination(node.src)}${linkTitle(node.title)})`;
@@ -100,7 +103,7 @@ export function inlineToMarkdown(inlines: readonly Inline[], ctx: InlineContext 
         if (node.available && node.href) {
           out += `[${name}](${linkDestination(node.href)})`;
         } else {
-          out += `**Attachment:** ${name} (unavailable outside the original platform)`;
+          out += name;
         }
         break;
       }
@@ -119,10 +122,7 @@ function cellBlocksToMarkdown(blocks: readonly Block[]): string {
       if (text) parts.push(escapeText(text, true).replace(/\n/g, "<br>"));
     }
   }
-  return parts
-    .join("<br>")
-    .replace(/\r?\n/g, " ")
-    .trim();
+  return parts.join("<br>").replace(/\r?\n/g, " ").trim();
 }
 
 function blockPlainForCell(block: Block): string {
@@ -142,7 +142,9 @@ function blockPlainForCell(block: Block): string {
       lines.push(item.tex.replace(/\n/g, " "));
     } else if (item.type === "table") {
       for (const row of item.rows) {
-        lines.push(row.cells.map((cell) => cell.blocks.map(blockPlainForCell).join(" ")).join(" | "));
+        lines.push(
+          row.cells.map((cell) => cell.blocks.map(blockPlainForCell).join(" ")).join(" | "),
+        );
       }
     }
   };
@@ -153,7 +155,11 @@ function blockPlainForCell(block: Block): string {
 function tableToMarkdown(block: Extract<Block, { type: "table" }>): string {
   if (!block.rows.length) return "";
   const columnCount = block.rows.reduce(
-    (max, row) => Math.max(max, row.cells.reduce((sum, cell) => sum + (cell.colspan ?? 1), 0)),
+    (max, row) =>
+      Math.max(
+        max,
+        row.cells.reduce((sum, cell) => sum + (cell.colspan ?? 1), 0),
+      ),
     0,
   );
   const cols = Math.max(1, columnCount, block.align.length);
@@ -227,11 +233,59 @@ function blockToMarkdown(block: Block): string {
     case "list":
       return listToMarkdown(block);
     case "semantic": {
-      if(block.layout){const l=block.layout; return ["> "+l.kind+(l.arrow?" "+l.arrow:"")+" · Linear view / 线性表示",l.label&&escapeText(l.label,false),l.segments?.map(s=>s.tone+" "+s.percent+"%").join(" / "),blocksToMarkdown(block.blocks),l.note&&escapeText(l.note,false)].filter(Boolean).join("\n\n")}
-      if(block.interaction?.version===2)return snapshot(block.interaction).split("\n").map(s=>"> "+escapeText(s,false)).join("\n");
-      if(block.interaction)return [blocksToMarkdown(block.blocks),"> "+escapeText(snapshot(block.interaction),false)].filter(Boolean).join("\n\n");
-      const note = block.geometry ? "SVG → HTML / JSON" : block.missing;
-      return [blocksToMarkdown(block.blocks), note ? "> " + escapeText(note, false) : ""].filter(Boolean).join("\n\n");
+      const l = block.layout;
+      if (l?.arrow) return l.arrow;
+      if (l?.kind === "divider") return "---";
+      if (block.interaction) {
+        const reading = readingSnapshot(block.interaction)
+          .split("\n")
+          .map((s) => "> " + escapeText(s, false))
+          .join("\n");
+        return block.interaction.version === 2
+          ? reading
+          : [blocksToMarkdown(block.blocks), reading].filter(Boolean).join("\n\n");
+      }
+      const items = block.blocks.map(blockToMarkdown).filter(Boolean);
+      const label = l?.label ? "**" + escapeText(l.label, false) + "**" : "";
+      const segments = l?.segments?.map((s) => s.tone + " " + s.percent + "%").join(" / ");
+      const list = (rows: string[]) =>
+        rows.map((s) => "- " + s.replace(/\n(?!\n|$)/g, "\n  ")).join("\n");
+      let body = items.join("\n\n");
+      if (
+        l?.kind === "flow" &&
+        block.blocks.every(
+          (b) =>
+            b.type === "paragraph" || (b.type === "semantic" && b.layout?.kind === "connector"),
+        )
+      )
+        body = items.join(" ");
+      else if (
+        l &&
+        ["grid", "row", "branch", "metricGroup", "flow"].includes(l.kind) &&
+        items.length > 1
+      )
+        body = list(items);
+      else if (l?.kind === "card" || block.rule === "repeated-figure@1")
+        body = body
+          .split("\n")
+          .map((s) => (s ? "> " + s : ">"))
+          .join("\n");
+      else if (block.kind === "reference" && items.length > 1) body = list(items);
+      else if (block.kind === "grid" && block.rule === "label-score@1" && items.length % 2 === 0)
+        body = list(items.flatMap((s, i) => (i % 2 ? [] : [s + " · " + items[i + 1]])));
+      else if (
+        l &&
+        ["column", "container", "group"].includes(l.kind) &&
+        items.length > 1 &&
+        block.blocks.every(
+          (b) =>
+            b.type === "paragraph" ||
+            b.type === "heading" ||
+            (b.type === "semantic" && b.rule === "component-field@1"),
+        )
+      )
+        body = items.join("  \n");
+      return [label, segments, body].filter(Boolean).join("\n\n");
     }
     case "blockquote": {
       const inner = blocksToMarkdown(block.blocks);
@@ -244,7 +298,9 @@ function blockToMarkdown(block: Block): string {
       const runs = block.code.match(/`+/g) ?? [];
       const longest = runs.reduce((max, run) => Math.max(max, run.length), 0);
       const fence = "`".repeat(Math.max(3, longest + 1));
-      const title = block.title ? ' title="' + block.title.replace(/[\r\n]/g," ").replace(/[\\"]/g,"\\$&") + '"' : "";
+      const title = block.title
+        ? ' title="' + block.title.replace(/[\r\n]/g, " ").replace(/[\\"]/g, "\\$&") + '"'
+        : "";
       return `${fence}${block.lang ?? ""}${title}\n${block.code}\n${fence}`;
     }
     case "math":

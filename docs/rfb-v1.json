@@ -1,0 +1,115 @@
+{
+  "version": "0.10.1",
+  "benchmark": "RFB v1",
+  "provenance": "synthetic",
+  "capturedAt": null,
+  "panel": {
+    "path": "tests/rfb/v1.json",
+    "sha256": "bbb425e95c4dba6b565c66fad17cfff1996b59fb257ecba8ee9c07c3dedcaaab",
+    "provenance": "synthetic",
+    "capturedAt": null
+  },
+  "cases": [
+    {
+      "id": "field",
+      "tokens": 11,
+      "adjacentPairs": 10
+    },
+    {
+      "id": "museum",
+      "tokens": 10,
+      "adjacentPairs": 9
+    },
+    {
+      "id": "research",
+      "tokens": 9,
+      "adjacentPairs": 8
+    },
+    {
+      "id": "plain",
+      "tokens": 6,
+      "adjacentPairs": 5
+    },
+    {
+      "id": "lab",
+      "tokens": 6,
+      "adjacentPairs": 5
+    }
+  ],
+  "definition": "docs/rfb-v1.md",
+  "environment": {
+    "platform": "Windows x64",
+    "node": "26.14.0",
+    "edge": "159.0.4402.78",
+    "visualReviewWidths": [
+      1440,
+      750,
+      390,
+      320
+    ],
+    "e2eWidths": [
+      1366,
+      720,
+      375,
+      320
+    ]
+  },
+  "checks": [
+    {
+      "command": "npm run rfb",
+      "passed": 22,
+      "total": 22
+    },
+    {
+      "command": "npm run test:e2e:built -- --workers=3",
+      "scope": "tests/e2e/rfb.spec.ts",
+      "passed": 20,
+      "total": 20,
+      "byEngine": {
+        "chromium": 5,
+        "firefox": 5,
+        "webkit": 5,
+        "edge": 5
+      }
+    }
+  ],
+  "independentFormatChecks": {
+    "word": {
+      "paragraphs": 28,
+      "tables": 1,
+      "links": 1
+    },
+    "pdf": {
+      "app": 1,
+      "reading": 1
+    },
+    "order": [
+      76,
+      85,
+      92,
+      102,
+      106,
+      114,
+      124,
+      128,
+      130,
+      132,
+      134,
+      138,
+      140,
+      142,
+      144,
+      154,
+      163,
+      187,
+      199
+    ],
+    "checked": 4,
+    "clean": true
+  },
+  "limitations": [
+    "Development panel only",
+    "Simulated viewports",
+    "No independent human or physical device review"
+  ]
+}
