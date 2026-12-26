@@ -1,0 +1,326 @@
+{
+  "provenance": "synthetic",
+  "capturedAt": null,
+  "description": "CFB 7.1 • [expected finding or null, one paragraph, reference columns if recoverable]. No dynamic equivalence asserted.",
+  "dev": [
+    [
+      "GridCollapse",
+      "seed\tage\nelm\t4\noak\t6",
+      2
+    ],
+    [
+      "ChartDegeneration",
+      "Rain\n20 mm\nMist\n13 mm\nSnow\n8 mm",
+      2
+    ],
+    [
+      "TopologyLoss",
+      "Source ↔ Relay\nRelay → Sink",
+      1
+    ],
+    [
+      "HierarchyLoss",
+      "Orchard\n  West\n  South\n    Pond",
+      1
+    ],
+    [
+      "FormulaFragment",
+      "\\frac{7}{3"
+    ],
+    [
+      "InteractiveLoss",
+      "slider [0..6]\noutput = ?"
+    ],
+    [
+      "MediaLoss",
+      "[image unavailable]"
+    ],
+    [
+      "StyleCollapse",
+      "■ Lake 55%\n■ Forest 45%",
+      2
+    ],
+    [
+      "OrderingError",
+      "3 | drum\n1 | bass\n2 | strings"
+    ],
+    [
+      "SemanticFragment",
+      "First:\ncloud\nSecond:\nsun",
+      2
+    ],
+    [
+      null,
+      "alpha\nbeta\ngamma"
+    ],
+    [
+      null,
+      "On the hill\nThe wind is still\nAfter rain"
+    ],
+    [
+      null,
+      "3.14"
+    ],
+    [
+      null,
+      "\\frac{a}{b}"
+    ],
+    [
+      null,
+      "- top\n- bottom"
+    ]
+  ],
+  "validation": [
+    [
+      "LayoutCollapse",
+      "Bus  Stop  Time\nRed  Park  0700\nBlue  Port  1000",
+      3
+    ],
+    [
+      "TopologyLoss",
+      "Disk ⇄ Bus\nBus ⇒ CPU",
+      1
+    ],
+    [
+      "InteractiveLoss",
+      "range [2..10]\nvalue = ?"
+    ],
+    [
+      "FormulaFragment",
+      "\\sqrt{25"
+    ],
+    [
+      "MediaLoss",
+      "[图片缺失]"
+    ],
+    [
+      "ChartDegeneration",
+      "Lily\n12%\nIris\n88%",
+      2
+    ],
+    [
+      null,
+      "fish\nwater\nriver"
+    ],
+    [
+      null,
+      "四季\n春夏\n秋冬"
+    ],
+    [
+      null,
+      "x + y = z"
+    ],
+    [
+      null,
+      "1. one\n2. two"
+    ],
+    [
+      null,
+      "A → B"
+    ]
+  ],
+  "test": [
+    [
+      "GridCollapse",
+      "Site\tBeds\tFree\nHill\t18\t4\nPier\t25\t10",
+      3
+    ],
+    [
+      "GridCollapse",
+      "Hue    Count\nOchre    32\nJade    15\nAmber    23",
+      2
+    ],
+    [
+      "TopologyLoss",
+      "Harbor ↔ Wharf\nWharf → Store\nStore → Shop",
+      1
+    ],
+    [
+      "TopologyLoss",
+      "Field Guide\nObservation route\nIntake ↔ Atlas\nAtlas → Maps | Photos | Notes\nMaps | Photos | Notes → Studio",
+      1
+    ],
+    [
+      "HierarchyLoss",
+      "Festival\n  Stage\n    Lighting\n    Sound\n  Food",
+      1
+    ],
+    [
+      "OrphanLabel",
+      "Wool\n15 kg\nLinen\n20 kg\nSilk\n7 kg",
+      2
+    ],
+    [
+      "ChartDegeneration",
+      "Low\n10%\nMid\n60%\nHigh\n30%",
+      2
+    ],
+    [
+      "StyleCollapse",
+      "■ Cyan 35%\n■ Violet 65%",
+      2
+    ],
+    [
+      "InteractiveLoss",
+      "滑块 [0..240]\n读数 = ?"
+    ],
+    [
+      "MediaLoss",
+      "[attachment missing]"
+    ],
+    [
+      "OrderingError",
+      "2 | Salt\n3 | Oil\n1 | Rice"
+    ],
+    [
+      "FormulaFragment",
+      "\\dfrac{a+b}{c"
+    ],
+    [
+      "SemanticFragment",
+      "North:\nBeacon\nSouth:\nGate\nEast:\nBridge",
+      2
+    ],
+    [
+      "LayoutCollapse",
+      "Day\tFood\nFri\tBean\nSat\tPear",
+      2
+    ],
+    [
+      "ChartDegeneration",
+      "AC\n17 W\nDC\n20 V"
+    ],
+    [
+      "TopologyLoss",
+      "North → East\nWest ↔"
+    ],
+    [
+      "GridCollapse",
+      "A\tB\tC\nx\ty\nm\tn\to"
+    ],
+    [
+      "InteractiveLoss",
+      "knob [1..9]\nresult = ?"
+    ],
+    [
+      null,
+      "雨\n屋檐\n等你"
+    ],
+    [
+      null,
+      "A tiny poem.\nTwo silver birds.\nNight."
+    ],
+    [
+      null,
+      "Red\nRed\nRed\nRed"
+    ],
+    [
+      null,
+      "Mon\nTue\nWed\nThu"
+    ],
+    [
+      null,
+      "March 15\nApril 18"
+    ],
+    [
+      null,
+      "A → B"
+    ],
+    [
+      null,
+      "■ One\n■ Two"
+    ],
+    [
+      null,
+      "x = 2\ny = 3"
+    ],
+    [
+      null,
+      "10%\n20%\n30%"
+    ],
+    [
+      null,
+      "✅ Read\n✅ Write"
+    ],
+    [
+      null,
+      "\\sqrt{x^2+1}"
+    ],
+    [
+      null,
+      "\\dfrac{x}{y}"
+    ],
+    [
+      null,
+      "const x = 4;\nconst y = 6;"
+    ],
+    [
+      null,
+      "1. East\n2. West\n3. North"
+    ],
+    [
+      null,
+      "- row\n  - parent\n  - child"
+    ],
+    [
+      null,
+      "| a | b |\n| --- | --- |\n| 1 | 2 |"
+    ],
+    [
+      null,
+      "$$x^2 + 1$$"
+    ],
+    [
+      null,
+      "[link](https://example.org)"
+    ],
+    [
+      null,
+      "Short: 3\nLong: 4"
+    ],
+    [
+      null,
+      "10:30\n11:15\n12:00"
+    ],
+    [
+      null,
+      "One line of prose, with a 25% chance of rain."
+    ],
+    [
+      null,
+      "we use the word slider without a control"
+    ],
+    [
+      null,
+      "5 kg"
+    ],
+    [
+      null,
+      "- [ ] milk\n- [x] eggs"
+    ],
+    [
+      null,
+      "~~~ts\nA ↔ B\nB → C\n~~~"
+    ],
+    [
+      null,
+      "function f() {\n  return 2;\n}"
+    ],
+    [
+      null,
+      "An ordinary chapter\nA paragraph follows.\nThe end."
+    ],
+    [
+      null,
+      "rose   blue\nsky green"
+    ],
+    [
+      null,
+      "a\nb\nc\nd\ne\nf"
+    ],
+    [
+      null,
+      "Season:\nAutumn"
+    ]
+  ]
+}
