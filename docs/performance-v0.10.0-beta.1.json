@@ -1,0 +1,238 @@
+{
+  "version": "0.10.0-beta.1",
+  "provenance": "synthetic",
+  "commands": [
+    "npm run bench",
+    "npm run bench:browser",
+    "npm run bench:adaptive"
+  ],
+  "jsdom": {
+    "env": {
+      "node": "v26.14.0",
+      "platform": "win32 x64",
+      "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+      "totalMemGB": 22.8,
+      "date": "2026-12-26T13:41:30.250Z"
+    },
+    "rows": [
+      {
+        "format": "markdown",
+        "target": "10 KB",
+        "inputBytes": 14320,
+        "inputChars": 6568,
+        "parseMs": 16.52,
+        "renderMs": 39.2,
+        "totalMs": 55.72,
+        "messages": 1,
+        "blocks": 76,
+        "codeBlocks": 3,
+        "mathCount": 6,
+        "tableCount": 3,
+        "heapDeltaMB": 2.2597732543945312,
+        "renderCounts": {
+          "code": 3,
+          "math": 6
+        }
+      },
+      {
+        "format": "html",
+        "target": "10 KB",
+        "inputBytes": 18843,
+        "inputChars": 9125,
+        "parseMs": 17.83,
+        "renderMs": 12.82,
+        "totalMs": 30.65,
+        "messages": 4,
+        "blocks": 36,
+        "codeBlocks": 2,
+        "mathCount": 4,
+        "tableCount": 2,
+        "heapDeltaMB": 1.107025146484375,
+        "renderCounts": {
+          "code": 2,
+          "math": 4
+        }
+      },
+      {
+        "format": "markdown",
+        "target": "100 KB",
+        "inputBytes": 104887,
+        "inputChars": 48115,
+        "parseMs": 93.49,
+        "renderMs": 114.72,
+        "totalMs": 208.20999999999998,
+        "messages": 1,
+        "blocks": 551,
+        "codeBlocks": 22,
+        "mathCount": 44,
+        "tableCount": 22,
+        "heapDeltaMB": 1.5468673706054688,
+        "renderCounts": {
+          "code": 22,
+          "math": 44
+        }
+      },
+      {
+        "format": "html",
+        "target": "100 KB",
+        "inputBytes": 103511,
+        "inputChars": 50062,
+        "parseMs": 43.87,
+        "renderMs": 61.88,
+        "totalMs": 105.75,
+        "messages": 22,
+        "blocks": 198,
+        "codeBlocks": 11,
+        "mathCount": 22,
+        "tableCount": 11,
+        "heapDeltaMB": 2.3899307250976562,
+        "renderCounts": {
+          "code": 11,
+          "math": 22
+        }
+      },
+      {
+        "format": "markdown",
+        "target": "1 MB",
+        "inputBytes": 1048874,
+        "inputChars": 481262,
+        "parseMs": 1051.8,
+        "renderMs": 1209.35,
+        "totalMs": 2261.1499999999996,
+        "messages": 1,
+        "blocks": 5501,
+        "codeBlocks": 220,
+        "mathCount": 440,
+        "tableCount": 220,
+        "heapDeltaMB": 70.49813079833984,
+        "renderCounts": {
+          "code": 220,
+          "math": 400
+        }
+      },
+      {
+        "format": "html",
+        "target": "1 MB",
+        "inputBytes": 1054313,
+        "inputChars": 510105,
+        "parseMs": 590.65,
+        "renderMs": 426.13,
+        "totalMs": 1016.78,
+        "messages": 224,
+        "blocks": 2016,
+        "codeBlocks": 112,
+        "mathCount": 224,
+        "tableCount": 112,
+        "heapDeltaMB": 18.454925537109375,
+        "renderCounts": {
+          "code": 112,
+          "math": 224
+        }
+      }
+    ]
+  },
+  "browser": {
+    "version": "0.10.0-beta.1",
+    "env": {
+      "date": "2026-12-26T13:41:41.695Z",
+      "browser": "Chromium 161.0.8219.4",
+      "platform": "win32 x64",
+      "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+      "totalMemGB": 22.8,
+      "node": "v26.14.0"
+    },
+    "rows": [
+      {
+        "target": "10 KB",
+        "inputBytes": 14322,
+        "parseMs": 10.2,
+        "renderMs": 6.5,
+        "totalMs": 16.7,
+        "codeHighlighted": 3,
+        "codePlain": 0,
+        "mathRendered": 6,
+        "heapDeltaMB": 0
+      },
+      {
+        "target": "100 KB",
+        "inputBytes": 104889,
+        "parseMs": 54.5,
+        "renderMs": 17.8,
+        "totalMs": 72.3,
+        "codeHighlighted": 22,
+        "codePlain": 0,
+        "mathRendered": 44,
+        "heapDeltaMB": 0
+      },
+      {
+        "target": "1 MB",
+        "inputBytes": 1048876,
+        "parseMs": 489.9,
+        "renderMs": 167,
+        "totalMs": 656.9,
+        "codeHighlighted": 220,
+        "codePlain": 0,
+        "mathRendered": 400,
+        "heapDeltaMB": 0
+      }
+    ]
+  },
+  "scheduler": {
+    "env": {
+      "node": "v26.14.0",
+      "os": "win32",
+      "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+      "memory": 24445165568
+    },
+    "policies": {
+      "always": {
+        "calls": 48,
+        "misses": 0,
+        "wrong": 0
+      },
+      "offline": {
+        "calls": 46,
+        "misses": 1,
+        "wrong": 0
+      },
+      "scheduled": {
+        "calls": 13,
+        "misses": 0,
+        "wrong": 0
+      }
+    },
+    "trials": [
+      {
+        "check": 10,
+        "matches": [
+          25
+        ]
+      },
+      {
+        "check": 11,
+        "matches": []
+      }
+    ],
+    "runs": 1000,
+    "samples": 48000,
+    "durationMs": 3873.007599999999,
+    "heap": [
+      39749960,
+      39942560,
+      39812480,
+      39865064,
+      39873912,
+      40020856,
+      40034360,
+      40000992,
+      40145232,
+      40204320
+    ],
+    "peakKiB": 167364,
+    "p": [
+      0.010099999999511056,
+      0.20969999999942956,
+      0.6887000000006083
+    ]
+  }
+}
