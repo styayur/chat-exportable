@@ -1,5 +1,5 @@
 import type { DiagnosticsCollector } from "./diagnostics";
-import { layout, arrows, type Layout } from "./layout";
+import { layout, arrows, validateLayout, type Layout } from "./layout";
 import { inlineToPlainText } from "./ir";
 import { detectLoss, features, cells, edgePattern, amount, type Finding } from "./perception";
 import type { Block, SemanticBlock } from "./types";
@@ -53,6 +53,7 @@ export interface Options {
   limit?: number;
   signal?: AbortSignal;
   timeoutMs?: number;
+  onStep?: (event: StepEvent) => void;
 }
 const para = (value: string): Block => ({ type: "paragraph", children: [{ type: "text", value }] });
 const shape = (rows: string[][], columns = 1): Structure => ({
@@ -275,6 +276,24 @@ function layered(f: Input, width: number, opts: Options): Proposal | undefined {
     observed: !!opts.connectors,
   };
 }
+function safeTree(b: Block): boolean {
+  if (b.type === "paragraph") return b.children.every((c) => c.type === "text");
+  return (
+    b.type === "semantic" &&
+    !!b.layout &&
+    !!validateLayout(b.layout) &&
+    !b.geometry &&
+    !b.interaction &&
+    b.blocks.every(safeTree)
+  );
+}
+export async function* progressive(original: string, options: Options = {}) {
+  const first = reconstruct(original, { ...options, limit: 1 });
+  yield first;
+  if (!first.trace.includes("budget") || options.limit === 1 || options.limit === 0) return;
+  await new Promise<void>((resolve) => setTimeout(resolve, 0));
+  yield reconstruct(original, options);
+}
 export function reconstruct(original: string, opts: Options = {}): Reconstruction {
   const trace: string[] = [],
     candidates: Candidate[] = [];
@@ -286,6 +305,13 @@ export function reconstruct(original: string, opts: Options = {}): Reconstructio
     candidates,
     truth: { content: "EXACT", layout: "UNRESOLVED", behavior: "STATIC" },
   };
+  const deadline = performance.now() + Math.min(250, Math.max(0, opts.timeoutMs ?? 100));
+  const stop = () =>
+    opts.signal?.aborted ? "cancelled" : performance.now() >= deadline ? "timeout" : "";
+  if (stop()) {
+    trace.push(stop());
+    return result;
+  }
   if (original.length > 8192) {
     trace.push("limit");
     return result;
@@ -336,55 +362,106 @@ export function reconstruct(original: string, opts: Options = {}): Reconstructio
         inferred: true,
       }),
     ]);
+  const max = Math.max(0, Math.min(8, Math.trunc(opts.limit ?? (f.lines.length > 48 ? 2 : 6))));
+  let steps = 0;
   for (const [algorithm, run] of pool) {
-    const p = run();
-    if (!p) {
-      trace.push(algorithm + ":constraint");
-      continue;
+    if (stop()) {
+      trace.push(stop());
+      return result;
     }
-    if (p.shape.rows.some((row) => row.length > 12) || p.shape.rows.flat().length > 192) {
-      trace.push(algorithm + ":size");
-      continue;
+    if (steps++ >= max) {
+      trace.push("budget");
+      break;
     }
-    const block = layout("column", p.body, original, {
-      note: p.inferred
-        ? "Inferred layout / 推断布局"
-        : p.observed
-          ? "Manually supplied structure / 人工标注结构"
-          : "Reconstructed / 已重建",
-    });
-    block.rule = "adaptive-" + algorithm + "@1";
-    const body = p.observed
-      ? p.body.filter((x) => x.type !== "semantic" || !x.layout?.arrow)
-      : p.body;
-    const retention = Number(compact(body.map(visible).join("")) === compact(original));
-    if (!retention) {
-      trace.push(algorithm + ":text");
-      continue;
+    const cost = algorithm === "segmentation" ? f.lines.length * 2 : f.lines.length;
+    try {
+      opts.onStep?.({ algorithm, stage: "propose", cost });
+      if (stop()) {
+        trace.push(stop());
+        return result;
+      }
+      const p = run();
+      if (!p) {
+        trace.push(algorithm + ":constraint");
+        continue;
+      }
+      if (p.shape.rows.some((row) => row.length > 12) || p.shape.rows.flat().length > 192) {
+        trace.push(algorithm + ":size");
+        continue;
+      }
+      opts.onStep?.({ algorithm, stage: "validate", cost });
+      if (stop()) {
+        trace.push(stop());
+        return result;
+      }
+      const block = layout("column", p.body, original, {
+        note: p.inferred
+          ? "Inferred layout / 推断布局"
+          : p.observed
+            ? "Manually supplied structure / 人工标注结构"
+            : "Reconstructed / 已重建",
+      });
+      block.rule = "adaptive-" + algorithm + "@1";
+      const body = p.observed
+        ? p.body.filter((x) => x.type !== "semantic" || !x.layout?.arrow)
+        : p.body;
+      const retention = Number(compact(body.map(visible).join("")) === compact(original));
+      if (!retention) {
+        trace.push(algorithm + ":text");
+        continue;
+      }
+      const safe = Number(safeTree(block));
+      const numeric = Number(
+        p.shape.points.every((point, i) => {
+          const v = amount.exec(p.shape.rows[i].at(-1) ?? "");
+          return v && Number(v[1]) === point.value && (v[2] ?? "") === point.unit;
+        }),
+      );
+      const constraints = Number(
+        p.shape.parents.every((parent, i) => parent < i && parent >= -1) &&
+          p.shape.edges.every((e) => e.from !== e.to),
+      );
+      if (!safe || !numeric || !constraints) {
+        trace.push(algorithm + ":rejected");
+        continue;
+      }
+      const metrics = {
+        retention,
+        structure: algorithm === "rows" ? 0.35 : 1,
+        visual: p.visual,
+        semantic: p.semantic,
+        constraints,
+        numeric,
+        cost: p.body.length / 96,
+        safe,
+        render: Math.min(1, 4 / p.shape.columns),
+      };
+      const score =
+        (retention +
+          2 * metrics.structure +
+          2 * p.visual +
+          2 * p.semantic +
+          metrics.constraints +
+          metrics.numeric +
+          metrics.render -
+          metrics.cost * 0.1) /
+        10;
+      candidates.push({
+        algorithm,
+        shape: p.shape,
+        metrics,
+        score,
+        confidence: p.confidence,
+        block,
+      });
+      trace.push(algorithm + ":valid");
+    } catch {
+      trace.push(algorithm + ":failed");
     }
-    const metrics = {
-      retention,
-      structure: algorithm === "rows" ? 0.35 : 1,
-      visual: p.visual,
-      semantic: p.semantic,
-      constraints: 1,
-      numeric: 1,
-      cost: p.body.length / 96,
-      safe: 1,
-      render: Math.min(1, 4 / p.shape.columns),
-    };
-    const score =
-      (retention +
-        2 * metrics.structure +
-        2 * p.visual +
-        2 * p.semantic +
-        metrics.constraints +
-        metrics.numeric +
-        metrics.render -
-        metrics.cost * 0.1) /
-      10;
-    candidates.push({ algorithm, shape: p.shape, metrics, score, confidence: p.confidence, block });
-    trace.push(algorithm + ":valid");
+  }
+  if (stop()) {
+    trace.push(stop());
+    return result;
   }
   candidates.sort((a, b) => b.score - a.score);
   const best = candidates[0];
@@ -401,10 +478,11 @@ export function reconstruct(original: string, opts: Options = {}): Reconstructio
 export function reconstructBlocks(
   blocks: Block[],
   diagnostics: DiagnosticsCollector,
-  options: Options = {},
+  session = scheduler(),
+  message = 0,
 ) {
   const output: Block[] = [];
-  let inserted = 0;
+
   let budget = 250000,
     count = 0;
   for (let i = 0; i < blocks.length; i++) {
@@ -433,7 +511,15 @@ export function reconstructBlocks(
       output.push(b);
       continue;
     }
-    const r = reconstruct(original, options);
+    const r = session.process(original, message, i);
+    if (!r) {
+      diagnostics.info("reconstruction-limit", "Reconstruction paused / 重建已达上限");
+      return output.concat(blocks.slice(i));
+    }
+    if (r.trace.includes("cancelled") || r.trace.includes("timeout")) {
+      diagnostics.info("reconstruction-limit", "Reconstruction paused / 重建已达上限");
+      return output.concat(blocks.slice(i));
+    }
     if (!r.findings.length) {
       output.push(b);
       continue;
@@ -442,11 +528,11 @@ export function reconstructBlocks(
     if (r.selected) {
       const chosen = r.selected.block;
       const size = r.selected.shape.rows.flat().length * 4 + 12;
-      if (inserted + size > 1024) {
+      if (!session.reserve(size)) {
         diagnostics.info("reconstruction-limit", "Reconstruction paused / 重建已达上限");
         return output.concat(blocks.slice(i));
       }
-      inserted += size;
+
       if (run.length) {
         // Only complete runs of simple text or emphasis can be grouped.
         const source = blocks.slice(i, i + run.length);
@@ -479,4 +565,78 @@ export function reconstructBlocks(
     }
   }
   return output;
+}
+
+export type StepEvent = { algorithm: string; stage: "propose" | "validate"; cost: number };
+export interface RecoveryLog {
+  message: number;
+  block: number;
+  trace: string[];
+  truth: Reconstruction["truth"];
+  confidence: number;
+  types: string[];
+}
+const reports = new WeakMap<object, RecoveryLog[]>();
+export function recoveryLog(doc: object) {
+  return structuredClone(reports.get(doc) ?? []);
+}
+export function publishLog(doc: object, session: ReturnType<typeof scheduler>) {
+  reports.set(doc, session.log);
+}
+export function scheduler(options: Options = {}) {
+  const cache = new Map<string, Reconstruction>();
+  const log: RecoveryLog[] = [];
+  let remaining = 250000,
+    inserted = 0;
+  const timeout = Math.max(0, Math.min(250, options.timeoutMs ?? 100));
+  let elapsed = 0;
+  function process(original: string, message: number, block: number) {
+    const start = performance.now();
+    const previous = cache.get(original);
+    const interrupted = options.signal?.aborted || elapsed >= timeout;
+    if (remaining < original.length || log.length >= 128 || interrupted) {
+      const why = options.signal?.aborted ? "cancelled" : elapsed >= timeout ? "timeout" : "budget";
+      if (log.length < 129)
+        log.push({
+          message,
+          block,
+          trace: [why],
+          truth: { content: "EXACT", layout: "UNRESOLVED", behavior: "STATIC" },
+          types: [],
+          confidence: 0,
+        });
+      return;
+    }
+    remaining -= original.length;
+    const result = previous
+      ? structuredClone(previous)
+      : reconstruct(original, { ...options, timeoutMs: timeout - elapsed });
+    if (previous) result.trace.push("cache");
+    else if (
+      cache.size < 24 &&
+      result.findings.length &&
+      !result.trace.includes("timeout") &&
+      !result.trace.includes("cancelled")
+    )
+      cache.set(original, structuredClone(result));
+    elapsed += performance.now() - start;
+    if (result.findings.length || result.trace.some((x) => x === "cancelled" || x === "timeout"))
+      log.push({
+        message,
+        block,
+        trace: result.trace,
+        truth: result.truth,
+        types: result.findings.map((x) => x.type),
+        confidence: result.selected?.confidence ?? 0,
+      });
+    return result;
+  }
+  return {
+    process,
+    log,
+    reserve(n: number) {
+      inserted += n;
+      return inserted <= 1024;
+    },
+  };
 }

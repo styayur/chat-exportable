@@ -234,6 +234,7 @@
 
             <div id="diagnostics-empty" class="info-empty">尚未解析任何内容。</div>
             <div id="diagnostics-content" hidden>
+              <div id="adaptive-review" class="adaptive-review" hidden></div>
               <dl class="diag-grid" id="diag-grid"></dl>
               <h3 class="info-subtitle" id="diag-parse-title">解析与规范化记录</h3>
               <div class="diag-list" id="diag-parse-list"></div>
@@ -251,6 +252,7 @@
               <span id="offline-result" role="status"></span>
             </div>
             <label><input id="recover-layout" type="checkbox" checked /> <span id="layout-label"></span></label><br />
+            <label><input id="auto-recovery" type="checkbox" checked /> <span id="auto-label">自动重建异常段落</span></label><br />
             <label><input id="clean-tracking" type="checkbox" /> <span id="clean-label"></span></label>
 
             <p class="info-lead" id="about-lead"></p>

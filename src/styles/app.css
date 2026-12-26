@@ -1358,3 +1358,29 @@ dialog.dialog::backdrop {
 #component-fields small{display:block;color:var(--muted)}
 #component-fields select {margin-block:.45rem}
 #component-fields [role=alert]{color:var(--danger)}
+
+.adaptive-review {
+  padding-block: 0.75rem;
+  border-block-end: 1px solid currentColor;
+  overflow-wrap: anywhere;
+}
+.adaptive-review pre {
+  white-space: pre-wrap;
+  max-height: 12rem;
+  overflow: auto;
+  padding: .75rem;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  border-radius: .5rem;
+  font: inherit;
+}
+.adaptive-review select {
+  max-width: 100%;
+  min-height: 2.75rem;
+  margin: .5rem;
+  color: inherit;
+  background: transparent;
+  border-radius: .5rem;
+}
+.adaptive-review .info-actions { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.75rem }
+.adaptive-review details { margin-block: .5rem; }
+.adaptive-review summary { cursor:pointer; }
