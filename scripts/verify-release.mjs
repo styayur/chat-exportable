@@ -207,7 +207,7 @@ async function main() {
         fail("offline calculation or network");
       console.log("Interactive offline", result);
     }
-    if (tag === "v0.9.1") {
+    if (preview || tag === "v0.9.1") {
       await page.goto(
         pathToFileURL(path.join(tempDir, "chat-exportable-" + tag.slice(1) + "-fidelity.html"))
           .href,
@@ -225,7 +225,7 @@ async function main() {
       )
         fail("fidelity recomputation");
     }
-    if (["v0.9.0", "v0.9.1"].includes(tag)) {
+    if (preview || ["v0.9.0", "v0.9.1"].includes(tag)) {
       for (const name of ["layout", "quiz"]) {
         await page.goto(
           pathToFileURL(
