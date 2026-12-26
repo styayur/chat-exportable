@@ -9,7 +9,13 @@ A local-first web renderer and exporter for AI conversations. Copy an AI answer 
 - No ChatGPT private endpoints are called. Pasted content is treated as untrusted input.
 - Portable exports: self-contained offline HTML, standard Markdown, structured JSON, and print-to-PDF.
 
-## v0.7.0 · Empiria
+## v0.8.0 · Universality
+
+Long documents open in a paged working copy. Choose Edit all for the whole source. Preview and export always use the entire document. Plain headings and paragraphs can update locally. Complex syntax uses a complete reparse. Keep rich block IDs when editing and check conflicts against Raw. Use JSON to retain node identity and interaction state.
+
+[Design, migration and limitations](docs/universality.md) · [SDK and batch conversion](docs/sdk.md) · [CFB v4](docs/cfb-v4.md) · [Release notes](docs/releases/v0.8.0.md)
+
+### v0.7.0 · Empiria
 
 Open the [synthetic workbook](tests/fixtures/empiria.md) as a local file. **Edit** opens a working copy. Desktop shows a side-by-side preview. On mobile, switch to Reading. **Raw** shows the captured input for this import. Use Revise on a line to edit a heading, metric or link, or insert a declared parameter. Export uses the current valid revision. Only explicit local saves persist documents.
 
@@ -96,6 +102,7 @@ Other scripts:
 | `v0.3.0` | Dialogue | Multi-turn roles, TOC, full-text search, collapse/copy messages, local sessions, JSON import/export, adapter interface |
 | `v0.4.0` | Portability | Self-contained offline HTML, Markdown/JSON/PDF exports, print styles, PWA offline, cross-browser tests, benchmarks, release verification and online acceptance |
 | `v0.7.0` | Empiria | Editing, source evidence, metric groups and CFB v3 |
+| `v0.8.0` | Universality | Stable IDs, transactions, local preview, SDK, CLI and CFB v4 |
 | `v0.6.0` | Reanimation | Sidebar, formula reconstruction, offline replay and CFB v2 |
 | `v0.5.0` | Veracity | Semantic recovery, math normalization, inspector, tiered offline support and CFB v1 |
 

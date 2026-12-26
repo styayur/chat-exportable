@@ -218,7 +218,7 @@ test.describe("reading tools", () => {
     await page.locator("[data-info-tab='about']").click();
     await page.locator("[data-locale='en']").click();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page.locator("#about-version-value")).toHaveText("0.7.0");
+    await expect(page.locator("#about-version-value")).toHaveText("0.8.0");
     await page.locator("[data-locale='zh']").click();
     await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
     await page.locator("[data-locale='en']").click();

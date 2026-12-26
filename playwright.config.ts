@@ -1,6 +1,6 @@
 import { defineConfig, devices, type Project } from "@playwright/test";
 
-const PORT = 4173;
+const PORT = Number(process.env.CE_E2E_PORT || 4173);
 const BASE_URL = `http://127.0.0.1:${PORT}/chat-exportable/`;
 
 const desktopProjects: Project[] = [
@@ -9,9 +9,13 @@ const desktopProjects: Project[] = [
   { name: "firefox", use: { ...devices["Desktop Firefox"] } },
 ];
 if (process.platform === "win32") {
+  const executablePath = process.env.CE_EDGE_EXECUTABLE;
   desktopProjects.push({
     name: "edge",
-    use: { ...devices["Desktop Edge"], channel: "msedge" },
+    use: {
+      ...devices["Desktop Edge"],
+      ...(executablePath ? { launchOptions: { executablePath } } : { channel: "msedge" }),
+    },
   });
 }
 
@@ -33,7 +37,7 @@ export default defineConfig({
   webServer: {
     command: `npm run preview -- --port ${PORT} --strictPort`,
     url: BASE_URL,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     timeout: 180000,
   },
 });

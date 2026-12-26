@@ -41,3 +41,7 @@ Both HTML paths render the static tree and run assertSafeExportTree. The interac
 ## Optional local sampler preview
 
 The [capture directory](../capture) is a Chromium MV3 developer preview. Load unpacked only if you want to test this mode. Permissions are activeTab, scripting and session storage. No host permissions or content scripts. On an authorized page, keep one supported control visible outside forms, manually adjust it, select a single visible output text node and choose Sample in the popup. Repeat for a second state. Copy the generated fence to the app, then Clear. Browser session storage holds observations by tab until cleared or the browser session ends. Do not select private credentials. The sampler never operates source controls. It supports simple range, switch, checkbox or text-only tab list states, rejects changed document identity and conflicting outputs, and cannot establish that a dynamically replaced control with the same bounds has the same meaning. Review the output before use. No cross-frame, hidden data, account access, private APIs, original JavaScript or automatic sampling. Tests cover the isolated read function and replay on synthetic browser DOM. No packaged extension or platform compatibility claim.
+
+## Interaction IR in 0.8.0
+
+The declaration alias x=r mm binds x to an explicitly declared control r with a matching unit. Use pi or π in expressions. Duplicate declarations, cycles and mismatched observations fail validation. See [the evidence limits](universality.md).

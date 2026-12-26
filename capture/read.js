@@ -7,10 +7,10 @@ export function readState() {
       el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
       r.width > 1 &&
       r.height > 1 &&
-      r.bottom > 0 &&
-      r.top < innerHeight &&
-      r.right > 0 &&
-      r.left < innerWidth
+      r.top >= 0 &&
+      r.bottom <= innerHeight &&
+      r.left >= 0 &&
+      r.right <= innerWidth
     );
   };
   const selection = window.getSelection();
@@ -50,7 +50,7 @@ export function readState() {
       )
         return;
       control.kind = "tabs";
-      control.labels = tabs.map((t) => t.innerText.trim().slice(0, 80));
+      control.labels = tabs.map((t) => (t.textContent ?? "").trim().slice(0, 80));
       control.max = tabs.length - 1;
       at = tabs.findIndex((t) => t.getAttribute("aria-selected") === "true");
     } else if (toggle) {
@@ -81,7 +81,9 @@ export function readState() {
     visible(anchor) &&
     /^https?:$/i.test(anchor.protocol) &&
     !anchor.username &&
-    !anchor.password
+    !anchor.password &&
+    !anchor.search &&
+    !anchor.hash
       ? anchor.href
       : undefined;
   return {

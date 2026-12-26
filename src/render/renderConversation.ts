@@ -1,3 +1,4 @@
+import type { Patch } from "../core/incremental";
 import { chartRows } from "../core/recovery";
 import { createDiagram } from "../core/geometry";
 import { mount } from "../core/interaction/runtime";
@@ -26,7 +27,8 @@ export interface RenderOptions {
   locale: "zh" | "en";
   labels?: Partial<RenderLabels>;
   highlight?: boolean;
-  signal?:AbortSignal;
+  signal?: AbortSignal;
+  patch?: Patch;
   highlighter?: Highlighter;
   mermaidRenderer?: (code: string) => Promise<MermaidResult>;
 }
@@ -42,6 +44,7 @@ interface RenderContext {
   labels: RenderLabels;
   issues: DiagnosticsCollector;
   highlighter: Highlighter | null;
+  highlighted: Map<string, string>;
   baseClass: string;
   headingCounter: number;
   mathRendered: number;
@@ -93,6 +96,7 @@ export async function renderConversationInto(
     labels,
     issues,
     highlighter: null,
+    highlighted: new Map(),
     baseClass: "ce-article",
     headingCounter: 0,
     mathRendered: 0,
@@ -100,6 +104,47 @@ export async function renderConversationInto(
     codeBlocksPlain: 0,
   };
 
+  options.signal?.throwIfAborted();
+  const patch = options.patch;
+  const body = patch && container.querySelector<HTMLElement>(".ce-message-body");
+  const blocks = conversation.messages[0]?.blocks;
+  if (
+    patch &&
+    body &&
+    options.mode === "app" &&
+    conversation.messages.length === 1 &&
+    body.children.length === blocks.length - patch.inserted.length + patch.remove &&
+    blocks.every(
+      (b) =>
+        (b.type === "heading" || b.type === "paragraph") &&
+        b.children.every((n) => n.type === "text"),
+    )
+  ) {
+    const fragment = renderBlocks(doc, patch.inserted, ctx, []);
+    for (let n = 0; n < patch.remove; n++) body.children[patch.start].remove();
+    body.insertBefore(fragment, body.children[patch.start] ?? null);
+    let count = 0;
+    for (const h of body.querySelectorAll<HTMLElement>(".ce-heading")) {
+      const id = "ce-h-" + ++count;
+      if (h.id !== id) {
+        h.id = id;
+        h.dataset.ceHeading = String(count);
+      }
+    }
+    const renderMs = now() - start;
+    return {
+      timings: {
+        renderMs,
+        totalMs: renderMs,
+        codeBlocksHighlighted: 0,
+        codeBlocksPlain: 0,
+        mermaidRendered: 0,
+        mermaidFailed: 0,
+        mathRendered: 0,
+      },
+      issues,
+    };
+  }
   if (options.highlight !== false && conversation.stats.codeBlockCount) {
     try {
       ctx.highlighter = options.highlighter ?? (await getHighlighter());
@@ -140,6 +185,7 @@ export async function renderConversationInto(
     options.signal?.throwIfAborted();
     try {
       const result = await mermaidRenderer(task.code);
+      options.signal?.throwIfAborted();
       if (!result.ok) {
         mermaidFailed += 1;
         issues.warn(
@@ -166,6 +212,7 @@ export async function renderConversationInto(
       task.figure.dataset.ceMermaidState = "ready";
       mermaidRendered += 1;
     } catch (error) {
+      options.signal?.throwIfAborted();
       mermaidFailed += 1;
       issues.warn(
         "mermaid-render-failed",
@@ -380,12 +427,12 @@ function renderBlock(
         }
       }
       const body = renderBlocks(doc, block.blocks, ctx, mermaidTasks);
-      if(block.rule==="metric-lines@1")box.classList.add("ce-observations");
-      if(block.kind==="reference" && block.rule==="source-list@1" && body.firstChild){
-        const details=make(doc,"details");
-        const summary=make(doc,"summary");
+      if (block.rule === "metric-lines@1") box.classList.add("ce-observations");
+      if (block.kind === "reference" && block.rule === "source-list@1" && body.firstChild) {
+        const details = make(doc, "details");
+        const summary = make(doc, "summary");
         summary.append(body.firstChild);
-        details.append(summary,body);
+        details.append(summary, body);
         box.append(details);
       } else if (block.kind === "details" && body.firstChild) {
         const details = make(doc, "details");
@@ -649,7 +696,10 @@ function renderCode(
   if (block.highlight !== false && ctx.highlighter && lang) {
     try {
       if (ctx.highlighter.supports(lang)) {
-        highlighted = ctx.highlighter.highlight(block.code, lang);
+        const key = lang + "\0" + block.code;
+        highlighted = ctx.highlighted.get(key) ?? ctx.highlighter.highlight(block.code, lang);
+        if (highlighted && highlighted.length <= 100000 && ctx.highlighted.size < 64)
+          ctx.highlighted.set(key, highlighted);
       }
     } catch (error) {
       ctx.issues.warn(

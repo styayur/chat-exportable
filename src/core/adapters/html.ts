@@ -45,7 +45,9 @@ export function parseHtmlDocument(html: string): Document {
   const doc = parser.parseFromString(html, "text/html");
   const stack: [Element, number][] = [[doc.documentElement, 0]];
   while (stack.length) {
-    const [el, depth] = stack.pop()!;
+    const pair=stack.pop();
+    if(!pair)break;
+    const [el,depth]=pair;
     if (depth > LIMITS.maxDomDepth)
       throw new InputLimitError("nesting-limit", "HTML nesting limit");
     for (let child = el.firstElementChild; child; child = child.nextElementSibling)

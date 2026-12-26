@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.0 · Universality
+
+- Added document-scoped identities, provenance, guarded transactions, undo and redo, and a compatible JSON identity extension.
+- Indexed raw structure during import. Generalized source labels and complementary metrics. Added explicit role hints, parameter aliases and pi.
+- Added incremental Markdown editing for isolated text, paged textarea input, composition handling and per-render code reuse.
+- Added an ESM SDK with a headless CLI, an optional scoped Chromium sampler preview, CFB v4 and machine-checked benchmark counts.
+- Documented offline behavior, limitations and the private/public split of CFB v3 in [the release notes](docs/releases/v0.8.0.md).
+
+
 ## [0.7.0](docs/releases/v0.7.0.md) · Empiria
 
 - In-memory editor with desktop preview, source comparison, undo and line-level corrections.

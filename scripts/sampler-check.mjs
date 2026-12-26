@@ -1,3 +1,4 @@
+import { readScope } from "../capture/scope.js";
 import { chromium } from "@playwright/test";
 import assert from "node:assert/strict";
 import { readState, record } from "../capture/read.js";
@@ -10,6 +11,16 @@ try {
   await source.setContent(
     '<section><input type="range" min="0" max="1" step="1" value="1"><input type="checkbox"><a href="https://example.org/data">Visible output</a></section>',
   );
+  const scoped = await browser.newPage();
+  await scoped.setContent(
+    '<article data-message-author-role="assistant"><h2>Visible</h2><p hidden>private</p><form>private</form><input type="password" value="private"><figure><a href="https://example.org/?token=private">Chart</a><svg width="40" height="40"><circle cx="10" cy="10" r="5"/></svg></figure></article>',
+  );
+  await scoped.evaluate(() => getSelection().selectAllChildren(document.querySelector("a")));
+  for (const mode of ["reply", "chart", "thread"]) {
+    const value = await scoped.evaluate(readScope, mode);
+    assert(value.includes("Chart") && value.includes("circle") && !value.includes("private"));
+  }
+  await scoped.close();
   let group;
   for (const checked of [false, true]) {
     await source.evaluate((v) => {

@@ -15,6 +15,14 @@ const text = readFileSync("tests/fixtures/empiria.md", "utf8");
 try {
   for (const [id, width, data] of [
     ["desktop", 1380, text],
+    ...[7, 64].map((n) => [
+      "plain-" + n,
+      1300,
+      Array.from(
+        { length: n },
+        (_, i) => "## Section " + i + "\n\n" + "Some local text ".repeat(100),
+      ).join("\n\n"),
+    ]),
     ["mobile", 390, text],
     ["compact", 320, text],
     [
@@ -87,7 +95,7 @@ try {
         const observer = new MutationObserver(() => {
           count++;
         });
-        observer.observe(article, { childList: true });
+        observer.observe(article, { childList: true, subtree: true });
         input.setSelectionRange(0, 0);
         for (const char of ["#", " ", "v", String(i), "\n", "\n"]) {
           input.setRangeText(char, input.selectionStart, input.selectionEnd, "end");
@@ -102,7 +110,17 @@ try {
           await new Promise((resolve) => requestAnimationFrame(resolve));
         }
         observer.disconnect();
-        updates.push({ events, settled: performance.now() - start, count });
+        const settled = performance.now() - start;
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        updates.push({
+          events,
+          settled,
+          paint: performance.now() - start,
+          count,
+          path: article.dataset.ceUpdate ?? "full",
+          compute: Number(article.dataset.ceParseMs),
+          render: Number(article.dataset.ceRenderMs),
+        });
       }
       return updates;
     });

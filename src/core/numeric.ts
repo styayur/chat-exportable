@@ -122,3 +122,41 @@ export function metricLine(line: string) {
     if (quantity) return { label: prefix[2].trim(), quantity };
   }
 }
+
+// Weak labels identify an entity, never a URL or a particular publication.
+export function sourceLabel(text: string) {
+  if (
+    !text ||
+    text.length > 80 ||
+    !/^[\p{L}][\p{L}\p{M}\d .&'’()-]*(?:\s*\+\s*\d{1,3})?$/u.test(text)
+  )
+    return false;
+  return (
+    (/\+\s*[1-9]\d{0,2}$/.test(text) && (text.match(/\p{L}/gu)?.length ?? 0) >= 3) ||
+    /(?:统计局|研究院|出版社|日报|周刊|通讯社|科学院|大学学报|新聞|通信社| (?:Academic|Press|Journal|News|Institute|University|Research|Times|Gazette|Review|Presse|Universität))$/i.test(
+      text,
+    )
+  );
+}
+export function complementary(a: string, b: string) {
+  const keys = (s: string) =>
+    /^(真|假|正确|错误|成功|失败|已|未|true |false |valid |invalid |accepted |rejected )(.+)$/i.exec(
+      s.trim().toLowerCase(),
+    );
+  const x = keys(a),
+    y = keys(b);
+  return (
+    !!x &&
+    !!y &&
+    x[2] === y[2] &&
+    [
+      ["真", "假"],
+      ["正确", "错误"],
+      ["成功", "失败"],
+      ["已", "未"],
+      ["true ", "false "],
+      ["valid ", "invalid "],
+      ["accepted ", "rejected "],
+    ].some((pair) => x[1] !== y[1] && pair.includes(x[1]) && pair.includes(y[1]))
+  );
+}

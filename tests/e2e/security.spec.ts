@@ -12,15 +12,21 @@ const PNG_1X1 = Buffer.from(
 test.describe("untrusted paste input", () => {
   test("malicious HTML paste executes no script and triggers no external requests", async ({
     page,
+    baseURL,
   }) => {
+    if (!baseURL) throw Error("Missing test server URL");
+    const origin = new URL(baseURL).origin;
     const externalRequests: string[] = [];
     page.on("request", (request) => {
       const url = request.url();
-      if (/^https?:\/\//i.test(url) && !url.startsWith("http://127.0.0.1:4173/")) {
+      if (/^https?:\/\//i.test(url) && new URL(url).origin !== origin) {
         externalRequests.push(url);
       }
     });
-    await page.route(/^https?:\/\/(?!127\.0\.0\.1:4173\/)/, (route) => route.abort());
+    await page.route(
+      (url) => /^https?:$/.test(url.protocol) && url.origin !== origin,
+      (route) => route.abort(),
+    );
     await page.goto("/");
     await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute(
       "content",
@@ -67,7 +73,7 @@ test.describe("untrusted paste input", () => {
       };
     });
 
-    expect(probe.url).toContain("http://127.0.0.1:4173/chat-exportable/");
+    expect(probe.url).toBe(origin+"/chat-exportable/");
     expect(probe.docLocationType).toBe("object");
     expect(probe.pwned).toBeUndefined();
     expect(probe.clobbered).toBeUndefined();

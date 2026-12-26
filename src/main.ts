@@ -43,10 +43,11 @@ async function setupServiceWorker(): Promise<void> {
 async function prepareOffline(): Promise<void> {
   const urls: string[] = await (await fetch(import.meta.env.BASE_URL + "offline.json")).json();
   if (!urls.every((u) => /^assets\/[\w.-]+$/.test(u))) return;
-  const cache = await caches.open("ce-assets-v7");
-  const button = document.querySelector<HTMLButtonElement>("#offline-all")!;
-  const result = document.querySelector<HTMLElement>("#offline-result")!;
-  async function fill(full: boolean) {
+  const cache = await caches.open("ce-assets-v8");
+  const button = document.querySelector<HTMLButtonElement>("#offline-all");
+  const result = document.querySelector<HTMLElement>("#offline-result");
+  if (!button || !result) return;
+  const fill = async (full: boolean) => {
     const present = new Set((await cache.keys()).map((r) => r.url));
     const missing = urls.filter((u) => !present.has(new URL(u, document.baseURI).href));
     const queue = full
@@ -72,7 +73,7 @@ async function prepareOffline(): Promise<void> {
           : "下载未完成，请联网重试";
     }
     button.disabled = false;
-  }
+  };
   button.addEventListener("click", () => void fill(true));
   await fill(false);
 }

@@ -1,0 +1,12 @@
+{
+  "provenance": "synthetic",
+  "capturedAt": null,
+  "cases": [
+    ["温度：−7.50℃\n\n重量：8吨", [["温度",-7.5,"℃"],["重量",8,"吨"]]],
+    ["Durée: 6.2 ms\n\nTaille: 112 mm", [["Durée",6.2,"ms"],["Taille",112,"mm"]]],
+    ["Δv: 1.1e-3 m/s\n\n距離：50 km", [["Δv",0.0011,"m/s"],["距離",50,"km"]]],
+    ["# 2023\n\nv1.4.5\n\n## 4.3", []]
+  ],
+  "sources": [["北海道新聞",0],["Verlag Presse+7",7],["教学笔记",null],["A + B",null]],
+  "turns": [["<user-query>一</user-query><model-response>二</model-response>",["user","assistant"]],["<section data-role='model'>Antwort</section>",["assistant"]],["<section data-role='x'>a</section><p>extra</p>",["unknown"]]]
+}

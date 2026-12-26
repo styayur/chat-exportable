@@ -1,5 +1,6 @@
+import { identity, validateIdentity, type Identity } from "../identity";
 import { validateModel } from "../interaction/runtime";
-import {analyze} from "../evidence";
+import { analyze } from "../evidence";
 import { walkBlocks } from "../ir";
 import { createDiagram } from "../geometry";
 import { semanticKinds, type SemanticBlock } from "../types";
@@ -29,7 +30,8 @@ export interface ExportedSource {
 }
 
 export interface ExportedConversation {
-  analysis?:ReturnType<typeof analyze>;
+  identity?: Identity;
+  analysis?: ReturnType<typeof analyze>;
   irVersion: 1;
   title: string;
   source: ExportedSource;
@@ -64,7 +66,8 @@ export function buildConversationExport(
     conversation: {
       irVersion: 1,
       title: conversation.title,
-      analysis:analyze(conversation),
+      analysis: analyze(conversation),
+      identity: identity(conversation),
       source: {
         format: conversation.source.format,
         adapter: conversation.source.adapter,
@@ -383,6 +386,7 @@ function validateDiagnostics(value: unknown, path: string): Diagnostic[] {
 }
 
 export function parseConversationJson(text: string): ConversationExport {
+  if(text.length>LIMITS.maxTextChars)throw new InputLimitError("input-too-large","JSON character limit");
   let raw: unknown;
   try {
     raw = JSON.parse(text);
@@ -397,7 +401,9 @@ export function parseConversationJson(text: string): ConversationExport {
   // Bound recursive validation before descending into untrusted objects.
   const pending: [unknown, number][] = [[raw, 0]];
   while (pending.length) {
-    const [item, depth] = pending.pop()!;
+    const pair=pending.pop();
+    if(!pair)break;
+    const [item,depth]=pair;
     if (depth > LIMITS.maxDomDepth)
       throw new InputLimitError("nesting-limit", "JSON nesting limit");
     if (item && typeof item === "object") {
@@ -415,12 +421,27 @@ export function parseConversationJson(text: string): ConversationExport {
   const messages = expectArray(conv.messages, "$.conversation.messages").map((message, index) =>
     validateMessage(message, `$.conversation.messages[${index}]`),
   );
+  let mapped: Identity | undefined;
+  const diagnostics = validateDiagnostics(conv.diagnostics, "$.conversation.diagnostics");
+  if (conv.identity !== undefined)
+    try {
+      mapped = validateIdentity(conv.identity, messages);
+    } catch (error) {
+      if (!(error instanceof InputLimitError) || error.code !== "identity-shape") throw error;
+      diagnostics.push({
+        code: "identity-reset",
+        severity: "warning",
+        count: 1,
+        message: "Stale identity table discarded / 节点结构已变化，旧映射失效",
+      });
+    }
   return {
     format: "chat-exportable/conversation",
     schemaVersion: raw.schemaVersion,
     exportedAt,
     conversation: {
       irVersion: 1,
+      ...(mapped ? { identity: mapped } : {}),
       title: expectString(conv.title, "$.conversation.title"),
       source: {
         format: format as SourceInfo["format"],
@@ -433,7 +454,7 @@ export function parseConversationJson(text: string): ConversationExport {
       },
       messages,
       stats: validateStats(conv.stats, "$.conversation.stats"),
-      diagnostics: validateDiagnostics(conv.diagnostics, "$.conversation.diagnostics"),
+      diagnostics,
       createdAt: expectString(conv.createdAt, "$.conversation.createdAt"),
     },
   };

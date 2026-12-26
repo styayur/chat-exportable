@@ -12,3 +12,4 @@ Thumbs.db
 acceptance-tmp/
 release-assets/
 .tmp-*
+sdk-dist/

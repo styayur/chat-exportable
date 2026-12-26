@@ -161,7 +161,9 @@ export function compile(m: Model) {
     if (!pending.has(id) || order.has(id)) return;
     if (visiting.has(id)) throw Error("Cyclic dependency / 循环依赖");
     visiting.add(id);
-    order.set(id, parse(pending.get(id)!, 0));
+    const expression = pending.get(id);
+    check(expression !== undefined);
+    order.set(id, parse(expression, 0));
     visiting.delete(id);
   }
   function parse(x: Expr, depth: number): Read {
@@ -172,7 +174,7 @@ export function compile(m: Model) {
     }
     if (typeof x === "string") {
       resolve(x);
-      return (values) => values.get(x)!;
+      return (values) => finite(values.get(x) ?? NaN);
     }
     check(Array.isArray(x));
     const op = x[0],
@@ -243,10 +245,13 @@ function graph(
     p.setAttribute("stroke-width", "1.6");
     svg.append(p);
   }
-  const { kind, keys } = m.view!;
-  const nums = keys.map((k) => values.get(k)!);
+  check(m.view);
+  const { kind, keys } = m.view;
+  const nums = keys.map((k) => finite(values.get(k) ?? NaN));
   if (kind === "curve") {
-    const c = m.controls.find((c) => c.id === keys[0])!;
+    const control = m.controls.find((c) => c.id === keys[0]);
+    check(control);
+    const c = control;
     // Subdivide only curved intervals. Leave unresolved jumps and undefined regions open.
     const samples: [number, number][] = [];
     function sample(t: number) {

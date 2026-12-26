@@ -10,7 +10,8 @@ import {
 import type { ParsedMessage } from "./types";
 
 const ROLE_NODE_SELECTOR = "[data-message-author-role]";
-const TURN_SELECTOR = 'article[data-testid^="conversation-turn-"], [data-testid^="conversation-turn-"]';
+const TURN_SELECTOR =
+  'article[data-testid^="conversation-turn-"], [data-testid^="conversation-turn-"]';
 
 export function hasChatGptMarkers(html: string): boolean {
   return (
@@ -36,9 +37,9 @@ function normalizeText(value: string | null | undefined): string {
 
 function topmost(elements: Element[]): Element[] {
   const candidates = new Set(elements);
-  return elements.filter(el=>{
-    for(let parent=el.parentElement;parent;parent=parent.parentElement){
-      if(candidates.has(parent))return false;
+  return elements.filter((el) => {
+    for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+      if (candidates.has(parent)) return false;
     }
     return true;
   });
@@ -89,8 +90,11 @@ function detectTurnRole(turn: Element): { role: Role; root: Element } {
   return { role: "unknown", root: turn };
 }
 
-export function parseChatGptHtml(html: string, diagnostics: DiagnosticsCollector): ParsedMessage[] {
-  const doc = parseHtmlDocument(html);
+export function parseChatGptHtml(
+  html: string,
+  diagnostics: DiagnosticsCollector,
+  doc = parseHtmlDocument(html),
+): ParsedMessage[] {
   expandPreWrappedText(doc.body, doc);
   const state = createHtmlState(diagnostics, doc);
   const out: ParsedMessage[] = [];
@@ -104,9 +108,9 @@ export function parseChatGptHtml(html: string, diagnostics: DiagnosticsCollector
       const root = contentRootForRole(role, el);
       const blocks = blocksFromHtmlElement(root, state, 0);
       if (!blocks.length) {
-        const missing="消息有角色标记，但未提供可显示的内容。";
-        diagnostics.warn("empty-message",missing);
-        blocks.push(group("snapshot",[],"explicit-role","data-message-author-role",missing));
+        const missing = "消息有角色标记，但未提供可显示的内容。";
+        diagnostics.warn("empty-message", missing);
+        blocks.push(group("snapshot", [], "explicit-role", "data-message-author-role", missing));
       }
       out.push({
         role,
@@ -157,8 +161,26 @@ export function parseChatGptHtml(html: string, diagnostics: DiagnosticsCollector
   return out;
 }
 
-export function parseGenericHtml(html: string, diagnostics: DiagnosticsCollector): ParsedMessage[] {
-  const doc = parseHtmlDocument(html);
+export function parseExplicitTurns(
+  doc: Document,
+  diagnostics: DiagnosticsCollector,
+  turns: { root: Element; role: Role }[],
+): ParsedMessage[] {
+  const state = createHtmlState(diagnostics, doc);
+  const result = turns.map(({ root, role }) => ({
+    role,
+    blocks: blocksFromHtmlElement(root, state, 0),
+  }));
+  if (result.some((t) => !t.blocks.length)) return [];
+  diagnostics.info("explicit-turns", "Explicit message boundaries / 按显式角色划分消息");
+  return result;
+}
+
+export function parseGenericHtml(
+  html: string,
+  diagnostics: DiagnosticsCollector,
+  doc = parseHtmlDocument(html),
+): ParsedMessage[] {
   expandPreWrappedText(doc.body, doc);
   const state = createHtmlState(diagnostics, doc);
   const blocks = blocksFromHtmlElement(doc.body, state, 0);

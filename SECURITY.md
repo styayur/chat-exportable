@@ -58,3 +58,7 @@ Implemented controls include:
 See [docs/security-privacy.md](./docs/security-privacy.md) for the Chinese-language threat model and acceptance evidence pointers.
 
 Interactive HTML permits one nonce-authorized local reader. Untrusted data stays in DOM attributes, passes the bounded validator on load and cannot provide script source. See [runtime limits](docs/reanimation.md).
+
+## 0.8.0
+
+Please include the input channel, schema and smallest synthetic reproduction for identity, editing, CLI or sampler reports. Do not post real clipboard contents or private reports. See [security and privacy](docs/security-privacy.md).

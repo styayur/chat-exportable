@@ -45,3 +45,7 @@
 ## 交互 HTML
 
 两种 HTML 均先审计静态树。交互模式将模型作为 DOM 数据属性写入，仅允许带随机 nonce 的内置脚本。禁止网络连接、动态代码、外部子资源和表单提交。重新打开时再次验证模型。采集预览仅在手动授权后读取单一控件与选中的可见文本。会话内暂存样本，请在复制后清除。[边界与限制](reanimation.md)
+
+## New local boundaries
+
+The CLI accepts explicit local files, refuses to overwrite outputs and never follows document links. Run it on trusted local paths. Generated reports contain document data. The optional Chromium sampler is [experimental](../capture/README.md). Source addresses and imported identity labels are untrusted metadata. History and raw clipboard contents are omitted from the portable identity table. A separate literature experiment accepts metadata supplied by callers. It makes no network call.
