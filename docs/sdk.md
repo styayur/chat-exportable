@@ -40,3 +40,5 @@ await writeFile("exercise.html", (await exportHTML(doc,{interactive:true})).html
 ~~~
 
 For batch conversion use npx chat-exportable --format archive --out archives one.json two.html. For an independent text reading use node node_modules/chat-exportable/reader.mjs saved.json. The example operates on the synthetic release sample.
+
+See [Reconstruction IR](reconstruction.md) for reconstruct, scoped truth, candidate inspection and parse options.

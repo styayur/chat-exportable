@@ -1,3 +1,4 @@
+import {reconstructBlocks, type Options} from "./reconstruction"
 import { perceive } from "./perception";
 import { plainFlows } from "./layout";
 import { restoreIdentity } from "./identity";
@@ -73,7 +74,7 @@ function tryParseJsonImport(text: string): ConversationExport | null {
 
 export function buildConversation(
   input: RawClipboardInput,
-  options: { recoverLayout?: boolean } = {},
+  options: { recoverLayout?: boolean; reconstruction?:Options|false } = {},
 ): ParseResult {
   const html = typeof input.html === "string" ? input.html : "";
   const text = typeof input.text === "string" ? input.text : "";
@@ -215,6 +216,7 @@ export function buildConversation(
       item.blocks = recoverMath(item.blocks, parsed.length === 1 ? text : "", diagnostics);
     if (candidates) item.blocks = recoverInteractions(item.blocks, diagnostics);
     if (options.recoverLayout !== false) {
+      if(options.reconstruction!==false) item.blocks=reconstructBlocks(item.blocks,diagnostics,options.reconstruction)
       if (!html && /[↓↑←→↔↕⇣⇢⇒⇓]/.test(text)) item.blocks = plainFlows(item.blocks, diagnostics);
       item.blocks = recover(item.blocks, diagnostics);
     }
