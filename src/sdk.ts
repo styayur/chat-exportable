@@ -4,7 +4,11 @@ import { parseConversationJson } from "./core/serialize/toJson";
 import type { RawInput } from "./core/types";
 export type * from "./core/types";
 export type { Model, Control, Expr } from "./core/interaction/runtime";
-export { analyze, sections, originalEvidence, sourceIndex } from "./core/evidence";
+import { originalEvidence as evidenceIndex } from "./core/evidence";
+export { analyze, sections, sourceIndex, captureSHA256, capturedInput } from "./core/evidence";
+export function originalEvidence(doc: Parameters<typeof evidenceIndex>[0]) {
+  return structuredClone(evidenceIndex(doc));
+}
 export { adapters, type AdapterContract } from "./core/adapters/contract";
 export { identity, nodeEntries, type Identity } from "./core/identity";
 export { applyTransaction, createHistory, EditConflict, type Step } from "./core/transaction";

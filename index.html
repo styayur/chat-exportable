@@ -180,6 +180,7 @@
               </div>
               <button type="button" class="button button--quiet button--small" id="btn-copy-raw">复制当前原文</button>
             </div>
+            <output id="raw-digest"></output>
             <pre class="raw-pre" id="raw-text" role="tabpanel" aria-labelledby="raw-tab-text" tabindex="0"></pre>
             <pre class="raw-pre raw-pre--html" id="raw-html" role="tabpanel" aria-labelledby="raw-tab-html" tabindex="0" hidden></pre>
           </div>
@@ -252,6 +253,7 @@
               <span id="offline-result" role="status"></span>
             </div>
             <label><input id="recover-layout" type="checkbox" checked /> <span id="layout-label"></span></label><br />
+            <label><input id="product-trial" type="checkbox" /> <span id="trial-label"></span></label><br />
             <label><input id="auto-recovery" type="checkbox" checked /> <span id="auto-label">自动重建异常段落</span></label><br />
             <label><input id="clean-tracking" type="checkbox" /> <span id="clean-label"></span></label>
 

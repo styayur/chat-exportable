@@ -1,3 +1,4 @@
+import { restoredSession } from "../core/evidence";
 import { buildConversation } from "../core/conversation";
 import { LIMITS } from "../core/limits";
 import { conversationToPlainText } from "../core/ir";
@@ -149,8 +150,9 @@ export function restoreSession(session: SavedSession): RestoreResult {
         : conversationToPlainText(conversation);
     conversation.source = {
       ...conversation.source,
-      raw: { html: "", text: rawText },
+      raw: Object.freeze({ html: "", text: rawText }),
     };
+    restoredSession(conversation);
     return { ok: true, result, rawHtmlMissing: true };
   } catch {
     return { ok: false, reason: "invalid" };

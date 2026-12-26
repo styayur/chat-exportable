@@ -144,6 +144,7 @@ async function main() {
   const performance = await readFile("docs/performance-" + tag + ".json");
   if (JSON.parse(performance.toString()).version !== version) throw Error("Performance report version");
   await asset("performance.json", performance);
+  await asset("cfb-v7-blind.json", await readFile("docs/cfb-v7-blind.json"));
   await asset("cfb-v7.json", await readFile("docs/cfb-v7.json"));
   const files = (await readdir(OUT_DIR)).filter((name) => name !== "SHA256SUMS.txt").sort();
   const lines = [];

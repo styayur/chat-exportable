@@ -100,8 +100,11 @@ export function sourceIndex(raw: RawInput, doc?: Document, elements?: Map<number
   return { nodes, spans, truncated };
 }
 
+// Tied to the source index, which is shared across revisions but never serialized.
+const captures = new WeakMap<object, Readonly<RawInput> | null>();
 const evidence = new WeakMap<Conversation, ReturnType<typeof sourceIndex>>();
 export function attachEvidence(doc: Conversation, index: ReturnType<typeof sourceIndex>) {
+  if (!captures.has(index)) captures.set(index, Object.freeze({...doc.source.raw}));
   evidence.set(doc, index);
 }
 export function originalEvidence(doc: Conversation) {
@@ -331,4 +334,21 @@ export function analyze(doc: Conversation, source?: ReturnType<typeof sourceInde
   const chapters = sections(doc);
   for (const chapter of chapters) edge(chapter.parent ?? "document", chapter.id, "section");
   return { metrics, references, chapters, edges, anchors };
+}
+
+export function restoredSession(doc: Conversation) {
+  // No original capture exists for local records, even when a plain-text copy survived.
+  const index = sourceIndex(doc.source.raw);
+  captures.set(index,null);
+  attachEvidence(doc,index);
+}
+export function capturedInput(doc: Conversation) {
+  return captures.get(originalEvidence(doc)) ?? null;
+}
+export async function captureSHA256(doc: Conversation) {
+  const raw = capturedInput(doc);
+  if (!raw) return null;
+  const encoded = new TextEncoder().encode(JSON.stringify([raw.html,raw.text]));
+  const digest = await crypto.subtle.digest("SHA-256",encoded);
+  return Array.from(new Uint8Array(digest), b=>b.toString(16).padStart(2,"0")).join("");
 }

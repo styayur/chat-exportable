@@ -74,7 +74,7 @@ function tryParseJsonImport(text: string): ConversationExport | null {
 
 export function buildConversation(
   input: RawClipboardInput,
-  options: { recoverLayout?: boolean; reconstruction?:Options|false } = {},
+  options: { recoverLayout?: boolean; productTrial?: boolean; reconstruction?:Options|false } = {},
 ): ParseResult {
   const html = typeof input.html === "string" ? input.html : "";
   const text = typeof input.text === "string" ? input.text : "";
@@ -124,13 +124,14 @@ export function buildConversation(
         htmlChars: 0,
         textChars: text.length,
         extractedAt: jsonImport.exportedAt || jsonImport.conversation.createdAt,
-        raw: { html: "", text },
+        raw: Object.freeze({ html: "", text }),
       },
       messages,
       stats,
       diagnostics: [...jsonImport.conversation.diagnostics, ...diagnostics.list()],
       createdAt: jsonImport.conversation.createdAt,
     };
+    attachEvidence(conversation, sourceIndex(conversation.source.raw));
     if (jsonImport.conversation.identity)
       try {
         restoreIdentity(conversation, jsonImport.conversation.identity);
@@ -212,12 +213,25 @@ export function buildConversation(
     detection.format.startsWith("html") &&
     (html.includes("\\") || html.includes("$") || text.includes("\\"));
   const session=scheduler(options.reconstruction||{})
-  for (const [message,item] of parsed.entries()) {
+  for (const item of parsed) {
     if (mathCandidates)
       item.blocks = recoverMath(item.blocks, parsed.length === 1 ? text : "", diagnostics);
-    if (candidates) item.blocks = recoverInteractions(item.blocks, diagnostics);
-    if (options.recoverLayout !== false) {
-      if(options.reconstruction!==false) item.blocks=reconstructBlocks(item.blocks,diagnostics,session,message)
+    if (candidates) item.blocks = recoverInteractions(item.blocks, diagnostics, options.productTrial === true);
+  }
+  if (options.recoverLayout !== false) {
+    if (options.reconstruction !== false) {
+      const staged = new DiagnosticsCollector();
+      const plans = parsed.map((item,message) => session.interrupted ? item.blocks :
+        reconstructBlocks(item.blocks,staged,session,message));
+      if (session.interrupted) {
+        session.rollback();
+        diagnostics.warn("reconstruction-interrupted","Reconstruction interrupted. No proposals applied / 重建中断，未应用候选");
+      } else {
+        diagnostics.merge(staged.list());
+        parsed.forEach((item,i)=>{item.blocks=plans[i];});
+      }
+    }
+    for (const item of parsed) {
       if (!html && /[↓↑←→↔↕⇣⇢⇒⇓]/.test(text)) item.blocks = plainFlows(item.blocks, diagnostics);
       item.blocks = recover(item.blocks, diagnostics);
     }
@@ -249,7 +263,7 @@ export function buildConversation(
       htmlChars: html.length,
       textChars: text.length,
       extractedAt: createdAt,
-      raw: { html, text },
+      raw: Object.freeze({ html, text }),
     },
     messages,
     stats,

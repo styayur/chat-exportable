@@ -120,7 +120,17 @@ export function detectLoss(text: string, registry = detectors): Finding[] {
   )
     return [];
   const lines = text.split("\n");
-  if (lines.length > 96 || lines.some((s) => s.length > 512 || !s.trim())) return [];
+  if (lines.some((s) => s.length > 512 || !s.trim())) return [];
+  if (lines.length > 96) {
+    // Only inspect explicit tab stops in a bounded rectangle. Never build this grid.
+    if (registry !== detectors || lines.length > 512) return [];
+    const width=lines[0].split("\t").length;
+    if (width < 2 || width > 12 || !lines.every(s=>{
+      const row=s.split("\t");
+      return row.length===width && row.every(c=>!!c.trim());
+    })) return [];
+    return [{type:"GridCollapse",evidence:"Repeated tab stops beyond layout limit / 超出布局上限的连续制表符",path:"inspect",confidence:0.9,severity:"warning"}];
+  }
   const f = features(text);
   const findings: Finding[] = [];
   for (const run of Object.values(registry))
@@ -145,7 +155,7 @@ export function perceive(
     for (const [block, b] of m.blocks.entries()) {
       if (
         b.type !== "paragraph" ||
-        b.children.length > 256 ||
+        b.children.length > 1024 ||
         !b.children.every((c) => c.type === "break" || c.type === "text")
       )
         continue;

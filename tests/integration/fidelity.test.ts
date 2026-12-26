@@ -127,7 +127,12 @@ it("rejects hostile palettes, overflow, extra fields and indeterminate progress"
 
 it("marks a unique product chain as unverified and refuses ambiguous or inconsistent totals", () => {
   const sample = JSON.parse(fs.readFileSync("tests/cfb/held-out-v6.json", "utf8")).html;
-  const d = html(sample);
+  const trial = (s: string) => parse({html:s, text:""}, {productTrial:true});
+  const observed = html(sample);
+  expect(widget(observed).model.outputs).toEqual([]);
+  expect(observed.diagnostics.map(x=>x.code)).toContain("interaction-incomplete");
+  expect(widget(validate(exportJSON(observed))).model.outputs).toEqual([]);
+  const d = trial(sample);
   const model = widget(validate(exportJSON(d))).model;
   expect(model).toMatchObject({ hypothesis: true });
   expect(grade(model)).toBe("I1");
@@ -140,5 +145,6 @@ it("marks a unique product chain as unverified and refuses ambiguous or inconsis
     sample.replace('value="8"', 'value="8"><input type=number value="1"'),
   ]) {
     expect(widget(html(bad)).model.outputs).toHaveLength(0);
+    expect(widget(trial(bad)).model.outputs).toHaveLength(0);
   }
 });

@@ -5,7 +5,7 @@ import { setTimeout as pause } from "node:timers/promises";
 import assert from "node:assert/strict";
 const root = process.argv[2];
 assert(root, "Pass extracted release dist directory");
-const site = "https://styayur.github.io/chat-exportable/";
+const site = process.env.CE_SITE_URL || "https://styayur.github.io/chat-exportable/";
 const files = await readdir(root, { recursive: true, withFileTypes: true });
 const jobs = files.filter((f) => f.isFile());
 assert(jobs.some((f) => f.name === "index.html") && jobs.some((f) => f.name === "sw.js"));

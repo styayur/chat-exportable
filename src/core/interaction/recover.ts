@@ -218,7 +218,7 @@ export function widget(m: Model, source: string): SemanticBlock {
 }
 // Scope numeric declarations to one visual component. Never join across
 // nested cards, separate groups, headings or a second independent model.
-function bindGroup(blocks: Block[], diagnostics: DiagnosticsCollector) {
+function bindGroup(blocks: Block[], diagnostics: DiagnosticsCollector, trial: boolean) {
   const nodes: SemanticBlock[] = [];
   const rows: string[] = [];
   const equations = new Set<Block>();
@@ -287,7 +287,7 @@ function bindGroup(blocks: Block[], diagnostics: DiagnosticsCollector) {
       );
     }
   }
-  if (!rows.length) {
+  if (!rows.length && trial) {
     const guess = productProposal(blocks, controls);
     if (guess) {
       try {
@@ -373,13 +373,13 @@ function bindGroup(blocks: Block[], diagnostics: DiagnosticsCollector) {
   }
   return result;
 }
-export function recoverInteractions(blocks: Block[], diagnostics: DiagnosticsCollector) {
+export function recoverInteractions(blocks: Block[], diagnostics: DiagnosticsCollector, trial = false) {
   for (const b of blocks) {
     if (b.type !== "semantic" || !b.layout) continue;
     const scoped = ["card", "group"].includes(b.layout.kind)
-      ? bindGroup(b.blocks, diagnostics)
+      ? bindGroup(b.blocks, diagnostics, trial)
       : undefined;
-    b.blocks = recoverInteractions(scoped ?? b.blocks, diagnostics);
+    b.blocks = recoverInteractions(scoped ?? b.blocks, diagnostics, trial);
   }
   const result: Block[] = [];
   let pending: string[] = [];

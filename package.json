@@ -1,6 +1,6 @@
 {
   "name": "chat-exportable",
-  "version": "0.10.0-beta.1",
+  "version": "0.10.0-rc.1",
   "private": true,
   "type": "module",
   "description": "Local-first web renderer and exporter for AI conversations — paste, read, export.",
@@ -48,6 +48,7 @@
     "check:evidence": "node scripts/check-evidence.mjs",
     "bench:adaptive": "node --expose-gc --import tsx scripts/bench-adaptive.mjs",
     "bench:lab": "node --import tsx scripts/lab.mjs",
+    "cfb:blind": "node --import tsx scripts/cfb7-blind.mjs",
     "cfb:v7": "node --import tsx scripts/cfb7.mjs",
     "cfb:v6": "node scripts/cfb6.mjs",
     "cfb:v5": "node scripts/cfb5.mjs",
