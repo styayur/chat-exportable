@@ -31,6 +31,8 @@ export interface StrongInline {
 
 export interface EmphasisInline {
   type: "emphasis";
+  /** Explicit inline source. Older readers retain its children as emphasis. */
+  citation?: true;
   children: Inline[];
 }
 

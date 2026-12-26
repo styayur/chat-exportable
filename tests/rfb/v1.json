@@ -1,0 +1,78 @@
+{
+  "provenance": "synthetic",
+  "capturedAt": null,
+  "cases": [
+    {
+      "id": "field",
+      "html": "<div data-message-author-role=\"assistant\"><div class=\"markdown\"><p>Orchard</p></div><div data-d-component=\"box\" data-d-direction=\"col\" data-d-has-border><div data-d-component=\"row\"><div data-d-component=\"box\" data-d-direction=\"col\"><h3>North</h3><span data-d-component=\"caption\">June</span><p>Apricot</p></div><div data-d-component=\"box\" data-d-direction=\"col\"><h3>South</h3><div data-d-component=\"badge\" data-color=\"success\">Ready</div><ul><li>Plum</li></ul></div></div><div data-d-component=\"box\" data-d-direction=\"row\"><p>Inspect</p><p>→</p><p>Pick</p></div></div><p>Finish</p></div>",
+      "tokens": [
+        "Orchard",
+        "North",
+        "June",
+        "Apricot",
+        "South",
+        "Ready",
+        "Plum",
+        "Inspect",
+        "→",
+        "Pick",
+        "Finish"
+      ]
+    },
+    {
+      "id": "museum",
+      "html": "<div data-dil-response><div data-d-component=\"card\"><div data-d-component=\"grid\" style=\"grid-template-columns:repeat(2, 1fr)\"><div data-d-component=\"grid-item\"><span data-d-component=\"caption\">展厅</span><h2>陶器</h2><p>青瓷</p></div><div data-d-component=\"grid-item\"><div data-d-component=\"future-pane\"><p>画室</p><div hidden>INTERNAL</div><p>素描</p></div></div></div><table><tr><th>楼层</th><th>展品</th></tr><tr><td>三楼</td><td>油画</td></tr></table><ul><li hidden>INTERNAL</li><li>开放</li></ul></div></div>",
+      "tokens": [
+        "展厅",
+        "陶器",
+        "青瓷",
+        "画室",
+        "素描",
+        "楼层",
+        "展品",
+        "三楼",
+        "油画",
+        "开放"
+      ]
+    },
+    {
+      "id": "research",
+      "html": "<p>Link unavailable</p><p>未提供直接链接</p><p>另 3 个来源不可恢复</p><p>Additional sources unavailable</p><div data-d-component=\"badge\"><span><div data-d-component=\"favicon\"><img src=\"https://icons.invalid/i\"></div></span><span>Atlas Press</span><span>+2</span></div><cite><a href=\"https://example.org/doc\">Survey</a></cite><cite>Field notes</cite><cite><a href=\"javascript:alert(1)\">Catalog</a></cite>",
+      "tokens": [
+        "Link unavailable",
+        "未提供直接链接",
+        "另 3 个来源不可恢复",
+        "Additional sources unavailable",
+        "Atlas Press",
+        "+2",
+        "Survey",
+        "Field notes",
+        "Catalog"
+      ]
+    },
+    {
+      "id": "plain",
+      "text": "Station News+2\n\n[Signal](https://example.org/a)\n\n# Forecast\n\nHarbor Press\n\n0ms10ms20ms",
+      "tokens": [
+        "Station News",
+        "+2",
+        "Signal",
+        "Forecast",
+        "Harbor Press",
+        "0ms10ms20ms"
+      ]
+    },
+    {
+      "id": "lab",
+      "html": "<section data-layout=\"column\"><div data-layout=\"row\"><div data-d-component=\"box\" data-d-direction=\"col\"><strong>Volume</strong><p>63 ml</p></div><div data-d-component=\"box\" data-d-direction=\"col\"><strong>Weight</strong><p>45 g</p></div></div><details open><summary>Log</summary><blockquote><p>Batch seven</p></blockquote></details></section>",
+      "tokens": [
+        "Volume",
+        "63 ml",
+        "Weight",
+        "45 g",
+        "Log",
+        "Batch seven"
+      ]
+    }
+  ]
+}

@@ -70,6 +70,9 @@ try {
   const result = sdk.validate(await readFile(json.path, "utf8"));
   assert.equal(result.stats.imageCount, 1);
   assert.equal(cli("markdown", "sample.json")[0].snapshotOnly, true);
+  const word=cli("docx","sample.json")[0];
+  assert.equal(word.snapshotOnly,true);
+  assert.equal((await readFile(word.path)).readUInt32LE(0),0x04034b50);
   const [archive, html] = cli("archive", "sample.md", "sample.html");
   const [interactive] = cli("interactive", "sample.json");
   assert.equal(await readFile(join(tmp, "sample.md"), "utf8"), source);
@@ -103,7 +106,7 @@ try {
         batchMs,
         bytes: reports.map((r) => r.bytes),
         files: files.length,
-        formats: 5,
+        formats: 6,
         network: leaks.length,
       }),
     );

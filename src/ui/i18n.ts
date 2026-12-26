@@ -61,6 +61,7 @@ export interface UiStrings {
   exportHtmlHint: string;
   exportMarkdown: string;
   exportMarkdownHint: string;
+  exportDocxHint: string;
   exportJson: string;
   exportJsonHint: string;
   exportPdf: string;
@@ -232,6 +233,7 @@ const ZH: UiStrings = {
   exportHtmlHint: "样式、公式字体、图表全部内嵌，无脚本、无外部请求",
   exportMarkdown: "Markdown（.md）",
   exportMarkdownHint: "标准 Markdown，可回到任意编辑器继续使用",
+  exportDocxHint: "保留标题、分组、表格和列表",
   exportJson: "结构化 JSON（.json）",
   exportJsonHint: "完整对话 IR，适合重新导入或程序处理",
   exportPdf: "PDF（浏览器打印）",
@@ -421,6 +423,7 @@ const EN: UiStrings = {
   exportHtmlHint: "Styles, math fonts, and diagrams embedded. No scripts, no external requests",
   exportMarkdown: "Markdown (.md)",
   exportMarkdownHint: "Standard Markdown for any editor",
+  exportDocxHint: "Headings, groups, tables and lists",
   exportJson: "Structured JSON (.json)",
   exportJsonHint: "Full conversation IR for re-import or programmatic use",
   exportPdf: "PDF (browser print)",
@@ -582,6 +585,16 @@ export function saveLocalePreference(locale: Locale): void {
 }
 
 const DIAGNOSTIC_TEXT: Record<string, { zh: string; en: string }> = {
+  "reference-partial": {zh:"部分引用没有可核对的链接。",en:"Some sources have no confirmed link."},
+  "component-unknown": {zh:"未识别的组件已保留可见内容。",en:"Visible content was retained from an unknown component."},
+  "chart-partial": {zh:"图表数据不完整，保留标签或表格。",en:"Incomplete chart data. Labels or tables were retained."},
+  "figure-partial": {zh:"已保留图像来源，未嵌入远程图片。",en:"The image source was retained without embedding remote content."},
+  "figure-grouped": {zh:"按重复的图片、标题和短字段推断分组。",en:"Groups inferred from repeated images, headings and short fields."},
+  "layout-recovered": {zh:"按容器或方向标记保留结构。",en:"Structure retained from containers or direction markers."},
+  "favicon-omitted": {zh:"已省略来源图标。",en:"Source icons were omitted."},
+  "snapshot-partial": {zh:"仅保留可核对的控件状态。",en:"Only recorded control state was retained."},
+  "interaction-incomplete": {zh:"只保留初始状态，未推断公式。",en:"Initial state only. No formula was inferred."},
+  "visual-partial": {zh:"比例信息不完整，保留可见文字。",en:"Bar data was incomplete. Visible text was retained."},
   "svg-ignored": { zh: "已移除不安全的 SVG 内容。", en: "Unsafe SVG content was removed." },
   "unsafe-html-removed": { zh: "已移除不安全的 HTML 元素或属性。", en: "Unsafe HTML elements or attributes were removed." },
   "media-ignored": { zh: "已忽略无法静态呈现的嵌入媒体。", en: "Embedded media that cannot be rendered statically was ignored." },
@@ -656,6 +669,9 @@ const DIAGNOSTIC_TEXT: Record<string, { zh: string; en: string }> = {
 export function localizeDiagnostic(diagnostic: Diagnostic, locale: Locale): string {
   const mapped = DIAGNOSTIC_TEXT[diagnostic.code]?.[locale];
   if (mapped) return mapped;
+  const parts=diagnostic.message.split(" / ");
+  if(parts.length===2 && /[\u4E00-\u9FFF]/.test(parts[0])!==/[\u4E00-\u9FFF]/.test(parts[1]))
+    return parts.find(v=>/[\u4E00-\u9FFF]/.test(v)===(locale==="zh"))??diagnostic.message;
   return diagnostic.message;
 }
 

@@ -7,7 +7,7 @@ import { chromium } from "@playwright/test";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = process.env.CE_SITE_URL || "https://styayur.github.io/chat-exportable/";
-const EXPECTED_VERSION = process.env.CE_EXPECTED_VERSION || "0.10.0";
+const EXPECTED_VERSION = process.env.CE_EXPECTED_VERSION || "0.10.1";
 const FIXTURES = path.join(ROOT, "tests", "fixtures");
 
 const results = [];
@@ -327,6 +327,33 @@ async function main() {
       await context.setOffline(false);
       assert(booted.version === EXPECTED_VERSION, `offline reload version=${booted.version}`);
       return `scope=${ready.scope}, offline reload OK`;
+    });
+
+    if(EXPECTED_VERSION==="0.10.1") await check("Fidelity reading, sources and Word export",async()=>{
+      const html='<div data-d-component="box" data-d-direction="col" data-d-has-border><div data-d-component="row"><div data-d-component="box" data-d-direction="col"><h3>River</h3><p>Trout</p></div><div data-d-component="box" data-d-direction="col"><h3>Forest</h3><p>Birch</p></div></div></div><cite>Field News+2</cite><cite><a href="https://example.org/a">Journal</a></cite>';
+      await page.evaluate(html=>{
+        const e=new Event("paste",{bubbles:true,cancelable:true});
+        Object.defineProperty(e,"clipboardData",{value:{getData:k=>k==="text/html"?html:""}});
+        document.dispatchEvent(e);
+      },html);
+      const root=page.locator("#doc-article");
+      await root.locator(".ce-space-row .ce-space-column").first().waitFor({timeout:15000});
+      assert(await root.locator(".ce-space-row .ce-space-column").count()===2,"column ownership");
+      assert(await root.locator(".ce-reference a").count()===1,"reference link count");
+      assert(!/Link unavailable|未提供直接链接|另 \d+ 个来源/.test(await root.innerText()),"reading contamination");
+      await page.click("#btn-info");
+      await page.click("#info-tab-diagnostics");
+      await page.click("#citation-review summary");
+      const entries=page.locator("#citation-review li");
+      await entries.nth(1).waitFor({state:"visible",timeout:15000});
+      assert(await entries.count()===2 && (await entries.first().innerText()).includes("0/3"),"missing source count");
+      assert((await entries.nth(1).innerText()).includes("1/1") && await entries.nth(1).locator("a").getAttribute("href")==="https://example.org/a","source destination");
+      await page.keyboard.press("Escape");
+      await page.click("#btn-export");
+      const [download]=await Promise.all([page.waitForEvent("download"),page.click('[data-export="docx"]')]);
+      const content=await readFile(await download.path());
+      assert(content.readUInt32LE(0)===0x04034b50 && content.includes("Trout") && content.includes("Birch"),"DOCX payload");
+      return "2 groups, 1 real link, 3 missing, valid Word package signature";
     });
 
     await check("no unexpected browser console errors or external requests", async () => {

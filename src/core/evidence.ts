@@ -22,7 +22,7 @@ export interface SourceNode {
   offset?: number;
 }
 const fields =
-  /^(?:aria-[\w-]+|role|data-(?:message-author-role|message-id|testid|author|role|layout|card|question|quiz|variable|unit|chart)|type|name|required|for|lang|dir|id|href|checked|selected|step|min|max|d|viewBox|width|height|x|y|cx|cy|r|points|transform)$/;
+  /^(?:aria-[\w-]+|role|data-(?:message-author-role|message-id|testid|author|role|d-(?:component|direction|align|justify|has-border|weight|size)|w-component|layout|card|question|quiz|variable|unit|chart)|type|name|required|for|lang|dir|id|href|checked|selected|step|min|max|d|viewBox|width|height|x|y|cx|cy|r|points|transform)$/;
 export function sourceIndex(raw: RawInput, doc?: Document, elements?: Map<number, Element>) {
   if (raw.html.length > LIMITS.maxHtmlChars || raw.text.length > LIMITS.maxTextChars)
     throw new InputLimitError("input-too-large", "Source index limit");
@@ -104,7 +104,7 @@ export function sourceIndex(raw: RawInput, doc?: Document, elements?: Map<number
 const captures = new WeakMap<object, Readonly<RawInput> | null>();
 const evidence = new WeakMap<Conversation, ReturnType<typeof sourceIndex>>();
 export function attachEvidence(doc: Conversation, index: ReturnType<typeof sourceIndex>) {
-  if (!captures.has(index)) captures.set(index, Object.freeze({...doc.source.raw}));
+  if (!captures.has(index)) captures.set(index, Object.freeze({ ...doc.source.raw }));
   evidence.set(doc, index);
 }
 export function originalEvidence(doc: Conversation) {
@@ -128,7 +128,7 @@ export function sections(doc: Conversation) {
         block.type === "list" ||
         block.type === "table" ||
         block.type === "blockquote" ||
-        (block.type === "semantic" && !["columns", "details","layout"].includes(block.kind))
+        (block.type === "semantic" && !["columns", "details", "layout"].includes(block.kind))
       )
         walkBlocks([block], (child) => {
           if (child.type === "heading") excluded.add(child);
@@ -168,6 +168,96 @@ function links(nodes: Inline[], visit: (name: string, url: string, title?: strin
     } else if ("children" in node) links(node.children, visit);
   }
 }
+// Group-level evidence complements the historical per-link Reference API.
+// Recompute it from validated IR, never trust an imported analysis object.
+export interface Citation {
+  position: string;
+  name: string;
+  total: number;
+  missingCount: number;
+  urls: string[];
+  rule: string;
+  status: "linked" | "partial" | "label" | "unresolved";
+}
+export function citationEvidence(b: { blocks: Block[]; rule: string }, position: string): Citation {
+  const urls = new Set<string>();
+  let name = "";
+  walkBlocks(b.blocks, (child) => {
+    if (child.type !== "heading" && child.type !== "paragraph") return;
+    name ||= inlineToPlainText(child.children).trim();
+    links(child.children, (_, url) => urls.add(url));
+  });
+  const extra = Number(/\+\s*(\d{1,3})$/.exec(name)?.[1] ?? 0);
+  const total = Math.max(1 + extra, urls.size);
+  const missingCount = total - urls.size;
+  return {
+    position,
+    name,
+    rule: b.rule,
+    urls: [...urls],
+    total,
+    missingCount,
+    status: !missingCount ? "linked" : urls.size ? "partial" : name ? "label" : "unresolved",
+  };
+}
+
+export function readingEvidence(doc: Conversation) {
+  const citations: Citation[] = [];
+  const structures: {
+    position: string;
+    role: string;
+    rule: string;
+    level: string;
+    kind: string;
+    reason?: string;
+  }[] = [];
+  let unknown = 0,
+    partial = 0,
+    exact = 0,
+    reconstructed = 0;
+  for (const m of doc.messages) {
+    let index = 0;
+    walkBlocks(m.blocks, (b) => {
+      const position = m.id + "/" + index++;
+      if (b.type === "paragraph" || b.type === "heading") {
+        const visit = (nodes: Inline[]) => {
+          for (const node of nodes) {
+            if (node.type === "emphasis" && node.citation)
+              citations.push(
+                citationEvidence(
+                  {
+                    rule: "inline-source@1",
+                    blocks: [{ type: "paragraph", children: node.children }],
+                  },
+                  position,
+                ),
+              );
+            else if ("children" in node) visit(node.children);
+          }
+        };
+        visit(b.children);
+      }
+      if (b.type !== "semantic") return;
+      if (b.kind === "reference") citations.push(citationEvidence(b, position));
+      if (b.rule === "unknown-component@1") unknown++;
+      if (b.level === "partial") partial++;
+      else if (b.level === "exact") exact++;
+      else reconstructed++;
+      const reason = b.missing || b.layout?.note || b.interaction?.loss;
+      structures.push({
+        position,
+        role: m.role,
+        rule: b.rule,
+        level: b.level,
+        kind: b.layout?.kind ?? b.kind,
+        ...(reason ? { reason } : {}),
+      });
+    });
+  }
+  const missingCount = citations.reduce((n, c) => n + c.missingCount, 0);
+  return { citations, structures, missingCount, unknown, exact, reconstructed, partial };
+}
+
 export function analyze(doc: Conversation, source?: ReturnType<typeof sourceIndex>) {
   const references: Reference[] = [];
   const metrics: {
@@ -333,14 +423,14 @@ export function analyze(doc: Conversation, source?: ReturnType<typeof sourceInde
   }
   const chapters = sections(doc);
   for (const chapter of chapters) edge(chapter.parent ?? "document", chapter.id, "section");
-  return { metrics, references, chapters, edges, anchors };
+  return { metrics, references, chapters, edges, anchors, ...readingEvidence(doc) };
 }
 
 export function restoredSession(doc: Conversation) {
   // No original capture exists for local records, even when a plain-text copy survived.
   const index = sourceIndex(doc.source.raw);
-  captures.set(index,null);
-  attachEvidence(doc,index);
+  captures.set(index, null);
+  attachEvidence(doc, index);
 }
 export function capturedInput(doc: Conversation) {
   return captures.get(originalEvidence(doc)) ?? null;
@@ -348,7 +438,7 @@ export function capturedInput(doc: Conversation) {
 export async function captureSHA256(doc: Conversation) {
   const raw = capturedInput(doc);
   if (!raw) return null;
-  const encoded = new TextEncoder().encode(JSON.stringify([raw.html,raw.text]));
-  const digest = await crypto.subtle.digest("SHA-256",encoded);
-  return Array.from(new Uint8Array(digest), b=>b.toString(16).padStart(2,"0")).join("");
+  const encoded = new TextEncoder().encode(JSON.stringify([raw.html, raw.text]));
+  const digest = await crypto.subtle.digest("SHA-256", encoded);
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
 }

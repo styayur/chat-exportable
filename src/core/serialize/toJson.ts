@@ -208,6 +208,7 @@ function validateInlines(value: unknown, path: string): Inline[] {
       case "kbd":
         return {
           type,
+          ...(type==="emphasis" && node.citation===true ? {citation:true as const}:{}),
           children: validateInlines(node.children, `${at}.children`),
         };
       default:

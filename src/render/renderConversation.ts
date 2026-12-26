@@ -246,13 +246,13 @@ function renderMermaidFallback(
 ): void {
   figure.dataset.ceMermaidState = "error";
   const wrap = make(doc, "div", "ce-mermaid-fallback");
-  const note = make(doc, "p", "ce-render-note", labels.mermaidError);
+  wrap.title = labels.mermaidError;
   const pre = make(doc, "pre", "ce-code-pre ce-code-plain");
   pre.tabIndex = 0;
   pre.setAttribute("aria-label", labels.codeLabel);
   const codeEl = make(doc, "code", undefined, code);
   pre.appendChild(codeEl);
-  wrap.append(note, pre);
+  wrap.append(pre);
   figure.replaceChildren(wrap);
 }
 
@@ -400,7 +400,12 @@ function renderBlock(
           box.append(track);
         }
         box.append(renderBlocks(doc, block.blocks, ctx, mermaidTasks));
-        if (l.note) box.append(make(doc, "small", "ce-space-note", l.note));
+        if (block.rule==="component-field@1") {
+          if(block.source==="caption") box.classList.add("ce-field-caption");
+          if(block.source==="badge") box.classList.add("ce-field-badge");
+          if(block.source==="label" || block.source==="title") box.classList.add("ce-field-label");
+        }
+        if(ctx.mode==="export") box.dataset.layout=l.kind;
         return box;
       }
       box.dataset.recovery = block.kind + ":" + block.level;
@@ -517,7 +522,8 @@ function renderBlock(
           box.append(link);
         }
       }
-      if (block.missing) box.append(make(doc, "small", "ce-loss", block.missing));
+      if (block.rule==="repeated-figure@1") box.classList.add("ce-figure-group");
+      if (block.kind==="reference" && !box.hasChildNodes()) box.hidden=true;
       return box;
     }
     case "blockquote": {
@@ -576,6 +582,7 @@ function renderInline(doc: Document, node: Inline, ctx: RenderContext): Node | n
     case "strong":
       return wrapInline(doc, "strong", "ce-strong", node.children, ctx);
     case "emphasis":
+      if(node.citation)return wrapInline(doc,"cite","ce-inline-source",node.children,ctx);
       return wrapInline(doc, "em", "ce-em", node.children, ctx);
     case "delete":
       return wrapInline(doc, "del", "ce-del", node.children, ctx);
@@ -637,11 +644,8 @@ function renderAttachment(
     }
   }
   const span = make(doc, "span", "ce-attachment ce-attachment-missing");
-  span.append(
-    badge,
-    name,
-    make(doc, "span", "ce-attachment-note", ctx.labels.attachmentUnavailable),
-  );
+  span.title = ctx.labels.attachmentUnavailable;
+  span.append(badge,name);
   return span;
 }
 
@@ -676,7 +680,9 @@ function renderImage(doc: Document, node: ImageInline, ctx: RenderContext, block
       const head = make(doc, "span", "ce-media-head");
       head.appendChild(make(doc, "span", "ce-media-icon"));
       const title = ctx.mode === "app" ? ctx.labels.externalImage : ctx.labels.externalImageExport;
-      head.appendChild(make(doc, "span", "ce-media-title", title));
+      head.title = title;
+      head.dataset.ceGenerated="";
+      head.appendChild(make(doc, "span", "ce-media-title", ctx.locale==="zh"?"图片":"Image"));
       media.appendChild(head);
       media.appendChild(make(doc, "code", "ce-media-url", displayUrl(safe)));
       if (node.alt) media.appendChild(make(doc, "span", "ce-media-alt", node.alt));
@@ -696,7 +702,7 @@ function renderImage(doc: Document, node: ImageInline, ctx: RenderContext, block
   const media = make(doc, "span", "ce-media");
   const head = make(doc, "span", "ce-media-head");
   head.appendChild(make(doc, "span", "ce-media-icon ce-media-icon--blocked"));
-  head.appendChild(make(doc, "span", "ce-media-title", ctx.labels.imageBlocked));
+  head.title = ctx.labels.imageBlocked;
   media.appendChild(head);
   if (node.alt) media.appendChild(make(doc, "span", "ce-media-alt", node.alt));
   wrapper.appendChild(media);

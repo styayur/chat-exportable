@@ -1,5 +1,11 @@
 # chat-exportable
 
+## v0.10.1 — Fidelity Stable
+
+[发行说明](docs/releases/v0.10.1.md) · [阅读与导出](docs/fidelity.md) · [阅读保真基准](docs/rfb-v1.md)
+
+保留卡片、行列与来源标识。缺失链接和恢复证据可在“信息 → 诊断”中查看。导出菜单、SDK 与命令行可生成 Word 文档。继续编辑请另存 JSON。
+
 ## v0.10.0 — Convergence
 
 [正式发行说明](docs/releases/v0.10.0.md) · [帮助与迁移](docs/convergence.md) · [冻结合成测试](docs/cfb-v7.md)
@@ -13,7 +19,7 @@
 - 无需登录、无需浏览器扩展、不调用任何 AI API、无后端。
 - 粘贴内容只留在当前浏览器标签页内：解析、渲染、导出全部在本地完成，默认不上传。
 - 不调用 ChatGPT 私有接口；所有粘贴内容一律视为不可信输入。
-- 可携带的导出格式：自包含离线 HTML、标准 Markdown、结构化 JSON、浏览器打印为 PDF。
+- 可携带的导出格式：自包含离线 HTML、标准 Markdown、Word（DOCX）、结构化 JSON、浏览器打印为 PDF。
 
 ## v0.9.1 · Fidelity
 

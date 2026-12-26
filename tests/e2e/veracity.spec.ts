@@ -53,7 +53,12 @@ test("static chart, disclosure, safe diagram and ambiguous axes", async ({ page 
   await expect(page.locator(".ce-segment")).toHaveCount(2);
   await expect(page.locator(".ce-segment").first()).toHaveAttribute("title", "A · 6");
   await expect(page.locator(".ce-diagram svg circle")).toHaveCount(1);
-  await expect(page.locator(".ce-chart .ce-loss")).toBeVisible();
+  await expect(page.locator(".ce-chart .ce-loss")).toHaveCount(0);
+  await expect(page.locator(".ce-chart")).toHaveText("0ms10ms20ms");
+  await page.locator("#btn-info").click();
+  await page.locator("#info-tab-diagnostics").click();
+  await expect(page.locator(".diag-code").filter({ hasText: "chart-partial" })).toBeVisible();
+  await page.keyboard.press("Escape");
   await page.locator("summary").first().click();
   await expect(page.locator("#doc-article details")).toHaveAttribute("open", "");
 });

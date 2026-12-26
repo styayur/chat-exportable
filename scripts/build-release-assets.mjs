@@ -121,13 +121,17 @@ async function main() {
     path.join(ROOT, "sdk-dist"),
     ".",
   ]);
-  const { parse, exportHTML, exportJSON } = await import("../sdk-dist/node.mjs");
+  const { parse, exportHTML, exportJSON, exportDOCX } = await import("../sdk-dist/node.mjs");
   const layout = parse({
     html: await readFile("tests/fixtures/consonance.html", "utf8"),
     text: "",
   });
   const asset = (name, data) =>
     writeFile(path.join(OUT_DIR, "chat-exportable-" + version + "-" + name), data);
+  const panel=JSON.parse(await readFile("tests/rfb/v1.json","utf8"));
+  if(panel.provenance!=="synthetic" || panel.capturedAt!==null) throw Error("Expected synthetic panel");
+  await asset("reading.docx", exportDOCX(parse({html:panel.cases[0].html,text:""})));
+  await asset("rfb-v1.json",await readFile("docs/rfb-v1.json"));
   await asset("layout.json", exportJSON(layout));
   await asset("quiz.html", (await exportHTML(layout, { interactive: true, locale: "zh" })).html);
   await asset("layout.html", (await exportHTML(layout, { locale: "zh" })).html);

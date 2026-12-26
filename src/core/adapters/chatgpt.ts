@@ -5,6 +5,7 @@ import {
   blocksFromHtmlElement,
   createHtmlState,
   expandPreWrappedText,
+  hasHiddenMarker,
   parseHtmlDocument,
 } from "./html";
 import type { ParsedMessage } from "./types";
@@ -47,13 +48,9 @@ function topmost(elements: Element[]): Element[] {
 }
 
 function visibleRoot(el: Element) {
-  if (
-    el.closest("[hidden],[inert],[aria-hidden=true],script,style,template,iframe,object,embed,svg")
-  )
-    return false;
+  if (el.closest("script,style,template,iframe,object,embed,svg")) return false;
   for (let p: Element | null = el; p; p = p.parentElement) {
-    const style = (p as HTMLElement).style;
-    if (style?.display === "none" || style?.visibility === "hidden") return false;
+    if (hasHiddenMarker(p)) return false;
   }
   return true;
 }
@@ -66,7 +63,7 @@ function roleNodes(doc: Document): Element[] {
 }
 
 function turnNodes(doc: Document): Element[] {
-  const all = Array.from(doc.querySelectorAll(TURN_SELECTOR));
+  const all = Array.from(doc.querySelectorAll(TURN_SELECTOR)).filter(visibleRoot);
   return topmost(all).filter((el) => {
     const parent = el.parentElement;
     return !parent || !parent.closest(TURN_SELECTOR);
@@ -74,10 +71,11 @@ function turnNodes(doc: Document): Element[] {
 }
 
 function richRoot(el: Element) {
+  if (el.matches("[data-layout],[data-d-component],[data-card],.card,.grid")) return el;
   const markdown = el.querySelectorAll(".markdown");
-  if (markdown.length !== 1) return el;
+  if (markdown.length !== 1 || !visibleRoot(markdown[0])) return el;
   const extra = el.querySelectorAll(
-    "form,fieldset,[role=tablist],[role=radiogroup],input[type=radio],input[type=number],input[type=range],[role=slider],progress,meter,[role=progressbar],[data-layout],[data-card],.card,.grid,[style*=grid],[style*=flex],[style*=border]",
+    "p,h1,h2,h3,h4,h5,h6,ul,ol,dl,blockquote,pre,form,fieldset,[role=tablist],[role=radiogroup],input[type=radio],input[type=number],input[type=range],[role=slider],progress,meter,[role=progressbar],[data-layout],[data-d-component],[data-w-component],[data-card],figure,table,details,cite,.card,.grid,[style*=grid],[style*=flex],[style*=border]",
   );
   return Array.from(extra).some((n) => !markdown[0].contains(n)) ? el : markdown[0];
 }
@@ -91,7 +89,7 @@ function contentRootForRole(role: Role, el: Element): Element {
 
 function detectTurnRole(turn: Element): { role: Role; root: Element } {
   const userMessage = turn.querySelector('[data-testid="user-message"]');
-  if (userMessage) return { role: "user", root: userMessage };
+  if (userMessage && visibleRoot(userMessage)) return { role: "user", root: userMessage };
   const turnAttr = (turn.getAttribute("data-turn") ?? "").trim().toLowerCase();
   if (turnAttr === "user") return { role: "user", root: turn };
   if (turnAttr === "assistant") {
@@ -129,7 +127,8 @@ export function parseChatGptHtml(
       ),
     ).filter(visibleRoot),
   );
-  if (saved.length && !doc.querySelector(ROLE_NODE_SELECTOR)) {
+  const explicitRoles = roleNodes(doc);
+  if (saved.length && !explicitRoles.length) {
     diagnostics.info("chatgpt-response", "已按可见消息正文解析 / Visible response boundaries");
     for (const root of saved) {
       const user = root.hasAttribute("data-user-message-bubble");
@@ -145,7 +144,6 @@ export function parseChatGptHtml(
     }
     if (out.length) return out;
   }
-  const explicitRoles = roleNodes(doc);
   if (explicitRoles.length) {
     diagnostics.info("chatgpt-structure", "已按消息角色标记识别对话结构。");
     for (const el of explicitRoles) {
@@ -181,7 +179,9 @@ export function parseChatGptHtml(
 
   if (!out.length) {
     const candidates = topmost(
-      Array.from(doc.querySelectorAll('.markdown, [data-testid="user-message"]')),
+      Array.from(doc.querySelectorAll('.markdown, [data-testid="user-message"]')).filter(
+        visibleRoot,
+      ),
     );
     if (candidates.length) {
       diagnostics.info("chatgpt-markdown", "已按 Markdown 内容块识别单条或多条回复。");
@@ -213,6 +213,7 @@ export function parseExplicitTurns(
   turns: { root: Element; role: Role }[],
 ): ParsedMessage[] {
   const state = createHtmlState(diagnostics, doc);
+  if (!turns.every((t) => visibleRoot(t.root))) return [];
   const result = turns.map(({ root, role }) => ({
     role,
     blocks: blocksFromHtmlElement(root, state, 0),
@@ -229,6 +230,27 @@ export function parseGenericHtml(
 ): ParsedMessage[] {
   expandPreWrappedText(doc.body, doc);
   const state = createHtmlState(diagnostics, doc);
+  // Only treat stamped archive chrome as generated; never match prose.
+  const archived = Array.from(
+    doc.querySelectorAll(
+      ".ce-export-doc > .ce-export-content > section.ce-message[data-ce-message]",
+    ),
+  );
+  if (archived.length) {
+    const messages: ParsedMessage[] = [];
+    for (const section of archived.filter(visibleRoot)) {
+      const root = section.querySelector(":scope > .ce-message-body");
+      if (!root) continue;
+      const role = mapRole(
+        Array.from(section.classList)
+          .find((c) => /^ce-message--(user|assistant|tool|system)$/.test(c))
+          ?.slice(12) ?? "",
+      );
+      const blocks = blocksFromHtmlElement(root, state, 0);
+      if (blocks.length) messages.push({ role, blocks });
+    }
+    if (messages.length) return messages;
+  }
   const blocks = blocksFromHtmlElement(doc.body, state, 0);
   return blocks.length ? [{ role: "unknown", blocks }] : [];
 }

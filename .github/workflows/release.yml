@@ -21,6 +21,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run rfb
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run build:sdk
@@ -72,13 +73,14 @@ jobs:
             v0.10.0-alpha.1) TITLE="chat-exportable $TAG — Perception" ;;
             v0.10.0-alpha.2) TITLE="chat-exportable $TAG — Reconstruction" ;;
             v0.10.0-rc.1) TITLE="chat-exportable $TAG — Consolidation" ;;
+            v0.10.1) TITLE="chat-exportable $TAG — Fidelity Stable" ;;
             v0.10.0) TITLE="chat-exportable $TAG — Convergence" ;;
             v0.10.0-beta.1) TITLE="chat-exportable $TAG — Adaptation" ;;
           esac
           if [[ "$TAG" == *-* ]]; then
             EXTRA+=(--prerelease --latest=false)
           fi
-          if [ "$TAG" = "v0.10.0" ]; then
+          if [ "$TAG" = "v0.10.0" ] || [ "$TAG" = "v0.10.1" ]; then
             EXTRA+=(--latest=false)
           fi
           if [ "$TAG" = "v0.9.1" ]; then

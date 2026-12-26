@@ -3,11 +3,11 @@ import { editComponents } from "./components";
 import { identity, restoreIdentity } from "../core/identity";
 import type { Patch } from "../core/incremental";
 import { corrections } from "./corrections";
-import { analyze, sections, originalEvidence, attachEvidence, capturedInput, captureSHA256 } from "../core/evidence";
+import { readingEvidence, analyze, sections, originalEvidence, attachEvidence, capturedInput, captureSHA256 } from "../core/evidence";
 import { createDraft, type DraftMode } from "../core/draft";
 import { buildConversation } from "../core/conversation";
 import { DiagnosticsCollector } from "../core/diagnostics";
-import { conversationToPlainText, walkBlocks } from "../core/ir";
+import { safeFileStem, conversationToPlainText, walkBlocks } from "../core/ir";
 import { InputLimitError, LIMITS } from "../core/limits";
 import { sanitizeHref } from "../core/sanitize";
 import { conversationToJson } from "../core/serialize/toJson";
@@ -1524,8 +1524,42 @@ export function initApp(): void {
       `${conv.stats.imageCount} ${locale === "zh" ? "图片" : "images"}`,
     ];
     addRow(strings.diagStats, statsParts.join(" · "));
-    dom.diagGrid.replaceChildren(grid);
     if(infoTab==="diagnostics"){
+      const evidence=readingEvidence(conv);
+      const zh=locale==="zh";
+      addRow(zh?"结构":"Structure",[
+        (zh?"明确 ":"Explicit ")+evidence.exact,
+        (zh?"恢复 ":"Recovered ")+evidence.reconstructed,
+        (zh?"部分 ":"Partial ")+evidence.partial,
+        (zh?"未知 ":"Unknown ")+evidence.unknown,
+      ].join(" · "));
+      addRow(zh?"缺失的来源链接":"Missing source links",String(evidence.missingCount));
+      addRow(zh?"导出范围":"Export scope",zh?"阅读格式保留可见内容，JSON 保留结构和诊断。":"Reading formats keep visible content. JSON retains structure and diagnostics.");
+      const details=el<HTMLDetailsElement>("citation-review");
+      details.hidden=!evidence.citations.length;
+      required(details,"summary").textContent=(zh?"引用详情":"Source details")+" · "+evidence.citations.length;
+      const list=required(details,"ul");
+      list.replaceChildren();
+      details.ontoggle=()=>{
+        if(!details.open||list.childElementCount)return;
+        const rows=document.createDocumentFragment();
+        for(const ref of evidence.citations){
+          const li=document.createElement("li");
+          li.textContent=[ref.position,ref.name,ref.urls.length+"/"+ref.total+(zh?" 条链接":" links"),ref.rule].filter(Boolean).join(" · ");
+          for(const url of ref.urls){
+            const link=document.createElement("a");
+            link.href=url;
+            link.target="_blank";
+            link.rel="noopener noreferrer nofollow";
+            link.textContent=url;
+            li.append(document.createElement("br"),link);
+          }
+          rows.append(li);
+        }
+        list.append(rows);
+      };
+      if(details.open)details.dispatchEvent(new Event("toggle"));
+      dom.diagGrid.replaceChildren(grid);
       const change=(next:Conversation,revert=false)=>{
         if(conversation!==conv||pending||invalid||dirty||composing){
           showToast(locale==="zh"?"请先保存编辑":"Save your edits first")
@@ -1611,6 +1645,7 @@ export function initApp(): void {
         : null,
       timings: { parse: parseTimings, render: renderTimings },
       stats: conv?.stats ?? null,
+      evidence: conv ? readingEvidence(conv) : null,
       diagnostics: conv?.diagnostics ?? [],
       renderIssues: renderIssues.list(),
     };
@@ -1815,6 +1850,19 @@ export function initApp(): void {
       showToast(strings.toastExportedMarkdown);
     } catch (error) {
       showToast(`${strings.toastExportFailed}: ${(error as Error).message}`);
+    }
+  }
+
+  async function exportWord() {
+    if(!conversation)return;
+    const current=conversation;
+    closeMenus();
+    try{
+      const {exportDOCX}=await import("../export/exportDocx");
+      downloadFile({filename:safeFileStem(current.title,"conversation")+".docx",content:exportDOCX(current,{locale}),mime:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+      showToast(locale==="zh"?"已导出 Word 文档":"Word document exported");
+    }catch(error){
+      showToast(strings.toastExportFailed+" · "+(error as Error).message);
     }
   }
 
@@ -2073,6 +2121,7 @@ export function initApp(): void {
     const action = item.dataset.export;
     if (action === "html" || action === "interactive") void exportSelfContainedHtml(item);
     else if (action === "markdown") exportMarkdown();
+    else if (action === "docx") void exportWord();
     else if (action === "json") exportJson();
     else if (action === "pdf") printDocument();
     else if (action === "copy-md") void copyMarkdown();

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.10.1 — Fidelity Stable
+
+- 保留组件归属、行内引用与来源数量。阅读导出不再附加恢复警告。新增本地 Word 导出与 RFB v1。
+- Preserve explicit groups, inline citations and source counts. Keep recovery warnings in diagnostics. Add local DOCX export and [RFB v1](docs/rfb-v1.md).
+- [发行说明 / Release notes](docs/releases/v0.10.1.md)
+
 ## v0.10.0 — Convergence
 
 正式发布。本机捕获摘要、可逆段落恢复、静态读数与试算隔离、移动端全宽工作区。保留 envelope 1–4 和历史假设标记。详见 [发行说明](docs/releases/v0.10.0.md)。

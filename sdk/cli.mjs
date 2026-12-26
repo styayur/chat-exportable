@@ -7,6 +7,7 @@ import {
   exportHTML,
   exportJSON,
   exportMarkdown,
+  exportDOCX,
   analyze,
   LIMITS,
 } from "./node.mjs";
@@ -15,6 +16,7 @@ const formats = new Map([
   ["interactive", "html"],
   ["json", "json"],
   ["markdown", "md"],
+  ["docx", "docx"],
   ["report", "json"],
 ]);
 const args = process.argv.slice(2);
@@ -33,7 +35,7 @@ while (args.length) {
 }
 if (!inputs.length || !formats.has(format) || !out)
   throw Error(
-    "Usage: chat-exportable --format archive|interactive|markdown|json|report --out DIR FILE...",
+    "Usage: chat-exportable --format archive|interactive|markdown|docx|json|report --out DIR FILE...",
   );
 function local(p) {
   if (/^(?:[\\/]{2}|[a-z]+:\/\/)/i.test(p) || /:/.test(p.replace(/^[a-z]:[\\/]/i, "")))
@@ -64,6 +66,7 @@ for (const input of inputs) {
       issues.push(...result.issues);
     } else if (format === "json") content = exportJSON(doc);
     else if (format === "markdown") content = exportMarkdown(doc);
+    else if (format === "docx") content = exportDOCX(doc);
     else content = JSON.stringify({ stats: doc.stats, analysis, issues, network: false }, null, 2);
     const path = join(target, basename(file) + "." + format + "." + formats.get(format));
     await writeFile(path, content, { flag: "wx" });
@@ -76,7 +79,8 @@ for (const input of inputs) {
         missing: analysis.references.filter((r) => r.missing).length,
         unchecked: analysis.references.filter((r) => r.url).length,
         losses: issues.filter((d) => d.severity !== "info").map((d) => d.code),
-        snapshotOnly: format === "markdown" || format === "archive",
+        missingSourceLinks: analysis.missingCount,
+        snapshotOnly: format === "docx" || format === "markdown" || format === "archive",
       }),
     );
   } catch (error) {

@@ -1145,10 +1145,8 @@ h6.ce-heading {
     padding-bottom: 0.8rem;
   }
 
-  .ce-export-footer {
-    margin-top: 1.5rem;
-    break-inside: avoid;
-  }
+  /* Archive instructions belong to the screen. Do not print a footer-only sheet. */
+  .ce-export-footer { display: none; }
 }
 
 .ce-rich {
@@ -1161,7 +1159,6 @@ h6.ce-heading {
 .ce-rich > .ce-p { margin: 0; }
 .ce-figure > .ce-p + .ce-p { margin-top: .45rem; }
 .ce-rich + .ce-rich { border-top: none; margin-top: -1.2rem; }
-.ce-loss { display: block; color: var(--muted); margin-top: .5rem; font-size: .82rem; }
 .ce-rich > svg { max-width: 100%; height: auto; background: white; }
 .ce-columns { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap: 1rem; }
 .ce-metric, .ce-grid, .ce-layers, .ce-comparison {
@@ -1195,7 +1192,6 @@ h6.ce-heading {
 .ce-series-6 { background: #8974aa; }
 .ce-series-7 { background: #bc6158; }
 .ce-chart[data-recovery="chart:partial"] { display:flex; flex-wrap:wrap; gap:.45rem 1rem; color:var(--muted); }
-.ce-chart .ce-loss { flex-basis:100%; }
 .ce-figure .ce-media-url { overflow-wrap:anywhere; }
 @media print {
   .ce-metric, .ce-grid, .ce-reference, .ce-bars, .ce-comparison, .ce-rich > svg { break-inside: avoid; }
@@ -1253,7 +1249,9 @@ h6.ce-heading {
 .ce-space-note { color:var(--muted); font-size:.88em }
 .ce-space-flow { gap:.3em }
 .ce-space-flow.ce-axis-row {display:flex;align-items:center;overflow-x:auto}
-.ce-space-flow.ce-axis-row > :not(.ce-space-connector){min-width:10em;flex:1}
+.ce-space-flow.ce-axis-row > :not(.ce-space-connector){min-width:min(10em,40%);flex:1}
+.ce-space-flow.ce-axis-row > .ce-p {min-width:0;flex:0 1 auto}
+.ce-space-flow.ce-axis-row > .ce-space-connector {flex:none;min-width:1.25em}
 .ce-space-grid,.ce-space-row,.ce-space-branch,.ce-space-metricGroup {
  grid-template-columns:repeat(auto-fit,minmax(min(100%,max(9em,calc((100% + 1rem) / var(--ce-cols) - 1rem))),1fr)); container-type:inline-size;
 }
@@ -1282,3 +1280,25 @@ h6.ce-heading {
  .ce-component label {display:flex}
  .ce-component input {appearance:auto}
 }
+
+/* References stay adjacent to the passage. Full evidence lives in Info. */
+.ce-rich.ce-reference {margin:.25em 0 .65em;padding:0;border:0;line-height:1.45;color:var(--muted);font-size:.9em}
+.ce-rich.ce-reference > .ce-p {margin:0;font-size:inherit}
+.ce-rich.ce-reference + .ce-rich:not(.ce-reference) {margin-top:.65em}
+.ce-reference > .ce-p:only-child {display:inline}
+.ce-field-caption {color:var(--muted);font-size:.9em;line-height:1.45}
+.ce-field-label {font-weight:600}
+.ce-field-badge {justify-self:start;font-size:.88em;font-weight:550;line-height:1.4}
+.ce-field-badge > .ce-p,.ce-field-caption > .ce-p,.ce-field-label > .ce-p {margin:0}
+.ce-space-column,.ce-space-container,.ce-space-group {gap:.32em;align-content:start}
+.ce-space .ce-heading,.ce-figure-group > .ce-heading {margin-block:.15em}
+.ce-figure-group {display:grid;gap:.35em;align-content:start}
+.ce-figure-group > .ce-rich {padding:0;border:0;margin:0}
+.ce-figure-group .ce-media {margin:0;max-width:100%}
+.ce-figure-group .ce-media-url {overflow-wrap:anywhere;white-space:normal}
+@media print {
+  .ce-rich.ce-reference {break-before:avoid;break-inside:avoid}
+  .ce-space-card:has(.ce-space-card,.ce-table,pre),.ce-space-grid:has(.ce-space-card){break-inside:auto}
+  .ce-space-column,.ce-figure-group {break-inside:avoid}
+}
+.ce-inline-source {color:var(--muted);font-size:.92em;font-style:normal;overflow-wrap:anywhere}

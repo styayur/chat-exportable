@@ -56,3 +56,15 @@ The named exports from 0.9.1, alpha.1, alpha.2 and beta.1 remain available. For 
 - Read recoveryLog(doc) after parsing. A rolled-back entry has unresolved layout and zero confidence. Aborting an observer or exceeding the time budget discards the whole adaptive batch. Existing non-adaptive adapters still apply. Working revisions can change source.raw. Use capturedInput for the preserved source. No wire schema change.
 
 默认不按单个快照推算函数。旧试算须显式传 productTrial，原有 I1 记录可读。捕获摘要只覆盖收到的两个字符串，工作副本与原件分开。历史会话缺少原件时返回 null。调度日志只供当前解析使用，跨版本迁移请保留原文件并使用 JSON。详见 [迁移说明](convergence.md)。
+
+## 0.10.1 · Reading evidence and Word
+
+Existing entry points and snapshot() stay available. The Node and browser SDK add exportDOCX(doc, {locale:"en"}) returning a Uint8Array. The CLI accepts --format docx, keeps exclusive file creation and reports missingSourceLinks per group occurrence. No external images or fonts are embedded in DOCX.
+
+Use readingEvidence(doc) or analyze(doc).citations for position, name, rule, urls, total, missingCount and status (linked, partial, label or unresolved). The historical references array is still per link or label. It can include ordinary links and is not the denominator for grouped citations. The structures array records the message role, position, grouping rule, block kind, level and optional reason. Aggregates include exact, reconstructed, partial and unknown. Evidence is recomputed from validated nodes. A message with explicit inline citations uses an optional citation flag on emphasis. Earlier readers retain the children without the flag. The JSON envelope remains compatible.
+
+    const doc = parse("Atlas Press+2")
+    const evidence = readingEvidence(doc)
+    const bytes = exportDOCX(doc)
+
+引用组缺失数按出现位置计。复制诊断时注意名称和地址可能涉及隐私。SDK 的 snapshot 仍返回技术状态，阅读格式单独取可见值。详见 [阅读与导出](fidelity.md)。

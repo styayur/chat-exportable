@@ -1,5 +1,11 @@
 # chat-exportable
 
+## v0.10.1 — Fidelity Stable
+
+[Release notes](docs/releases/v0.10.1.md) · [Reading and export](docs/fidelity.md) · [RFB v1](docs/rfb-v1.md)
+
+Keep grouped content and source labels together. Open Info → Diagnostics for missing links, recovery evidence and export scope. Save a Word document from Export or use the SDK and command line. Keep JSON for editing.
+
 ## v0.10.0 — Convergence
 
 [Release notes](docs/releases/v0.10.0.md) · [Help and migration](docs/convergence.md) · [Frozen synthetic tests](docs/cfb-v7.md)
@@ -13,7 +19,7 @@ A local-first web renderer and exporter for AI conversations. Copy an AI answer 
 - No login, no browser extension, no AI API, no backend.
 - Your clipboard never leaves the browser tab: parsing, rendering and export all run locally.
 - No ChatGPT private endpoints are called. Pasted content is treated as untrusted input.
-- Portable exports: self-contained offline HTML, standard Markdown, structured JSON, and print-to-PDF.
+- Portable exports: self-contained offline HTML, standard Markdown, Word (DOCX), structured JSON, and print-to-PDF.
 
 ## v0.9.1 · Fidelity
 

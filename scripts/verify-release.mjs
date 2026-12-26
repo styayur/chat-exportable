@@ -8,8 +8,8 @@ import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
 
 const REPO = "styayur/chat-exportable";
-const tag = process.argv[2] || "v0.10.0";
-const closure = ["v0.10.0-rc.1","v0.10.0"].includes(tag);
+const tag = process.argv[2] || "v0.10.1";
+const closure = ["v0.10.0-rc.1","v0.10.0","v0.10.1"].includes(tag);
 const API = `https://api.github.com/repos/${REPO}`;
 const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "";
 const HEADERS = {
@@ -76,6 +76,7 @@ async function main() {
       "interactive-sample.html",
       "offline-sample.html",
       "sdk-cli.tar.gz",
+      ...(tag==="v0.10.1"?["reading.docx","rfb-v1.json"]:[]),
       ...(closure ? ["cfb-v7-blind.json"] : []),
       ...(closure || preview ? ["cfb-v7.json"] : []),
       ...(tag==="v0.10.0-beta.1" || tag==="v0.10.0-rc.1"?["preview.tar.gz"]:[]),
