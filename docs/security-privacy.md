@@ -49,3 +49,9 @@
 ## New local boundaries
 
 The CLI accepts explicit local files, refuses to overwrite outputs and never follows document links. Run it on trusted local paths. Generated reports contain document data. The optional Chromium sampler is [experimental](../capture/README.md). Source addresses and imported identity labels are untrusted metadata. History and raw clipboard contents are omitted from the portable identity table. A separate literature experiment accepts metadata supplied by callers. It makes no network call.
+
+## v0.10.0 输入隔离
+
+证据提取在 DOMPurify 返回的分离文档上运行。原始标签与属性不会直接挂入页面。被清除的链接或图片目标仅供现有分类器判断缺失附件与阻止原因。图形在清洗前后分别按封闭图元表校验，原图超出范围时只保留可读标签。运算符经显式分派，未知运算拒绝。源文档摘要只用于本地比对，详见 [核验与迁移](convergence.md)。
+
+Evidence extraction uses an inert document returned by DOMPurify. Rejected drawings cannot become valid merely through sanitization. A closed set of arithmetic operations and arity checks constrain expression evaluation. Release builds use only the committed synthetic fixture set. Local capture digests, recordings and review history stay out of release artifacts.

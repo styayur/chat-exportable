@@ -273,24 +273,27 @@ function finite(n: number) {
     throw Error("Undefined or out of range / 计算未定义或超限");
   return n;
 }
-const functions = new Map<string, (...args: number[]) => number>([
-  ["+", (a, b) => a + b],
-  ["-", (a, b) => a - b],
-  ["*", (a, b) => a * b],
-  ["/", (a, b) => a / b],
-  ["^", Math.pow],
-  ["min", (a, b) => Math.min(a, b)],
-  ["max", (a, b) => Math.max(a, b)],
-  ["<", (a, b) => Number(a < b)],
-  ["eq", (a, b) => Number(a === b)],
-  ["sin", Math.sin],
-  ["cos", Math.cos],
-  ["abs", Math.abs],
-  ["sqrt", Math.sqrt],
-  ["log", Math.log],
-  ["exp", Math.exp],
-  ["if", (a, b, c) => (a ? b : c)],
-]);
+function operation(name:string): (...args:number[])=>number {
+  switch(name) {
+    case "+":return (a,b)=>a+b;
+    case "-":return (a,b)=>a-b;
+    case "*":return (a,b)=>a*b;
+    case "/":return (a,b)=>a/b;
+    case "^":return Math.pow;
+    case "min":return (a,b)=>Math.min(a,b);
+    case "max":return (a,b)=>Math.max(a,b);
+    case "<":return (a,b)=>Number(a<b);
+    case "eq":return (a,b)=>Number(a===b);
+    case "sin":return Math.sin;
+    case "cos":return Math.cos;
+    case "abs":return Math.abs;
+    case "sqrt":return Math.sqrt;
+    case "log":return Math.log;
+    case "exp":return Math.exp;
+    case "if":return (a,b,c)=>a?b:c;
+    default:throw Error("Unknown operation / 未知运算");
+  }
+}
 export function grade(m: Model) {
   if (m.version === 2) return m.controls.every((c) => c.panels) ? "I3" : "I1";
   if (m.hypothesis) return "I1";
@@ -463,8 +466,8 @@ export function compile(m: Model) {
     }
     check(Array.isArray(x));
     const op = x[0],
-      fn = functions.get(op);
-    check(fn && x.length === fn.length + 1);
+      fn = operation(op);
+    check(x.length === fn.length + 1);
     const args = x.slice(1).map((y) => parse(y, depth + 1));
     if (op === "if") return (values) => (args[0](values) ? args[1](values) : args[2](values));
     return (values) => finite(fn(...args.map((f) => f(values))));

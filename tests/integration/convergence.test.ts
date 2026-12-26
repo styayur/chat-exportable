@@ -101,3 +101,13 @@ it("handles long text, interrupted structure and excessive nesting without creat
     expect(e).toHaveProperty("name", "InputLimitError");
   }
 });
+
+it("quarantines executable HTML before evidence extraction, preserving inert labels", async () => {
+  const { parseHtmlDocument } = await import("../../src/core/adapters/html");
+  const tree = parseHtmlDocument(
+    '<p onclick="bad()">safe</p><script>bad()</script><iframe srcdoc="x"></iframe><a href="javascript:bad()">label</a>',
+  );
+  expect(tree.querySelector("script,iframe,[onclick],a[href]")).toBeNull();
+  expect(tree.body.textContent).toBe("safelabel");
+  expect(tree.defaultView).toBeNull();
+});

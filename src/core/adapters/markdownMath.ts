@@ -62,7 +62,7 @@ function transformMathSegment(segment: string): string {
       continue;
     }
     envBuffer.push(line);
-    if (new RegExp(`\\\\end\\{${env.replace("*", "\\*")}\\}`).test(line)) {
+    if (line.includes("\\end{" + env + "}")) {
       out.push("$$");
       out.push(...envBuffer);
       out.push("$$");

@@ -7,6 +7,7 @@ import { group, chartRows } from "../recovery";
 import { readGeometry } from "../geometry";
 import { InputLimitError, LIMITS } from "../limits";
 import {
+  sanitizedInputDocument, hadUnsafeInput, removedTarget, rejectedDiagram,
   classifyAttachment,
   classifyImageSrc,
   normalizeLang,
@@ -42,6 +43,7 @@ export function createHtmlState(
   diagnostics: DiagnosticsCollector,
   doc: Document,
 ): HtmlConvertState {
+  if (hadUnsafeInput(doc)) diagnostics.warn("unsafe-html-removed","已移除粘贴内容中的不安全或不可执行元素。");
   return {
     diagnostics,
     doc,
@@ -53,8 +55,7 @@ export function createHtmlState(
 }
 
 export function parseHtmlDocument(html: string): Document {
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(html, "text/html");
+  const doc = sanitizedInputDocument(html);
   const stack: [Element, number][] = [[doc.documentElement, 0]];
   while (stack.length) {
     const pair = stack.pop();
@@ -351,7 +352,7 @@ function inlineFromElement(el: Element, state: HtmlConvertState, depth: number):
 }
 
 function imageFromElement(el: Element, state: HtmlConvertState): Inline[] {
-  const rawSrc = el.getAttribute("src") ?? "";
+  const rawSrc = el.getAttribute("src") ?? removedTarget(el) ?? "";
   const alt = normalizeWhitespace(el.getAttribute("alt") ?? "").trim();
   const title = normalizeWhitespace(el.getAttribute("title") ?? "").trim();
   return imageFromParts(rawSrc, alt, title, state.diagnostics);
@@ -394,7 +395,7 @@ function isAttachmentAnchor(el: Element): boolean {
 }
 
 function linkFromElement(el: Element, state: HtmlConvertState, depth: number): Inline[] {
-  const rawHref = (el.getAttribute("href") ?? "").trim();
+  const rawHref = (el.getAttribute("href") ?? removedTarget(el) ?? "").trim();
   const children = inlineFromChildren(el, state, depth);
   const label = children.length ? "" : el.getAttribute("aria-label") || deepText(el);
   if (!children.length && label) children.push({ type: "text", value: label });
@@ -707,7 +708,7 @@ function flowFromChildren(parent: Node, state: HtmlConvertState, depth: number):
     }
     if (tag === "svg" && !hasHiddenMarker(el)) {
       flush();
-      const geometry = readGeometry(el);
+      const geometry = rejectedDiagram(el) ? undefined : readGeometry(el);
       const labels =
         Array.from(el.querySelectorAll("title,text,desc"), deepText).filter(Boolean).join(" · ") ||
         el.getAttribute("aria-label");

@@ -34,8 +34,8 @@ export function hasMarkdownSignals(text: string): boolean {
 
 function stripInactiveHtml(html: string): string {
   return html
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<head\b[\s\S]*?<\/head>/gi, "");
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<head\b[\s\S]*?<\/head>/gi, " ");
 }
 
 function htmlHasContent(html: string): boolean {
