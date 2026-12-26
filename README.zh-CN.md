@@ -9,7 +9,13 @@
 - 不调用 ChatGPT 私有接口；所有粘贴内容一律视为不可信输入。
 - 可携带的导出格式：自包含离线 HTML、标准 Markdown、结构化 JSON、浏览器打印为 PDF。
 
-## v0.8.0 · Universality（通用性）
+## v0.9.0 · Consonance（协同）
+
+用本地文件入口打开[合成架构图与测验](tests/fixtures/consonance.html)。可以选答、在本地记录、重置，或在**编辑 → 编辑组件**中修改卡片文字、方向、分组和题目。只有手动指定答案及解析后才会为对应题目评分。继续编辑请保存 JSON，离线答题请选择交互 HTML。
+
+[格式和边界](docs/consonance.md) · [CFB v5](docs/cfb-v5.md) · [发行说明](docs/releases/v0.9.0.md)
+
+### v0.8.0 · Universality（通用性）
 
 长文默认分段输入，可切换为“编辑全文”。分段只影响输入框，预览和导出始终包含整篇文档。普通标题和段落可局部更新。遇到公式、引用、列表等跨区块结构会回到完整解析。编辑富内容时保留区块编号，若出现冲突，请用“原文”核对。JSON 保留节点身份与交互状态。
 
@@ -102,6 +108,7 @@ npm run test:e2e   # Playwright 端到端测试（针对生产构建）
 | `v0.3.0` | Dialogue | 多轮角色、目录、全文搜索、消息折叠/复制、本地记录、JSON 导入导出、可扩展适配器接口 |
 | `v0.4.0` | Portability | 自包含离线 HTML、Markdown/JSON/PDF 导出、打印样式、PWA 离线、跨浏览器测试、性能基准、Release 校验与在线验收 |
 | `v0.7.0` | Empiria | 工作副本、证据索引、统计与引用、CFB v3 |
+| `v0.9.0` | Consonance | 嵌套布局、本地答题、组件编辑与 CFB v5 |
 | `v0.8.0` | Universality | 稳定节点、事务、局部预览、SDK、CLI 与 CFB v4 |
 | `v0.6.0` | Reanimation | 左栏目录、交互重建、离线回放、CFB v2 |
 | `v0.5.0` | Veracity | 语义恢复、公式规范化、检查器、分级离线和 CFB v1 |

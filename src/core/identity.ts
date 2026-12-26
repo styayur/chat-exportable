@@ -117,6 +117,18 @@ export function identity(doc: Conversation): Identity {
   const nodes = entries.map((e, i) => {
     ids.set(e, i);
     const sources = anchors.get(e.position)?.slice() ?? [];
+    if (
+      e.kind === "interaction" &&
+      "type" in e.node &&
+      e.node.type === "semantic" &&
+      e.node.interaction?.version === 2
+    )
+      for (const c of e.node.interaction.controls)
+        for (const key of [c.prompt, ...c.labels]) {
+          const matches = index.spans.get(key);
+          if (matches?.length === 1 && sources.length < 8 && !sources.includes(matches[0]))
+            sources.push(matches[0]);
+        }
     if (e.kind === "geometry" && geometry.length === 1) sources.push(geometry[0].id);
     if (
       e.kind === "interaction" &&
@@ -177,8 +189,10 @@ function signature(entry: Entry) {
       n.kind,
       n.rule,
       n.geometry,
+      n.layout,
       n.blocks,
       m && [
+        m.version === 2 ? m.kind : undefined,
         m.evidence,
         m.outputs,
         m.view,
@@ -306,7 +320,16 @@ export function reconcile(
         aa.length === bb.length &&
         (explicit || e.node === prior.node || signature(e) === signature(prior))
       )
-        for (let i = 0; i < aa.length; i++) bind(bb[i], aa[i]);
+        for (let i = 0; i < aa.length; i++) {
+          const mappedNode = pairs.get(bb[i].node);
+          if (
+            !explicit ||
+            mappedNode === aa[i].node ||
+            bb[i].kind === "interaction" ||
+            bb[i].kind === "geometry"
+          )
+            bind(bb[i], aa[i]);
+        }
       match(aa, bb);
     }
   }

@@ -1,6 +1,7 @@
 {
   "note": "所有夹具均为人工构造的合成样本（synthetic），依据公开可见的 ChatGPT 导出/复制 DOM 结构特征编写，不是从真实 ChatGPT 会话中捕获的剪贴板内容。manifest 中 capturedAt 为 null 明确表示未捕获真实样本。",
   "fixtures": [
+{"id":"consonance","path":"tests/fixtures/consonance.html","provenance":"synthetic","capturedAt":null,"source":"hand-authored","description":"Parallel data flow with explicit connectors and an adjacent quiz","expectations":{"format":"html-chatgpt","mustDiagnose":["layout-recovered","component-recovered","component-partial"]}},
     {
       "id": "empiria",
       "path": "tests/fixtures/empiria.md",

@@ -1,3 +1,4 @@
+import { plainFlows } from "./layout";
 import { restoreIdentity } from "./identity";
 import { parseChatGptHtml, parseGenericHtml, parseExplicitTurns } from "./adapters/chatgpt";
 import { attachEvidence, sourceIndex } from "./evidence";
@@ -211,7 +212,10 @@ export function buildConversation(
     if (mathCandidates)
       item.blocks = recoverMath(item.blocks, parsed.length === 1 ? text : "", diagnostics);
     if (candidates) item.blocks = recoverInteractions(item.blocks, diagnostics);
-    if (options.recoverLayout !== false) item.blocks = recover(item.blocks, diagnostics);
+    if (options.recoverLayout !== false) {
+      if (!html && /[↓↑←→↔↕⇣⇢⇒⇓]/.test(text)) item.blocks = plainFlows(item.blocks, diagnostics);
+      item.blocks = recover(item.blocks, diagnostics);
+    }
   }
   const t2 = now();
 

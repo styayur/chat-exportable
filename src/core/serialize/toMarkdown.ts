@@ -227,6 +227,8 @@ function blockToMarkdown(block: Block): string {
     case "list":
       return listToMarkdown(block);
     case "semantic": {
+      if(block.layout){const l=block.layout; return ["> "+l.kind+(l.arrow?" "+l.arrow:"")+" · Linear view / 线性表示",l.label&&escapeText(l.label,false),blocksToMarkdown(block.blocks),l.note&&escapeText(l.note,false)].filter(Boolean).join("\n\n")}
+      if(block.interaction?.version===2)return snapshot(block.interaction).split("\n").map(s=>"> "+escapeText(s,false)).join("\n");
       if(block.interaction)return [blocksToMarkdown(block.blocks),"> "+escapeText(snapshot(block.interaction),false)].filter(Boolean).join("\n\n");
       const note = block.geometry ? "SVG → HTML / JSON" : block.missing;
       return [blocksToMarkdown(block.blocks), note ? "> " + escapeText(note, false) : ""].filter(Boolean).join("\n\n");

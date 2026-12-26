@@ -26,7 +26,7 @@ export function readState() {
   if (!text || text.length > 512) return;
   const candidates = Array.from(
     document.querySelectorAll(
-      "input[type=range],[role=slider]:not(input),[role=switch]:not(input),input[type=checkbox],[role=tablist]",
+      "input[type=range],[role=slider]:not(input),[role=switch]:not(input),input[type=checkbox],[role=tablist],[role=radiogroup],details,button[aria-expanded]",
     ),
   ).filter(visible);
   if (!candidates.length || candidates.length > 12) return;
@@ -40,7 +40,24 @@ export function readState() {
     const attr = (name) => el.getAttribute(name)?.trim() || undefined;
     const control = { id: "state", kind: toggle ? "switch" : "range", min: 0, max: 1, step: 1 };
     let at;
-    if (role === "tablist") {
+    if (role === "radiogroup") {
+      const items = Array.from(el.querySelectorAll("input[type=radio],[role=radio]")).filter(
+        visible,
+      );
+      if (items.length < 2 || items.length > 12) return;
+      const marked = items.map((c) => c.checked || c.getAttribute("aria-checked") === "true");
+      if (marked.filter(Boolean).length !== 1) return;
+      control.labels = items.map(
+        (c) => c.getAttribute("aria-label") || c.labels?.[0]?.innerText || c.innerText,
+      );
+      if (control.labels.some((s) => !s?.trim() || s.length > 128)) return;
+      control.kind = "radio";
+      control.max = items.length - 1;
+      at = marked.indexOf(true);
+    } else if (el.localName === "details" || el.hasAttribute("aria-expanded")) {
+      control.kind = "switch";
+      at = Number(el.localName === "details" ? el.open : attr("aria-expanded") === "true");
+    } else if (role === "tablist") {
       const tabs = Array.from(el.querySelectorAll("[role=tab]")).filter(visible);
       if (
         tabs.length < 2 ||

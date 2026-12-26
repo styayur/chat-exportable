@@ -1220,3 +1220,40 @@ h6.ce-heading {
 .ce-observations strong {color:var(--accent)}
 .ce-doc {overflow-wrap:anywhere}
 .ce-doc :is(pre,.katex-display) {max-width:100%;overflow-x:auto}
+
+.ce-space { min-width:0; overflow-wrap:anywhere; display:grid; grid-template-columns:minmax(0,1fr); gap:clamp(.35rem,1.2vw,.9rem); margin:0; }
+.ce-message-body > .ce-space { margin-block:1.4em; }
+.ce-space > * { min-width:0; margin-block:0; }
+.ce-space-title,.ce-space-note {grid-column:1/-1}
+.ce-space-note { color:var(--muted); font-size:.88em }
+.ce-space-flow { gap:.3em }
+.ce-space-flow.ce-axis-row {display:flex;align-items:center;overflow-x:auto}
+.ce-space-flow.ce-axis-row > :not(.ce-space-connector){min-width:10em;flex:1}
+.ce-space-grid,.ce-space-row,.ce-space-branch,.ce-space-metricGroup {
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,max(9em,calc((100% + 1rem) / var(--ce-cols) - 1rem))),1fr)); container-type:inline-size;
+}
+@container (min-width:32em){.ce-space-grid > .ce-space{grid-column:span min(var(--ce-span),2)}}
+.ce-space-card {border:1px solid var(--line); border-radius:.7em; padding:clamp(.65em,1.5vw,1.1em);background:var(--paper-raised);gap:.25rem;align-content:center}
+.ce-space-card .ce-p + .ce-p {font-size:.9em;color:var(--muted)}
+.ce-space-card strong,.ce-space-title {color:var(--ink-strong)}
+.ce-space-connector {display:block;text-align:center;color:var(--accent);font-size:1.3em;line-height:1.3}
+.ce-space-divider {border-top:1px solid var(--line)}
+.ce-space-timeline {border-inline-start:2px solid var(--line); padding-inline-start:1em}
+.ce-space-stack > * + * { margin-top:-.6rem; margin-inline-start:.5em }
+.ce-space .ce-emphasis,.ce-space.ce-emphasis {border-inline-start:3px solid var(--accent);background:var(--accent-soft)}
+.ce-component {break-inside:auto;white-space:normal;overflow-wrap:anywhere}
+.ce-component fieldset {min-width:0;padding:.5em 0;border:none;margin:0;break-inside:avoid}
+.ce-component legend {font-weight:600;color:var(--ink-strong);max-width:100%;padding:0}
+.ce-component label {display:flex;align-items:baseline;gap:.65em;padding:.4em .6em;margin:.2em 0;border-radius:.45em;line-height:1.5}
+.ce-component label:has(:checked) {background:var(--accent-soft)}
+.ce-component label:focus-within {outline:2px solid var(--accent)}
+.ce-component button {margin-inline-end:.6em}
+.ce-component [role=status] {white-space:pre-line;color:var(--accent)}
+.ce-component [role=status]:empty {display:none}
+@media print {
+ .ce-space-card,.ce-space-grid,.ce-space-branch { break-inside:avoid }
+ .ce-space-connector {break-before:avoid;break-after:avoid}
+ .ce-space-flow.ce-axis-row {flex-wrap:wrap;overflow:visible}
+ .ce-component label {display:flex}
+ .ce-component input {appearance:auto}
+}

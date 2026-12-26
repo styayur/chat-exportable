@@ -114,10 +114,10 @@ export async function renderConversationInto(
     options.mode === "app" &&
     conversation.messages.length === 1 &&
     body.children.length === blocks.length - patch.inserted.length + patch.remove &&
-    blocks.every(
+    patch.inserted.every(
       (b) =>
         (b.type === "heading" || b.type === "paragraph") &&
-        b.children.every((n) => n.type === "text"),
+        b.children.every((n) => n.type === "text" || n.type === "strong"),
     )
   ) {
     const fragment = renderBlocks(doc, patch.inserted, ctx, []);
@@ -366,6 +366,28 @@ function renderBlock(
       return renderList(doc, block, ctx, mermaidTasks);
     case "semantic": {
       const box = make(doc, "div", "ce-rich ce-" + block.kind);
+      if (block.layout) {
+        const l = block.layout;
+        box.className = "ce-space ce-space-" + l.kind + " ce-axis-" + l.axis;
+        box.setAttribute("role", l.kind === "divider" ? "separator" : "group");
+        if (l.label) box.setAttribute("aria-label", l.label);
+        if (l.emphasis) box.classList.add("ce-emphasis");
+        if (l.arrow) box.append(l.arrow);
+        box.style.setProperty(
+          "--ce-cols",
+          String(
+            l.kind === "row" || l.kind === "branch"
+              ? Math.min(12, block.blocks.length || 1)
+              : l.columns,
+          ),
+        );
+        box.style.setProperty("--ce-span", String(l.span));
+        box.style.textAlign = l.arrow ? "center" : l.align === "stretch" ? "inherit" : l.align;
+        if (l.label) box.append(make(doc, "strong", "ce-space-title", l.label));
+        box.append(renderBlocks(doc, block.blocks, ctx, mermaidTasks));
+        if (l.note) box.append(make(doc, "small", "ce-space-note", l.note));
+        return box;
+      }
       box.dataset.recovery = block.kind + ":" + block.level;
       if (block.interaction) {
         const root = make(doc, "div");

@@ -1,0 +1,2908 @@
+{
+  "provenance": "synthetic",
+  "createdAt": "2026-12-26",
+  "method": "Five alternating pairs, median of three runs each. Rich and first editor passes are standalone observations.",
+  "browser": {
+    "rows": [
+      {
+        "target": "10 KB",
+        "inputBytes": 14322,
+        "before": 10.6,
+        "after": 9.7,
+        "percent": -8.490566037735848
+      },
+      {
+        "target": "100 KB",
+        "inputBytes": 104889,
+        "before": 44.3,
+        "after": 37.5,
+        "percent": -15.349887133182838
+      },
+      {
+        "target": "1 MB",
+        "inputBytes": 1048876,
+        "before": 354,
+        "after": 347.3,
+        "percent": -1.8926553672316326
+      }
+    ],
+    "results": [
+      [
+        {
+          "version": "0.8.0",
+          "env": {
+            "date": "2026-12-26T11:22:36.032Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 8.1,
+              "renderMs": 3,
+              "totalMs": 11.1,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 33,
+              "renderMs": 11.3,
+              "totalMs": 44.3,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 303.7,
+              "renderMs": 55,
+              "totalMs": 358.7,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        },
+        {
+          "version": "0.8.0",
+          "env": {
+            "date": "2026-12-26T11:22:52.618Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 15.2,
+              "renderMs": 9.5,
+              "totalMs": 24.7,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 50,
+              "renderMs": 23.6,
+              "totalMs": 73.6,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 256.4,
+              "renderMs": 88.5,
+              "totalMs": 344.9,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        },
+        {
+          "version": "0.8.0",
+          "env": {
+            "date": "2026-12-26T11:22:56.941Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 6.4,
+              "renderMs": 4,
+              "totalMs": 10.4,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 31.7,
+              "renderMs": 13,
+              "totalMs": 44.7,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 224.6,
+              "renderMs": 84.2,
+              "totalMs": 308.8,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        },
+        {
+          "version": "0.8.0",
+          "env": {
+            "date": "2026-12-26T11:23:09.445Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 6.8,
+              "renderMs": 3.8,
+              "totalMs": 10.6,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 27.5,
+              "renderMs": 7.4,
+              "totalMs": 34.9,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 267.1,
+              "renderMs": 86.9,
+              "totalMs": 354,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        },
+        {
+          "version": "0.8.0",
+          "env": {
+            "date": "2026-12-26T11:23:13.932Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 5.2,
+              "renderMs": 3.5,
+              "totalMs": 8.7,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 27.4,
+              "renderMs": 9.7,
+              "totalMs": 37.099999999999994,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 288.5,
+              "renderMs": 87.3,
+              "totalMs": 375.8,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        }
+      ],
+      [
+        {
+          "version": "0.9.0",
+          "env": {
+            "date": "2026-12-26T11:22:41.446Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 9.6,
+              "renderMs": 5.6,
+              "totalMs": 15.2,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 44,
+              "renderMs": 16.8,
+              "totalMs": 60.8,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 305.2,
+              "renderMs": 91,
+              "totalMs": 396.2,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        },
+        {
+          "version": "0.9.0",
+          "env": {
+            "date": "2026-12-26T11:22:47.514Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 8,
+              "renderMs": 4.2,
+              "totalMs": 12.2,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 25.4,
+              "renderMs": 12.1,
+              "totalMs": 37.5,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 414.1,
+              "renderMs": 111.4,
+              "totalMs": 525.5,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        },
+        {
+          "version": "0.9.0",
+          "env": {
+            "date": "2026-12-26T11:23:00.962Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 5.2,
+              "renderMs": 3,
+              "totalMs": 8.2,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 25,
+              "renderMs": 9.3,
+              "totalMs": 34.3,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 220.4,
+              "renderMs": 75.2,
+              "totalMs": 295.6,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        },
+        {
+          "version": "0.9.0",
+          "env": {
+            "date": "2026-12-26T11:23:05.093Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 5.7,
+              "renderMs": 4,
+              "totalMs": 9.7,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 23.8,
+              "renderMs": 9.1,
+              "totalMs": 32.9,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 232.5,
+              "renderMs": 77.9,
+              "totalMs": 310.4,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        },
+        {
+          "version": "0.9.0",
+          "env": {
+            "date": "2026-12-26T11:23:18.173Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 5.5,
+              "renderMs": 4.2,
+              "totalMs": 9.7,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 31.1,
+              "renderMs": 9.3,
+              "totalMs": 40.400000000000006,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 261.5,
+              "renderMs": 85.8,
+              "totalMs": 347.3,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        }
+      ]
+    ]
+  },
+  "before": {
+    "bench": {
+      "env": {
+        "node": "v26.14.0",
+        "platform": "win32 x64",
+        "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+        "totalMemGB": 22.8,
+        "date": "2026-12-26T11:06:35.129Z"
+      },
+      "rows": [
+        {
+          "format": "markdown",
+          "target": "10 KB",
+          "inputBytes": 14320,
+          "inputChars": 6568,
+          "parseMs": 15.13,
+          "renderMs": 34.4,
+          "totalMs": 49.53,
+          "messages": 1,
+          "blocks": 76,
+          "codeBlocks": 3,
+          "mathCount": 6,
+          "tableCount": 3,
+          "heapDeltaMB": 2.1003036499023438,
+          "renderCounts": {
+            "code": 3,
+            "math": 6
+          }
+        },
+        {
+          "format": "html",
+          "target": "10 KB",
+          "inputBytes": 18843,
+          "inputChars": 9125,
+          "parseMs": 24.36,
+          "renderMs": 24.95,
+          "totalMs": 49.31,
+          "messages": 4,
+          "blocks": 36,
+          "codeBlocks": 2,
+          "mathCount": 4,
+          "tableCount": 2,
+          "heapDeltaMB": 0.9267654418945312,
+          "renderCounts": {
+            "code": 2,
+            "math": 4
+          }
+        },
+        {
+          "format": "markdown",
+          "target": "100 KB",
+          "inputBytes": 104887,
+          "inputChars": 48115,
+          "parseMs": 83.26,
+          "renderMs": 97.32,
+          "totalMs": 180.57999999999998,
+          "messages": 1,
+          "blocks": 551,
+          "codeBlocks": 22,
+          "mathCount": 44,
+          "tableCount": 22,
+          "heapDeltaMB": 1.0614547729492188,
+          "renderCounts": {
+            "code": 22,
+            "math": 44
+          }
+        },
+        {
+          "format": "html",
+          "target": "100 KB",
+          "inputBytes": 103511,
+          "inputChars": 50062,
+          "parseMs": 24.28,
+          "renderMs": 40.03,
+          "totalMs": 64.31,
+          "messages": 22,
+          "blocks": 198,
+          "codeBlocks": 11,
+          "mathCount": 22,
+          "tableCount": 11,
+          "heapDeltaMB": 2.0916976928710938,
+          "renderCounts": {
+            "code": 11,
+            "math": 22
+          }
+        },
+        {
+          "format": "markdown",
+          "target": "1 MB",
+          "inputBytes": 1048874,
+          "inputChars": 481262,
+          "parseMs": 677.48,
+          "renderMs": 772.1,
+          "totalMs": 1449.58,
+          "messages": 1,
+          "blocks": 5501,
+          "codeBlocks": 220,
+          "mathCount": 440,
+          "tableCount": 220,
+          "heapDeltaMB": 2.7414398193359375,
+          "renderCounts": {
+            "code": 220,
+            "math": 400
+          }
+        },
+        {
+          "format": "html",
+          "target": "1 MB",
+          "inputBytes": 1054313,
+          "inputChars": 510105,
+          "parseMs": 265.96,
+          "renderMs": 193.98,
+          "totalMs": 459.93999999999994,
+          "messages": 224,
+          "blocks": 2016,
+          "codeBlocks": 112,
+          "mathCount": 224,
+          "tableCount": 112,
+          "heapDeltaMB": 17.55101776123047,
+          "renderCounts": {
+            "code": 112,
+            "math": 224
+          }
+        }
+      ]
+    },
+    "bench-editor": {
+      "browser": "161.0.8219.4",
+      "node": "v26.14.0",
+      "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+      "memory": 24445165568,
+      "platform": "win32",
+      "base": "http://127.0.0.1:4392/chat-exportable/",
+      "rows": [
+        {
+          "id": "desktop",
+          "width": 1380,
+          "bytes": 628,
+          "startup": 93.79999995231628,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 22.4,
+            "parseMs": 13.7,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 1,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 1
+          },
+          "updates": [
+            {
+              "events": 0.5,
+              "settled": 37.60000002384186,
+              "paint": 53.80000001192093,
+              "count": 1,
+              "path": "full",
+              "compute": 5.200000047683716,
+              "render": 0.7
+            },
+            {
+              "events": 0.5,
+              "settled": 35.19999998807907,
+              "paint": 49.799999952316284,
+              "count": 1,
+              "path": "full",
+              "compute": 2.199999988079071,
+              "render": 0.7
+            },
+            {
+              "events": 0.6000000238418579,
+              "settled": 34.40000003576279,
+              "paint": 50.5,
+              "count": 1,
+              "path": "full",
+              "compute": 2.399999976158142,
+              "render": 0.9
+            }
+          ],
+          "overflow": 0,
+          "version": "0.8.0",
+          "headings": 8,
+          "heap": 11626929,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "plain-7",
+          "width": 1300,
+          "bytes": 11310,
+          "startup": 66.30000001192093,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 0.6,
+            "parseMs": 13.7,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 0,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 0
+          },
+          "updates": [
+            {
+              "events": 0.5,
+              "settled": 34.700000047683716,
+              "paint": 47,
+              "count": 1,
+              "path": "local",
+              "compute": 5.300000011920929,
+              "render": 0.20000004768371582
+            },
+            {
+              "events": 0.3999999761581421,
+              "settled": 33.60000002384186,
+              "paint": 49.5,
+              "count": 1,
+              "path": "local",
+              "compute": 1.0999999642372131,
+              "render": 0.09999996423721313
+            },
+            {
+              "events": 0.699999988079071,
+              "settled": 34.799999952316284,
+              "paint": 50.5,
+              "count": 1,
+              "path": "local",
+              "compute": 0.800000011920929,
+              "render": 0.10000002384185791
+            }
+          ],
+          "overflow": 0,
+          "version": "0.8.0",
+          "headings": 10,
+          "heap": 10503013,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "plain-64",
+          "width": 1300,
+          "bytes": 103476,
+          "startup": 67.39999997615814,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 0.9,
+            "parseMs": 38.7,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 0,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 0
+          },
+          "updates": [
+            {
+              "events": 0.699999988079071,
+              "settled": 40.09999996423721,
+              "paint": 56,
+              "count": 1,
+              "path": "local",
+              "compute": 4,
+              "render": 0.30000001192092896
+            },
+            {
+              "events": 1.0999999642372131,
+              "settled": 34.19999998807907,
+              "paint": 51.30000001192093,
+              "count": 1,
+              "path": "local",
+              "compute": 1.399999976158142,
+              "render": 0.19999998807907104
+            },
+            {
+              "events": 1.199999988079071,
+              "settled": 33.30000001192093,
+              "paint": 49.40000003576279,
+              "count": 1,
+              "path": "local",
+              "compute": 1.7000000476837158,
+              "render": 0.30000001192092896
+            }
+          ],
+          "overflow": 0,
+          "version": "0.8.0",
+          "headings": 67,
+          "heap": 13414310,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "mobile",
+          "width": 390,
+          "bytes": 628,
+          "startup": 67,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 14.1,
+            "parseMs": 10.1,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 1,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 1
+          },
+          "updates": [
+            {
+              "events": 0.6000000238418579,
+              "settled": 39.80000001192093,
+              "paint": 56.39999997615814,
+              "count": 1,
+              "path": "full",
+              "compute": 6.700000047683716,
+              "render": 0.9
+            },
+            {
+              "events": 0.6000000238418579,
+              "settled": 33.5,
+              "paint": 50.200000047683716,
+              "count": 1,
+              "path": "full",
+              "compute": 2.399999976158142,
+              "render": 0.6
+            },
+            {
+              "events": 0.2999999523162842,
+              "settled": 33.799999952316284,
+              "paint": 48.89999997615814,
+              "count": 1,
+              "path": "full",
+              "compute": 2.5,
+              "render": 1.4
+            }
+          ],
+          "overflow": 0,
+          "version": "0.8.0",
+          "headings": 8,
+          "heap": 11660051,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "compact",
+          "width": 320,
+          "bytes": 628,
+          "startup": 66,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 13.8,
+            "parseMs": 11.3,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 1,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 1
+          },
+          "updates": [
+            {
+              "events": 0.6000000238418579,
+              "settled": 34.60000002384186,
+              "paint": 51,
+              "count": 1,
+              "path": "full",
+              "compute": 3.5,
+              "render": 0.9
+            },
+            {
+              "events": 0.40000003576278687,
+              "settled": 33.69999998807907,
+              "paint": 50.19999998807907,
+              "count": 1,
+              "path": "full",
+              "compute": 2.900000035762787,
+              "render": 0.6
+            },
+            {
+              "events": 0.40000003576278687,
+              "settled": 33.30000001192093,
+              "paint": 51,
+              "count": 1,
+              "path": "full",
+              "compute": 3.399999976158142,
+              "render": 1.3
+            }
+          ],
+          "overflow": 0,
+          "version": "0.8.0",
+          "headings": 8,
+          "heap": 11393367,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "metrics",
+          "width": 1300,
+          "bytes": 20028,
+          "startup": 72.10000002384186,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 4.7,
+            "parseMs": 70.3,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 0,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 0
+          },
+          "updates": [
+            {
+              "events": 0.8999999761581421,
+              "settled": 100.89999997615814,
+              "paint": 102.5,
+              "count": 1,
+              "path": "full",
+              "compute": 56.30000001192093,
+              "render": 4.6
+            },
+            {
+              "events": 1.199999988079071,
+              "settled": 98.19999998807907,
+              "paint": 99.59999996423721,
+              "count": 1,
+              "path": "full",
+              "compute": 57.60000002384186,
+              "render": 4
+            },
+            {
+              "events": 0.6000000238418579,
+              "settled": 90,
+              "paint": 91.30000001192093,
+              "count": 1,
+              "path": "full",
+              "compute": 49.89999997615814,
+              "render": 3.9
+            }
+          ],
+          "overflow": 0,
+          "version": "0.8.0",
+          "headings": 253,
+          "heap": 10911390,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "large",
+          "width": 1300,
+          "bytes": 1051588,
+          "startup": 62.30000001192093,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 3.6,
+            "parseMs": 256,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 0,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 0
+          },
+          "updates": [
+            {
+              "events": 1.2999999523162842,
+              "settled": 65.59999996423721,
+              "paint": 66.89999997615814,
+              "count": 1,
+              "path": "local",
+              "compute": 22.099999964237213,
+              "render": 1.899999976158142
+            },
+            {
+              "events": 1.100000023841858,
+              "settled": 48.5,
+              "paint": 49.30000001192093,
+              "count": 1,
+              "path": "local",
+              "compute": 9.100000023841858,
+              "render": 1.699999988079071
+            },
+            {
+              "events": 0.800000011920929,
+              "settled": 44.19999998807907,
+              "paint": 45.89999997615814,
+              "count": 1,
+              "path": "local",
+              "compute": 7.100000023841858,
+              "render": 0.800000011920929
+            }
+          ],
+          "overflow": 0,
+          "version": "0.8.0",
+          "headings": 653,
+          "heap": 39124946,
+          "external": [],
+          "errors": []
+        }
+      ]
+    },
+    "bench-rich": {
+      "browser": "161.0.8219.4",
+      "platform": "win32",
+      "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+      "node": "v26.14.0",
+      "version": "0.8.0",
+      "interactiveMs": 91,
+      "readyMs": 211.80000001192093,
+      "charts": {
+        "hasConversation": true,
+        "format": "html-generic",
+        "adapter": "generic-html",
+        "renderMs": 10.9,
+        "parseMs": 30.9,
+        "codeBlocksHighlighted": 0,
+        "codeBlocksPlain": 0,
+        "mermaidRendered": 0,
+        "mermaidFailed": 0,
+        "mathRendered": 0,
+        "heap": 10960445,
+        "inputBytes": 30875,
+        "exportBytes": 292633
+      },
+      "css": {
+        "hasConversation": true,
+        "format": "markdown",
+        "adapter": "markdown",
+        "renderMs": 4,
+        "parseMs": 6.1,
+        "codeBlocksHighlighted": 0,
+        "codeBlocksPlain": 0,
+        "mermaidRendered": 0,
+        "mermaidFailed": 0,
+        "mathRendered": 0,
+        "heap": 14413904,
+        "inputBytes": 175054,
+        "exportBytes": 28559
+      },
+      "math": {
+        "hasConversation": true,
+        "format": "markdown",
+        "adapter": "markdown",
+        "renderMs": 117.7,
+        "parseMs": 7.3,
+        "codeBlocksHighlighted": 0,
+        "codeBlocksPlain": 0,
+        "mermaidRendered": 0,
+        "mermaidFailed": 0,
+        "mathRendered": 80,
+        "heap": 15374194,
+        "inputBytes": 3028,
+        "exportBytes": 647046
+      },
+      "table": {
+        "hasConversation": true,
+        "format": "html-generic",
+        "adapter": "generic-html",
+        "renderMs": 15.5,
+        "parseMs": 63.9,
+        "codeBlocksHighlighted": 0,
+        "codeBlocksPlain": 0,
+        "mermaidRendered": 0,
+        "mermaidFailed": 0,
+        "mathRendered": 0,
+        "heap": 22318388,
+        "inputBytes": 74602,
+        "exportBytes": 193114
+      },
+      "sampledHeapMax": 22318388
+    },
+    "bench-interaction": {
+      "version": "0.8.0",
+      "startup": 89.59999996423721,
+      "hasConversation": true,
+      "format": "markdown",
+      "adapter": "markdown",
+      "renderMs": 47.7,
+      "parseMs": 24.2,
+      "codeBlocksHighlighted": 0,
+      "codeBlocksPlain": 0,
+      "mermaidRendered": 0,
+      "mermaidFailed": 0,
+      "mathRendered": 144,
+      "heap": 11498412,
+      "visibleMs": 292.89999997615814,
+      "widgets": 16,
+      "updateMedianMs": 1,
+      "updateP95Ms": 2,
+      "html": {
+        "bytes": 762014,
+        "offlineMs": 423.0999999642372,
+        "inputs": 0
+      },
+      "interactive": {
+        "bytes": 803968,
+        "offlineMs": 444.2000000476837,
+        "inputs": 16
+      },
+      "browser": "161.0.8219.4",
+      "node": "v26.14.0",
+      "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+      "platform": "win32"
+    }
+  },
+  "after": {
+    "bench": {
+      "env": {
+        "node": "v26.14.0",
+        "platform": "win32 x64",
+        "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+        "totalMemGB": 22.8,
+        "date": "2026-12-26T11:22:08.679Z"
+      },
+      "rows": [
+        {
+          "format": "markdown",
+          "target": "10 KB",
+          "inputBytes": 14320,
+          "inputChars": 6568,
+          "parseMs": 96.51,
+          "renderMs": 503.94,
+          "totalMs": 600.45,
+          "messages": 1,
+          "blocks": 76,
+          "codeBlocks": 3,
+          "mathCount": 6,
+          "tableCount": 3,
+          "heapDeltaMB": 2.5587158203125,
+          "renderCounts": {
+            "code": 3,
+            "math": 6
+          }
+        },
+        {
+          "format": "html",
+          "target": "10 KB",
+          "inputBytes": 18843,
+          "inputChars": 9125,
+          "parseMs": 164.23,
+          "renderMs": 39.1,
+          "totalMs": 203.32999999999998,
+          "messages": 4,
+          "blocks": 36,
+          "codeBlocks": 2,
+          "mathCount": 4,
+          "tableCount": 2,
+          "heapDeltaMB": 0.9021530151367188,
+          "renderCounts": {
+            "code": 2,
+            "math": 4
+          }
+        },
+        {
+          "format": "markdown",
+          "target": "100 KB",
+          "inputBytes": 104887,
+          "inputChars": 48115,
+          "parseMs": 325.97,
+          "renderMs": 292.07,
+          "totalMs": 618.04,
+          "messages": 1,
+          "blocks": 551,
+          "codeBlocks": 22,
+          "mathCount": 44,
+          "tableCount": 22,
+          "heapDeltaMB": 1.5513763427734375,
+          "renderCounts": {
+            "code": 22,
+            "math": 44
+          }
+        },
+        {
+          "format": "html",
+          "target": "100 KB",
+          "inputBytes": 103511,
+          "inputChars": 50062,
+          "parseMs": 142.3,
+          "renderMs": 205.83,
+          "totalMs": 348.13,
+          "messages": 22,
+          "blocks": 198,
+          "codeBlocks": 11,
+          "mathCount": 22,
+          "tableCount": 11,
+          "heapDeltaMB": 0,
+          "renderCounts": {
+            "code": 11,
+            "math": 22
+          }
+        },
+        {
+          "format": "markdown",
+          "target": "1 MB",
+          "inputBytes": 1048874,
+          "inputChars": 481262,
+          "parseMs": 888.07,
+          "renderMs": 851.95,
+          "totalMs": 1740.02,
+          "messages": 1,
+          "blocks": 5501,
+          "codeBlocks": 220,
+          "mathCount": 440,
+          "tableCount": 220,
+          "heapDeltaMB": 10.11834716796875,
+          "renderCounts": {
+            "code": 220,
+            "math": 400
+          }
+        },
+        {
+          "format": "html",
+          "target": "1 MB",
+          "inputBytes": 1054313,
+          "inputChars": 510105,
+          "parseMs": 293.41,
+          "renderMs": 447.77,
+          "totalMs": 741.1800000000001,
+          "messages": 224,
+          "blocks": 2016,
+          "codeBlocks": 112,
+          "mathCount": 224,
+          "tableCount": 112,
+          "heapDeltaMB": 0,
+          "renderCounts": {
+            "code": 112,
+            "math": 224
+          }
+        }
+      ]
+    },
+    "bench-editor": {
+      "browser": "161.0.8219.4",
+      "node": "v26.14.0",
+      "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+      "memory": 24445165568,
+      "platform": "win32",
+      "base": "http://127.0.0.1:4392/chat-exportable/",
+      "rows": [
+        {
+          "id": "desktop",
+          "width": 1380,
+          "bytes": 628,
+          "startup": 92.39999997615814,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 52.6,
+            "parseMs": 28.9,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 1,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 1
+          },
+          "updates": [
+            {
+              "events": 1.5999999642372131,
+              "settled": 39.799999952316284,
+              "paint": 47.799999952316284,
+              "count": 1,
+              "path": "full",
+              "compute": 6.5,
+              "render": 1
+            },
+            {
+              "events": 0.5,
+              "settled": 33.200000047683716,
+              "paint": 49.10000002384186,
+              "count": 1,
+              "path": "full",
+              "compute": 2.800000011920929,
+              "render": 0.8
+            },
+            {
+              "events": 0.3999999761581421,
+              "settled": 33.59999996423721,
+              "paint": 49.09999996423721,
+              "count": 1,
+              "path": "full",
+              "compute": 3.099999964237213,
+              "render": 0.8
+            }
+          ],
+          "overflow": 0,
+          "version": "0.9.0",
+          "headings": 8,
+          "heap": 11420671,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "plain-7",
+          "width": 1300,
+          "bytes": 11310,
+          "startup": 70.5,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 0.7,
+            "parseMs": 21.5,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 0,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 0
+          },
+          "updates": [
+            {
+              "events": 0.800000011920929,
+              "settled": 32.40000003576279,
+              "paint": 44.40000003576279,
+              "count": 1,
+              "path": "local",
+              "compute": 3.400000035762787,
+              "render": 0.10000002384185791
+            },
+            {
+              "events": 0.5999999642372131,
+              "settled": 33.39999997615814,
+              "paint": 50.59999996423721,
+              "count": 1,
+              "path": "local",
+              "compute": 1.2000000476837158,
+              "render": 0
+            },
+            {
+              "events": 0.6000000238418579,
+              "settled": 33.30000001192093,
+              "paint": 49.10000002384186,
+              "count": 1,
+              "path": "local",
+              "compute": 0.800000011920929,
+              "render": 0
+            }
+          ],
+          "overflow": 0,
+          "version": "0.9.0",
+          "headings": 10,
+          "heap": 10567526,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "plain-64",
+          "width": 1300,
+          "bytes": 103476,
+          "startup": 84.79999995231628,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 1.1,
+            "parseMs": 48.6,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 0,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 0
+          },
+          "updates": [
+            {
+              "events": 0.800000011920929,
+              "settled": 36.09999996423721,
+              "paint": 49.89999997615814,
+              "count": 1,
+              "path": "local",
+              "compute": 5.699999988079071,
+              "render": 0.5999999642372131
+            },
+            {
+              "events": 0.800000011920929,
+              "settled": 33.39999997615814,
+              "paint": 49.19999998807907,
+              "count": 1,
+              "path": "local",
+              "compute": 1.899999976158142,
+              "render": 0.19999998807907104
+            },
+            {
+              "events": 0.5999999642372131,
+              "settled": 34.5,
+              "paint": 50.799999952316284,
+              "count": 1,
+              "path": "local",
+              "compute": 1.5999999642372131,
+              "render": 0.30000001192092896
+            }
+          ],
+          "overflow": 0,
+          "version": "0.9.0",
+          "headings": 67,
+          "heap": 13468160,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "mobile",
+          "width": 390,
+          "bytes": 628,
+          "startup": 76.10000002384186,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 20.2,
+            "parseMs": 11.8,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 1,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 1
+          },
+          "updates": [
+            {
+              "events": 0.6000000238418579,
+              "settled": 35,
+              "paint": 51.200000047683716,
+              "count": 1,
+              "path": "full",
+              "compute": 3.199999988079071,
+              "render": 0.7
+            },
+            {
+              "events": 0.5999999642372131,
+              "settled": 32.39999997615814,
+              "paint": 49.5,
+              "count": 1,
+              "path": "full",
+              "compute": 2.399999976158142,
+              "render": 0.7
+            },
+            {
+              "events": 0.30000001192092896,
+              "settled": 34.40000003576279,
+              "paint": 49.40000003576279,
+              "count": 1,
+              "path": "full",
+              "compute": 2.800000011920929,
+              "render": 0.7
+            }
+          ],
+          "overflow": 0,
+          "version": "0.9.0",
+          "headings": 8,
+          "heap": 11458382,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "compact",
+          "width": 320,
+          "bytes": 628,
+          "startup": 73.69999998807907,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 15.7,
+            "parseMs": 12.3,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 1,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 1
+          },
+          "updates": [
+            {
+              "events": 0.699999988079071,
+              "settled": 35.39999997615814,
+              "paint": 47.80000001192093,
+              "count": 1,
+              "path": "full",
+              "compute": 6,
+              "render": 1.4
+            },
+            {
+              "events": 0.5999999642372131,
+              "settled": 33.09999996423721,
+              "paint": 50.09999996423721,
+              "count": 1,
+              "path": "full",
+              "compute": 3.5,
+              "render": 0.9
+            },
+            {
+              "events": 0.5,
+              "settled": 33.30000001192093,
+              "paint": 50.200000047683716,
+              "count": 1,
+              "path": "full",
+              "compute": 3.699999988079071,
+              "render": 1.1
+            }
+          ],
+          "overflow": 0,
+          "version": "0.9.0",
+          "headings": 8,
+          "heap": 11466999,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "metrics",
+          "width": 1300,
+          "bytes": 20028,
+          "startup": 87.59999996423721,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 6.6,
+            "parseMs": 90,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 0,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 0
+          },
+          "updates": [
+            {
+              "events": 1.5,
+              "settled": 118,
+              "paint": 121.5,
+              "count": 1,
+              "path": "full",
+              "compute": 69.09999996423721,
+              "render": 6.1
+            },
+            {
+              "events": 1.899999976158142,
+              "settled": 118.89999997615814,
+              "paint": 120.39999997615814,
+              "count": 1,
+              "path": "full",
+              "compute": 72.30000001192093,
+              "render": 5
+            },
+            {
+              "events": 1.4000000357627869,
+              "settled": 146.10000002384186,
+              "paint": 149.19999998807907,
+              "count": 1,
+              "path": "full",
+              "compute": 89,
+              "render": 7.5
+            }
+          ],
+          "overflow": 0,
+          "version": "0.9.0",
+          "headings": 253,
+          "heap": 11094158,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "large",
+          "width": 1300,
+          "bytes": 1051588,
+          "startup": 89.09999996423721,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 5.9,
+            "parseMs": 445.1,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 0,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 0
+          },
+          "updates": [
+            {
+              "events": 2,
+              "settled": 62.30000001192093,
+              "paint": 63.59999996423721,
+              "count": 1,
+              "path": "local",
+              "compute": 17.69999998807907,
+              "render": 1.100000023841858
+            },
+            {
+              "events": 0.9000000357627869,
+              "settled": 51.30000001192093,
+              "paint": 53.200000047683716,
+              "count": 1,
+              "path": "local",
+              "compute": 7.699999988079071,
+              "render": 0.8999999761581421
+            },
+            {
+              "events": 1.100000023841858,
+              "settled": 53.10000002384186,
+              "paint": 55.10000002384186,
+              "count": 1,
+              "path": "local",
+              "compute": 8.300000011920929,
+              "render": 1.5
+            }
+          ],
+          "overflow": 0,
+          "version": "0.9.0",
+          "headings": 653,
+          "heap": 22210378,
+          "external": [],
+          "errors": []
+        }
+      ]
+    },
+    "bench-rich": {
+      "browser": "161.0.8219.4",
+      "platform": "win32",
+      "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+      "node": "v26.14.0",
+      "version": "0.9.0",
+      "interactiveMs": 98.10000002384186,
+      "readyMs": 219.10000002384186,
+      "spatial": {
+        "hasConversation": true,
+        "format": "html-generic",
+        "adapter": "generic-html",
+        "renderMs": 6.9,
+        "parseMs": 39,
+        "codeBlocksHighlighted": 0,
+        "codeBlocksPlain": 0,
+        "mermaidRendered": 0,
+        "mermaidFailed": 0,
+        "mathRendered": 0,
+        "heap": 10645417,
+        "exportMs": 237.51339999999993,
+        "inputBytes": 67928,
+        "exportBytes": 252873
+      },
+      "quizzes": {
+        "hasConversation": true,
+        "format": "html-generic",
+        "adapter": "generic-html",
+        "renderMs": 5.8,
+        "parseMs": 7.6,
+        "codeBlocksHighlighted": 0,
+        "codeBlocksPlain": 0,
+        "mermaidRendered": 0,
+        "mermaidFailed": 0,
+        "mathRendered": 0,
+        "heap": 11033061,
+        "samples": [
+          0.699999988079071,
+          0.09999996423721313,
+          0.20000004768371582,
+          0.09999996423721313,
+          0,
+          0.10000002384185791,
+          0.09999996423721313,
+          0.10000002384185791,
+          0.10000002384185791,
+          0.09999996423721313,
+          0.10000002384185791,
+          0,
+          0.09999996423721313,
+          0,
+          0.10000002384185791,
+          0.10000002384185791,
+          0,
+          0.19999998807907104,
+          0,
+          0.09999996423721313,
+          0,
+          0.10000002384185791,
+          0.10000002384185791,
+          0.09999996423721313,
+          0.10000002384185791,
+          0.09999996423721313,
+          0.10000002384185791,
+          0.10000002384185791,
+          0.09999996423721313,
+          0.10000002384185791,
+          0.09999996423721313,
+          0.10000002384185791,
+          0.10000002384185791,
+          0,
+          0.19999998807907104,
+          0.09999996423721313,
+          0,
+          0.10000002384185791,
+          0.10000002384185791,
+          0.09999996423721313,
+          0.10000002384185791,
+          0.09999996423721313,
+          0,
+          0.10000002384185791,
+          0.10000002384185791,
+          0.09999996423721313,
+          0.10000002384185791,
+          0,
+          0.19999998807907104,
+          0,
+          0.19999998807907104,
+          0,
+          0.10000002384185791,
+          0.19999998807907104,
+          0.10000002384185791,
+          0.09999996423721313,
+          0.10000002384185791,
+          0.09999996423721313,
+          0.10000002384185791,
+          0
+        ],
+        "exportMs": 152.95079999999984,
+        "inputBytes": 5280,
+        "exportBytes": 41439
+      },
+      "charts": {
+        "hasConversation": true,
+        "format": "html-generic",
+        "adapter": "generic-html",
+        "renderMs": 16,
+        "parseMs": 37,
+        "codeBlocksHighlighted": 0,
+        "codeBlocksPlain": 0,
+        "mermaidRendered": 0,
+        "mermaidFailed": 0,
+        "mathRendered": 0,
+        "heap": 17076026,
+        "exportMs": 116.83619999999996,
+        "inputBytes": 30875,
+        "exportBytes": 295184
+      },
+      "css": {
+        "hasConversation": true,
+        "format": "markdown",
+        "adapter": "markdown",
+        "renderMs": 4.7,
+        "parseMs": 10.2,
+        "codeBlocksHighlighted": 0,
+        "codeBlocksPlain": 0,
+        "mermaidRendered": 0,
+        "mermaidFailed": 0,
+        "mathRendered": 0,
+        "heap": 9506538,
+        "exportMs": 100.46410000000014,
+        "inputBytes": 175054,
+        "exportBytes": 31110
+      },
+      "math": {
+        "hasConversation": true,
+        "format": "markdown",
+        "adapter": "markdown",
+        "renderMs": 228.7,
+        "parseMs": 6.5,
+        "codeBlocksHighlighted": 0,
+        "codeBlocksPlain": 0,
+        "mermaidRendered": 0,
+        "mermaidFailed": 0,
+        "mathRendered": 80,
+        "heap": 10939311,
+        "exportMs": 173.76599999999962,
+        "inputBytes": 3028,
+        "exportBytes": 649597
+      },
+      "table": {
+        "hasConversation": true,
+        "format": "html-generic",
+        "adapter": "generic-html",
+        "renderMs": 19.3,
+        "parseMs": 72.8,
+        "codeBlocksHighlighted": 0,
+        "codeBlocksPlain": 0,
+        "mermaidRendered": 0,
+        "mermaidFailed": 0,
+        "mathRendered": 0,
+        "heap": 13390253,
+        "exportMs": 176.17729999999983,
+        "inputBytes": 74602,
+        "exportBytes": 195665
+      },
+      "sampledHeapMax": 17076026
+    },
+    "bench-interaction": {
+      "version": "0.9.0",
+      "startup": 126.90000003576279,
+      "hasConversation": true,
+      "format": "markdown",
+      "adapter": "markdown",
+      "renderMs": 61.9,
+      "parseMs": 41.3,
+      "codeBlocksHighlighted": 0,
+      "codeBlocksPlain": 0,
+      "mermaidRendered": 0,
+      "mermaidFailed": 0,
+      "mathRendered": 144,
+      "heap": 11705798,
+      "visibleMs": 418.30000001192093,
+      "widgets": 16,
+      "updateMedianMs": 1.699999988079071,
+      "updateP95Ms": 2.199999988079071,
+      "html": {
+        "bytes": 764565,
+        "offlineMs": 623.5999999642372,
+        "inputs": 0
+      },
+      "interactive": {
+        "bytes": 814545,
+        "offlineMs": 396.30000001192093,
+        "inputs": 16
+      },
+      "browser": "161.0.8219.4",
+      "node": "v26.14.0",
+      "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+      "platform": "win32"
+    }
+  },
+  "oldRichSameCases": {
+    "browser": "161.0.8219.4",
+    "platform": "win32",
+    "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+    "node": "v26.14.0",
+    "version": "0.8.0",
+    "interactiveMs": 91.60000002384186,
+    "readyMs": 207.30000001192093,
+    "spatial": {
+      "hasConversation": true,
+      "format": "html-generic",
+      "adapter": "generic-html",
+      "renderMs": 3.4,
+      "parseMs": 31.9,
+      "codeBlocksHighlighted": 0,
+      "codeBlocksPlain": 0,
+      "mermaidRendered": 0,
+      "mermaidFailed": 0,
+      "mathRendered": 0,
+      "heap": 10298223,
+      "exportMs": 186.86109999999996,
+      "inputBytes": 67928,
+      "exportBytes": 123143
+    },
+    "quizzes": {
+      "hasConversation": true,
+      "format": "html-generic",
+      "adapter": "generic-html",
+      "renderMs": 1.4,
+      "parseMs": 3.1,
+      "codeBlocksHighlighted": 0,
+      "codeBlocksPlain": 0,
+      "mermaidRendered": 0,
+      "mermaidFailed": 0,
+      "mathRendered": 0,
+      "heap": 12991140,
+      "samples": [],
+      "exportMs": 88.31460000000015,
+      "inputBytes": 5280,
+      "exportBytes": 30412
+    },
+    "charts": {
+      "hasConversation": true,
+      "format": "html-generic",
+      "adapter": "generic-html",
+      "renderMs": 8.4,
+      "parseMs": 17.4,
+      "codeBlocksHighlighted": 0,
+      "codeBlocksPlain": 0,
+      "mermaidRendered": 0,
+      "mermaidFailed": 0,
+      "mathRendered": 0,
+      "heap": 15908735,
+      "exportMs": 115.33050000000003,
+      "inputBytes": 30875,
+      "exportBytes": 292633
+    },
+    "css": {
+      "hasConversation": true,
+      "format": "markdown",
+      "adapter": "markdown",
+      "renderMs": 3.6,
+      "parseMs": 7.1,
+      "codeBlocksHighlighted": 0,
+      "codeBlocksPlain": 0,
+      "mermaidRendered": 0,
+      "mermaidFailed": 0,
+      "mathRendered": 0,
+      "heap": 15156383,
+      "exportMs": 98.0897,
+      "inputBytes": 175054,
+      "exportBytes": 28559
+    },
+    "math": {
+      "hasConversation": true,
+      "format": "markdown",
+      "adapter": "markdown",
+      "renderMs": 131.1,
+      "parseMs": 4.5,
+      "codeBlocksHighlighted": 0,
+      "codeBlocksPlain": 0,
+      "mermaidRendered": 0,
+      "mermaidFailed": 0,
+      "mathRendered": 80,
+      "heap": 10735695,
+      "exportMs": 110.29919999999993,
+      "inputBytes": 3028,
+      "exportBytes": 647046
+    },
+    "table": {
+      "hasConversation": true,
+      "format": "html-generic",
+      "adapter": "generic-html",
+      "renderMs": 11.7,
+      "parseMs": 36.8,
+      "codeBlocksHighlighted": 0,
+      "codeBlocksPlain": 0,
+      "mermaidRendered": 0,
+      "mermaidFailed": 0,
+      "mathRendered": 0,
+      "heap": 17468412,
+      "exportMs": 110.05020000000013,
+      "inputBytes": 74602,
+      "exportBytes": 193114
+    },
+    "sampledHeapMax": 17468412
+  },
+  "upgrade": {
+    "browser": "161.0.8219.4",
+    "before": "0.8.0",
+    "after": "0.9.0",
+    "initial": [
+      {
+        "name": "workbox-precache-v2-http://127.0.0.1:4284/chat-exportable/",
+        "count": 13,
+        "bytes": 1395039
+      },
+      {
+        "name": "ce-assets-v8",
+        "count": 29,
+        "bytes": 710678
+      }
+    ],
+    "full": [
+      {
+        "name": "workbox-precache-v2-http://127.0.0.1:4284/chat-exportable/",
+        "count": 13,
+        "bytes": 1395039
+      },
+      {
+        "name": "ce-assets-v8",
+        "count": 308,
+        "bytes": 6220465
+      }
+    ],
+    "offline": "0.9.0"
+  },
+  "revision": {
+    "summary": [
+      {
+        "id": "paged",
+        "before": 48,
+        "after": 50.19999998807907,
+        "percent": 4.583333308498072
+      },
+      {
+        "id": "full",
+        "before": 513.3000000119209,
+        "after": 506.10000002384186,
+        "percent": -1.4026884839103526
+      },
+      {
+        "id": "metrics",
+        "before": 107.80000001192093,
+        "after": 113.69999998807907,
+        "percent": 5.473098307519209
+      },
+      {
+        "id": "mixed",
+        "before": 169.79999995231628,
+        "after": 112.89999997615814,
+        "percent": -33.51001177393225
+      }
+    ],
+    "rows": [
+      {
+        "i": 0,
+        "version": "0.8.0",
+        "id": "paged",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 62,
+            "path": "local",
+            "heap": 31253657
+          },
+          {
+            "ms": 45.80000001192093,
+            "path": "local",
+            "heap": 27001437
+          },
+          {
+            "ms": 47,
+            "path": "local",
+            "heap": 33642240
+          }
+        ]
+      },
+      {
+        "i": 0,
+        "version": "0.8.0",
+        "id": "full",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 365.69999998807907,
+            "path": "local",
+            "heap": 18944094
+          },
+          {
+            "ms": 453.0999999642372,
+            "path": "local",
+            "heap": 25741829
+          },
+          {
+            "ms": 603.3999999761581,
+            "path": "local",
+            "heap": 31717440
+          }
+        ]
+      },
+      {
+        "i": 0,
+        "version": "0.8.0",
+        "id": "metrics",
+        "bytes": 20028,
+        "samples": [
+          {
+            "ms": 96.30000001192093,
+            "path": "full",
+            "heap": 35013517
+          },
+          {
+            "ms": 99,
+            "path": "full",
+            "heap": 36170003
+          },
+          {
+            "ms": 89.39999997615814,
+            "path": "full",
+            "heap": 25543508
+          }
+        ]
+      },
+      {
+        "i": 0,
+        "version": "0.8.0",
+        "id": "mixed",
+        "bytes": 7728,
+        "samples": [
+          {
+            "ms": 111.60000002384186,
+            "path": "full",
+            "heap": 19504576
+          },
+          {
+            "ms": 169.79999995231628,
+            "path": "full",
+            "heap": 33362058
+          },
+          {
+            "ms": 177.5,
+            "path": "full",
+            "heap": 20842389
+          }
+        ]
+      },
+      {
+        "i": 0,
+        "version": "0.9.0",
+        "id": "paged",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 61.799999952316284,
+            "path": "local",
+            "heap": 29167352
+          },
+          {
+            "ms": 45.30000001192093,
+            "path": "local",
+            "heap": 26913839
+          },
+          {
+            "ms": 44.80000001192093,
+            "path": "local",
+            "heap": 33606860
+          }
+        ]
+      },
+      {
+        "i": 0,
+        "version": "0.9.0",
+        "id": "full",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 384.89999997615814,
+            "path": "local",
+            "heap": 18948173
+          },
+          {
+            "ms": 477.80000001192093,
+            "path": "local",
+            "heap": 25534586
+          },
+          {
+            "ms": 633.0999999642372,
+            "path": "local",
+            "heap": 31314560
+          }
+        ]
+      },
+      {
+        "i": 0,
+        "version": "0.9.0",
+        "id": "metrics",
+        "bytes": 20028,
+        "samples": [
+          {
+            "ms": 125.19999998807907,
+            "path": "full",
+            "heap": 34084382
+          },
+          {
+            "ms": 108.69999998807907,
+            "path": "full",
+            "heap": 36135790
+          },
+          {
+            "ms": 92.19999998807907,
+            "path": "full",
+            "heap": 25621636
+          }
+        ]
+      },
+      {
+        "i": 0,
+        "version": "0.9.0",
+        "id": "mixed",
+        "bytes": 7728,
+        "samples": [
+          {
+            "ms": 81.39999997615814,
+            "path": "local",
+            "heap": 20941892
+          },
+          {
+            "ms": 112.89999997615814,
+            "path": "local",
+            "heap": 16509939
+          },
+          {
+            "ms": 142.30000001192093,
+            "path": "local",
+            "heap": 18942859
+          }
+        ]
+      },
+      {
+        "i": 1,
+        "version": "0.9.0",
+        "id": "paged",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 58.30000001192093,
+            "path": "local",
+            "heap": 17952590
+          },
+          {
+            "ms": 53.39999997615814,
+            "path": "local",
+            "heap": 24502185
+          },
+          {
+            "ms": 54.69999998807907,
+            "path": "local",
+            "heap": 30955279
+          }
+        ]
+      },
+      {
+        "i": 1,
+        "version": "0.9.0",
+        "id": "full",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 406.5999999642372,
+            "path": "local",
+            "heap": 19100902
+          },
+          {
+            "ms": 486.5,
+            "path": "local",
+            "heap": 25623138
+          },
+          {
+            "ms": 630.1999999880791,
+            "path": "local",
+            "heap": 31380929
+          }
+        ]
+      },
+      {
+        "i": 1,
+        "version": "0.9.0",
+        "id": "metrics",
+        "bytes": 20028,
+        "samples": [
+          {
+            "ms": 104.19999998807907,
+            "path": "full",
+            "heap": 34134350
+          },
+          {
+            "ms": 111.10000002384186,
+            "path": "full",
+            "heap": 36237814
+          },
+          {
+            "ms": 96.19999998807907,
+            "path": "full",
+            "heap": 25794071
+          }
+        ]
+      },
+      {
+        "i": 1,
+        "version": "0.9.0",
+        "id": "mixed",
+        "bytes": 7728,
+        "samples": [
+          {
+            "ms": 77.5,
+            "path": "local",
+            "heap": 18255405
+          },
+          {
+            "ms": 104.60000002384186,
+            "path": "local",
+            "heap": 20745873
+          },
+          {
+            "ms": 144.30000001192093,
+            "path": "local",
+            "heap": 16509232
+          }
+        ]
+      },
+      {
+        "i": 1,
+        "version": "0.8.0",
+        "id": "paged",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 61.40000003576279,
+            "path": "local",
+            "heap": 35617275
+          },
+          {
+            "ms": 45.60000002384186,
+            "path": "local",
+            "heap": 27054273
+          },
+          {
+            "ms": 43.39999997615814,
+            "path": "local",
+            "heap": 32954043
+          }
+        ]
+      },
+      {
+        "i": 1,
+        "version": "0.8.0",
+        "id": "full",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 359.60000002384186,
+            "path": "local",
+            "heap": 18944116
+          },
+          {
+            "ms": 479.2999999523163,
+            "path": "local",
+            "heap": 25746023
+          },
+          {
+            "ms": 657.5,
+            "path": "local",
+            "heap": 31720358
+          }
+        ]
+      },
+      {
+        "i": 1,
+        "version": "0.8.0",
+        "id": "metrics",
+        "bytes": 20028,
+        "samples": [
+          {
+            "ms": 104.19999998807907,
+            "path": "full",
+            "heap": 33828089
+          },
+          {
+            "ms": 95.60000002384186,
+            "path": "full",
+            "heap": 35976792
+          },
+          {
+            "ms": 91.5,
+            "path": "full",
+            "heap": 25371840
+          }
+        ]
+      },
+      {
+        "i": 1,
+        "version": "0.8.0",
+        "id": "mixed",
+        "bytes": 7728,
+        "samples": [
+          {
+            "ms": 109.5,
+            "path": "full",
+            "heap": 19918613
+          },
+          {
+            "ms": 155.69999998807907,
+            "path": "full",
+            "heap": 33599554
+          },
+          {
+            "ms": 170.80000001192093,
+            "path": "full",
+            "heap": 21088595
+          }
+        ]
+      },
+      {
+        "i": 2,
+        "version": "0.8.0",
+        "id": "paged",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 55.10000002384186,
+            "path": "local",
+            "heap": 25723302
+          },
+          {
+            "ms": 48,
+            "path": "local",
+            "heap": 18593996
+          },
+          {
+            "ms": 48,
+            "path": "local",
+            "heap": 24573790
+          }
+        ]
+      },
+      {
+        "i": 2,
+        "version": "0.8.0",
+        "id": "full",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 379.2000000476837,
+            "path": "local",
+            "heap": 18942876
+          },
+          {
+            "ms": 516.1000000238419,
+            "path": "local",
+            "heap": 25822693
+          },
+          {
+            "ms": 695.0999999642372,
+            "path": "local",
+            "heap": 31689388
+          }
+        ]
+      },
+      {
+        "i": 2,
+        "version": "0.8.0",
+        "id": "metrics",
+        "bytes": 20028,
+        "samples": [
+          {
+            "ms": 107.80000001192093,
+            "path": "full",
+            "heap": 32219484
+          },
+          {
+            "ms": 120,
+            "path": "full",
+            "heap": 36123935
+          },
+          {
+            "ms": 102.89999997615814,
+            "path": "full",
+            "heap": 25638191
+          }
+        ]
+      },
+      {
+        "i": 2,
+        "version": "0.8.0",
+        "id": "mixed",
+        "bytes": 7728,
+        "samples": [
+          {
+            "ms": 120.89999997615814,
+            "path": "full",
+            "heap": 19557725
+          },
+          {
+            "ms": 148.89999997615814,
+            "path": "full",
+            "heap": 33161165
+          },
+          {
+            "ms": 190.60000002384186,
+            "path": "full",
+            "heap": 20879259
+          }
+        ]
+      },
+      {
+        "i": 2,
+        "version": "0.9.0",
+        "id": "paged",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 56.5,
+            "path": "local",
+            "heap": 25914116
+          },
+          {
+            "ms": 46.89999997615814,
+            "path": "local",
+            "heap": 18696175
+          },
+          {
+            "ms": 44.39999997615814,
+            "path": "local",
+            "heap": 24536217
+          }
+        ]
+      },
+      {
+        "i": 2,
+        "version": "0.9.0",
+        "id": "full",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 388.10000002384186,
+            "path": "local",
+            "heap": 18995922
+          },
+          {
+            "ms": 628,
+            "path": "local",
+            "heap": 25529067
+          },
+          {
+            "ms": 703.5,
+            "path": "local",
+            "heap": 31297446
+          }
+        ]
+      },
+      {
+        "i": 2,
+        "version": "0.9.0",
+        "id": "metrics",
+        "bytes": 20028,
+        "samples": [
+          {
+            "ms": 139.60000002384186,
+            "path": "full",
+            "heap": 34312641
+          },
+          {
+            "ms": 117.90000003576279,
+            "path": "full",
+            "heap": 36148238
+          },
+          {
+            "ms": 101.29999995231628,
+            "path": "full",
+            "heap": 25716527
+          }
+        ]
+      },
+      {
+        "i": 2,
+        "version": "0.9.0",
+        "id": "mixed",
+        "bytes": 7728,
+        "samples": [
+          {
+            "ms": 81.40000003576279,
+            "path": "local",
+            "heap": 18344845
+          },
+          {
+            "ms": 110.20000004768372,
+            "path": "local",
+            "heap": 20860395
+          },
+          {
+            "ms": 142.69999998807907,
+            "path": "local",
+            "heap": 23269864
+          }
+        ]
+      },
+      {
+        "i": 3,
+        "version": "0.9.0",
+        "id": "paged",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 68.29999995231628,
+            "path": "local",
+            "heap": 17913042
+          },
+          {
+            "ms": 56.60000002384186,
+            "path": "local",
+            "heap": 24510438
+          },
+          {
+            "ms": 55.90000003576279,
+            "path": "local",
+            "heap": 30265192
+          }
+        ]
+      },
+      {
+        "i": 3,
+        "version": "0.9.0",
+        "id": "full",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 404.19999998807907,
+            "path": "local",
+            "heap": 19045866
+          },
+          {
+            "ms": 522.5999999642372,
+            "path": "local",
+            "heap": 25662777
+          },
+          {
+            "ms": 678.9000000357628,
+            "path": "local",
+            "heap": 31450045
+          }
+        ]
+      },
+      {
+        "i": 3,
+        "version": "0.9.0",
+        "id": "metrics",
+        "bytes": 20028,
+        "samples": [
+          {
+            "ms": 127,
+            "path": "full",
+            "heap": 33889605
+          },
+          {
+            "ms": 133.4000000357628,
+            "path": "full",
+            "heap": 36243921
+          },
+          {
+            "ms": 127.59999996423721,
+            "path": "full",
+            "heap": 25651435
+          }
+        ]
+      },
+      {
+        "i": 3,
+        "version": "0.9.0",
+        "id": "mixed",
+        "bytes": 7728,
+        "samples": [
+          {
+            "ms": 122.19999998807907,
+            "path": "local",
+            "heap": 20818807
+          },
+          {
+            "ms": 140.89999997615814,
+            "path": "local",
+            "heap": 23580044
+          },
+          {
+            "ms": 201.60000002384186,
+            "path": "local",
+            "heap": 18697107
+          }
+        ]
+      },
+      {
+        "i": 3,
+        "version": "0.8.0",
+        "id": "paged",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 56.5,
+            "path": "local",
+            "heap": 17818743
+          },
+          {
+            "ms": 55.19999998807907,
+            "path": "local",
+            "heap": 24674539
+          },
+          {
+            "ms": 50.89999997615814,
+            "path": "local",
+            "heap": 30606053
+          }
+        ]
+      },
+      {
+        "i": 3,
+        "version": "0.8.0",
+        "id": "full",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 388.0999999642372,
+            "path": "local",
+            "heap": 18956975
+          },
+          {
+            "ms": 513.3000000119209,
+            "path": "local",
+            "heap": 25771295
+          },
+          {
+            "ms": 644.2999999523163,
+            "path": "local",
+            "heap": 31702360
+          }
+        ]
+      },
+      {
+        "i": 3,
+        "version": "0.8.0",
+        "id": "metrics",
+        "bytes": 20028,
+        "samples": [
+          {
+            "ms": 123.69999998807907,
+            "path": "full",
+            "heap": 32329477
+          },
+          {
+            "ms": 122.90000003576279,
+            "path": "full",
+            "heap": 36143468
+          },
+          {
+            "ms": 137.69999998807907,
+            "path": "full",
+            "heap": 25502490
+          }
+        ]
+      },
+      {
+        "i": 3,
+        "version": "0.8.0",
+        "id": "mixed",
+        "bytes": 7728,
+        "samples": [
+          {
+            "ms": 141.39999997615814,
+            "path": "full",
+            "heap": 19788332
+          },
+          {
+            "ms": 188.30000001192093,
+            "path": "full",
+            "heap": 33450045
+          },
+          {
+            "ms": 266.5999999642372,
+            "path": "full",
+            "heap": 20635169
+          }
+        ]
+      },
+      {
+        "i": 4,
+        "version": "0.8.0",
+        "id": "paged",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 70.69999998807907,
+            "path": "local",
+            "heap": 17848618
+          },
+          {
+            "ms": 55.60000002384186,
+            "path": "local",
+            "heap": 24673704
+          },
+          {
+            "ms": 53.19999998807907,
+            "path": "local",
+            "heap": 30680045
+          }
+        ]
+      },
+      {
+        "i": 4,
+        "version": "0.8.0",
+        "id": "full",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 432,
+            "path": "local",
+            "heap": 18907500
+          },
+          {
+            "ms": 562.6999999880791,
+            "path": "local",
+            "heap": 25758808
+          },
+          {
+            "ms": 813.3000000119209,
+            "path": "local",
+            "heap": 31705798
+          }
+        ]
+      },
+      {
+        "i": 4,
+        "version": "0.8.0",
+        "id": "metrics",
+        "bytes": 20028,
+        "samples": [
+          {
+            "ms": 130.10000002384186,
+            "path": "full",
+            "heap": 32395181
+          },
+          {
+            "ms": 115.60000002384186,
+            "path": "full",
+            "heap": 36120054
+          },
+          {
+            "ms": 121.10000002384186,
+            "path": "full",
+            "heap": 25705266
+          }
+        ]
+      },
+      {
+        "i": 4,
+        "version": "0.8.0",
+        "id": "mixed",
+        "bytes": 7728,
+        "samples": [
+          {
+            "ms": 155.9000000357628,
+            "path": "full",
+            "heap": 19658493
+          },
+          {
+            "ms": 182.19999998807907,
+            "path": "full",
+            "heap": 33537064
+          },
+          {
+            "ms": 261.80000001192093,
+            "path": "full",
+            "heap": 20539695
+          }
+        ]
+      },
+      {
+        "i": 4,
+        "version": "0.9.0",
+        "id": "paged",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 60.89999997615814,
+            "path": "local",
+            "heap": 17896101
+          },
+          {
+            "ms": 50.19999998807907,
+            "path": "local",
+            "heap": 24457825
+          },
+          {
+            "ms": 49.200000047683716,
+            "path": "local",
+            "heap": 30877330
+          }
+        ]
+      },
+      {
+        "i": 4,
+        "version": "0.9.0",
+        "id": "full",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 402.5,
+            "path": "local",
+            "heap": 19040348
+          },
+          {
+            "ms": 506.10000002384186,
+            "path": "local",
+            "heap": 25652716
+          },
+          {
+            "ms": 666.6000000238419,
+            "path": "local",
+            "heap": 31442698
+          }
+        ]
+      },
+      {
+        "i": 4,
+        "version": "0.9.0",
+        "id": "metrics",
+        "bytes": 20028,
+        "samples": [
+          {
+            "ms": 128.0999999642372,
+            "path": "full",
+            "heap": 32771173
+          },
+          {
+            "ms": 113.69999998807907,
+            "path": "full",
+            "heap": 36207187
+          },
+          {
+            "ms": 113.60000002384186,
+            "path": "full",
+            "heap": 25646914
+          }
+        ]
+      },
+      {
+        "i": 4,
+        "version": "0.9.0",
+        "id": "mixed",
+        "bytes": 7728,
+        "samples": [
+          {
+            "ms": 82,
+            "path": "local",
+            "heap": 20850399
+          },
+          {
+            "ms": 117.5,
+            "path": "local",
+            "heap": 23380612
+          },
+          {
+            "ms": 162.5,
+            "path": "local",
+            "heap": 18638419
+          }
+        ]
+      }
+    ],
+    "browser": "161.0.8219.4",
+    "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+    "node": "v26.14.0",
+    "platform": "win32",
+    "memory": 24445165568
+  }
+}

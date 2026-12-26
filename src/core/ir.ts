@@ -1,3 +1,4 @@
+import {componentText} from "./interaction/runtime";
 import type {
   Block,
   Conversation,
@@ -117,7 +118,7 @@ function blockToPlainText(block: Block): string {
         })
         .join("\n");
     case "semantic":
-      return blocksToPlainText(block.blocks);
+      return [block.layout?.label,block.layout?.arrow,block.interaction?.version===2?componentText(block.interaction):"",blocksToPlainText(block.blocks),block.layout?.note].filter(Boolean).join("\n");
     case "blockquote":
       return blocksToPlainText(block.blocks)
         .split("\n")

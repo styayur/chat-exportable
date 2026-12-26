@@ -1,3 +1,4 @@
+import { editComponents } from "./components";
 import { identity, restoreIdentity } from "../core/identity";
 import type { Patch } from "../core/incremental";
 import { corrections } from "./corrections";
@@ -286,7 +287,43 @@ export function initApp(): void {
       flushDraft();
     },
   );
+  const structuredPanel = el<HTMLDetailsElement>("component-editor"),
+    structuredFields = el("component-fields");
+  let structuredId: string | undefined;
+  function refreshComponents() {
+    structuredPanel.hidden =
+      activeMode !== "text" || !conversation || !draft?.converted || pending || invalid;
+    if (structuredPanel.hidden || !conversation) return;
+    const current = conversation;
+    const summary = structuredPanel.querySelector("summary") ?? document.createElement("summary");
+    summary.textContent = locale === "zh" ? "编辑组件" : "Edit components";
+    structuredPanel.prepend(summary);
+    editComponents(
+      structuredFields,
+      current,
+      locale === "zh",
+      (next) => {
+        if (current !== conversation || pending || invalid || !draft) return;
+        structuredId = structuredFields.querySelector("select")?.value;
+        const nextDraft = createDraft(next);
+        remember();
+        draft = nextDraft;
+        apply({ value: nextDraft.base.text, cursor: 0, doc: next });
+        flushDraft();
+        dirty = true;
+        status();
+        structuredFields.querySelector("select")?.focus();
+      },
+      structuredId,
+    );
+    structuredPanel.hidden = structuredFields.hidden;
+  }
   function resetEditor(doc: Conversation | null) {
+    structuredId = undefined;
+    structuredPanel.open = false;
+    structuredPanel.hidden = true;
+    structuredFields.replaceChildren();
+    structuredPanel.querySelector("summary")?.remove();
     closeCorrection();
     window.clearTimeout(timer);
     original = doc;
@@ -360,6 +397,7 @@ export function initApp(): void {
     allText = false;
     pageTo(draft.base[activeMode], 0);
     last = { value: value(), cursor: 0, doc: original ?? undefined };
+    refreshComponents();
     el("edit-before").textContent = last.value;
     status();
   }
@@ -374,7 +412,8 @@ export function initApp(): void {
       let patch: Patch | undefined;
       const token = ++epoch;
       const restore =
-        replay ?? (last.value === draft.base[activeMode] && layout ? original : undefined);
+        replay ??
+        (last.value === draft.base[activeMode] && layout && !structuredId ? original : undefined);
       replay = undefined;
       if (restore) {
         const restored = structuredClone(restore);
@@ -387,6 +426,7 @@ export function initApp(): void {
         });
         attachEvidence(restored, originalEvidence(original));
         conversation = restored;
+        if (draft.converted && activeMode === "text" && structuredId) draft = createDraft(restored);
       } else {
         const result = draft.parse(activeMode, last.value, conversation, layout);
         parseTimings = result.timings;
@@ -394,6 +434,7 @@ export function initApp(): void {
         conversation = result.conversation;
       }
       last.doc = conversation;
+      refreshComponents();
       dom.article.dataset.ceUpdate = patch ? "local" : "full";
       const previewY = dom.renderPane.scrollTop;
       updateDocumentMeta();
@@ -411,8 +452,9 @@ export function initApp(): void {
     if (!draft) return;
     last = { value: value(), cursor: left.length + input.selectionStart };
     const base = draft.base[activeMode];
-    dirty = last.value !== (saved ?? base);
+    dirty = last.value !== (saved ?? (structuredId ? undefined : base));
     pending = true;
+    structuredPanel.hidden = true;
     window.clearTimeout(timer);
     timer = window.setTimeout(flushDraft, 24);
     status();
@@ -479,6 +521,10 @@ export function initApp(): void {
   el("edit-reset").onclick = () => {
     if (!draft) return;
     remember();
+    if (structuredId && original) {
+      structuredId = undefined;
+      draft = createDraft(original);
+    }
     apply({ value: draft.base[activeMode], cursor: 0 });
     flushDraft();
   };

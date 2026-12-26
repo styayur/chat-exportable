@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import assert from "node:assert/strict";
 const previous = process.argv[2];
-if (!previous) throw Error("Pass the 0.7.0 dist directory");
+if (!previous) throw Error("Pass the 0.8.0 dist directory");
 let old = true;
 const base = "/chat-exportable/";
 const server = await preview({
@@ -62,18 +62,18 @@ try {
     await navigator.serviceWorker.ready;
   });
   const before = await version();
-  assert.equal(before, "0.7.0");
+  assert.equal(before, "0.8.0");
   old = false;
   await page.evaluate(async () => {
     const reg = await navigator.serviceWorker.ready;
     await reg.update();
   });
   await page
-    .waitForFunction(() => window.__chatExportable?.version === "0.8.0", null, { timeout: 30000 })
+    .waitForFunction(() => window.__chatExportable?.version === "0.9.0", null, { timeout: 30000 })
     .catch(() => page.reload());
   await page.waitForLoadState("networkidle");
   const after = await version();
-  assert.equal(after, "0.8.0");
+  assert.equal(after, "0.9.0");
   const initial = await cache();
   await page.click("#btn-info");
   await page.click("#info-tab-about");

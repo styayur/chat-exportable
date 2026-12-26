@@ -1,0 +1,376 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "chat-exportable conversation envelope v4 and structured extensions",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "chat-exportable/conversation"
+    },
+    "schemaVersion": {
+      "const": 4
+    },
+    "exportedAt": {
+      "type": "string"
+    },
+    "conversation": {
+      "type": "object",
+      "properties": {
+        "irVersion": {
+          "const": 1
+        },
+        "title": {
+          "type": "string"
+        },
+        "source": {
+          "type": "object"
+        },
+        "stats": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "diagnostics": {
+          "type": "array"
+        },
+        "messages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "enum": [
+                  "assistant",
+                  "user",
+                  "system",
+                  "tool",
+                  "unknown"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "blocks": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/block"
+                },
+                "maxItems": 40000
+              }
+            },
+            "required": [
+              "role",
+              "id",
+              "blocks"
+            ]
+          },
+          "maxItems": 1500
+        }
+      },
+      "required": [
+        "irVersion",
+        "title",
+        "source",
+        "stats",
+        "createdAt",
+        "diagnostics",
+        "messages"
+      ]
+    }
+  },
+  "required": [
+    "format",
+    "schemaVersion",
+    "exportedAt",
+    "conversation"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "layout": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "kind": {
+          "enum": [
+            "container",
+            "card",
+            "row",
+            "column",
+            "grid",
+            "group",
+            "flow",
+            "connector",
+            "branch",
+            "timeline",
+            "stack",
+            "divider",
+            "metricGroup"
+          ]
+        },
+        "axis": {
+          "enum": [
+            "row",
+            "column"
+          ]
+        },
+        "align": {
+          "enum": [
+            "start",
+            "center",
+            "end",
+            "stretch"
+          ]
+        },
+        "columns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "span": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "emphasis": {
+          "type": "boolean"
+        },
+        "arrow": {
+          "enum": [
+            "↑",
+            "→",
+            "↓",
+            "←",
+            "↔",
+            "↕",
+            "⇢",
+            "⇣",
+            "⇒",
+            "⇓"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 512
+        }
+      },
+      "required": [
+        "version",
+        "kind",
+        "axis",
+        "align",
+        "columns",
+        "span",
+        "emphasis"
+      ],
+      "additionalProperties": false
+    },
+    "question": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,23}$"
+        },
+        "kind": {
+          "enum": [
+            "radio",
+            "multi",
+            "tabs",
+            "checkbox"
+          ]
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "labels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "maxItems": 12
+        },
+        "min": {
+          "type": "integer"
+        },
+        "max": {
+          "type": "integer"
+        },
+        "step": {
+          "const": 1
+        },
+        "initial": {
+          "type": "integer"
+        },
+        "value": {
+          "type": "integer"
+        },
+        "panels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "maxItems": 12
+        },
+        "answer": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "integer"
+            },
+            "feedback": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            "origin": {
+              "const": "user"
+            }
+          },
+          "required": [
+            "value",
+            "feedback",
+            "origin"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "prompt",
+        "required",
+        "labels",
+        "min",
+        "max",
+        "step",
+        "initial",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "component": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 2
+        },
+        "kind": {
+          "enum": [
+            "quiz",
+            "form",
+            "radioGroup",
+            "multiChoice",
+            "tabs",
+            "accordion",
+            "stepper"
+          ]
+        },
+        "evidence": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "loss": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "controls": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/question"
+          },
+          "maxItems": 24,
+          "minItems": 1
+        },
+        "outputs": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "submitted": {
+          "type": "boolean"
+        },
+        "submit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        }
+      },
+      "required": [
+        "version",
+        "kind",
+        "evidence",
+        "loss",
+        "controls",
+        "outputs",
+        "submitted"
+      ],
+      "additionalProperties": false
+    },
+    "block": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "semantic",
+            "paragraph",
+            "heading",
+            "code",
+            "table",
+            "list",
+            "mermaid",
+            "math",
+            "thematicBreak",
+            "blockquote"
+          ]
+        },
+        "layout": {
+          "$ref": "#/$defs/layout"
+        },
+        "interaction": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/component"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "const": 1
+                }
+              },
+              "required": [
+                "version"
+              ]
+            }
+          ]
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/block"
+          },
+          "maxItems": 40000
+        }
+      },
+      "required": [
+        "type"
+      ]
+    }
+  }
+}

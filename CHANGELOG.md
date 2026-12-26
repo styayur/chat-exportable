@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0 · Consonance
+
+- Preserve nested layouts, labelled cards and explicit directional connectors before HTML flattening.
+- Add local choice groups, conditional text panels, validation, reset and user-authored answer keys. Include adjacent structured content beyond the first Markdown region.
+- Extend revision history, the SDK, the CLI and the visible-selection sampler. Reuse closed Markdown blocks during local edits.
+- Introduce schema 4 for new extensions and [CFB v5](docs/cfb-v5.md) for public synthetic evidence. See [release notes](docs/releases/v0.9.0.md).
+
 ## 0.8.0 · Universality
 
 - Added document-scoped identities, provenance, guarded transactions, undo and redo, and a compatible JSON identity extension.

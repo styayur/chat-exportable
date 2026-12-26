@@ -121,6 +121,18 @@ async function main() {
     path.join(ROOT, "sdk-dist"),
     ".",
   ]);
+  const { parse, exportHTML, exportJSON } = await import("../sdk-dist/node.mjs");
+  const layout = parse({
+    html: await readFile("tests/fixtures/consonance.html", "utf8"),
+    text: "",
+  });
+  const asset = (name, data) =>
+    writeFile(path.join(OUT_DIR, "chat-exportable-" + version + "-" + name), data);
+  await asset("layout.json", exportJSON(layout));
+  await asset("quiz.html", (await exportHTML(layout, { interactive: true, locale: "zh" })).html);
+  await asset("layout.html", (await exportHTML(layout, { locale: "zh" })).html);
+  await asset("cfb-v5.json", await readFile("docs/cfb-v5.json"));
+  await asset("performance.json", await readFile("docs/performance-v0.9.0.json"));
   const files = (await readdir(OUT_DIR)).filter((name) => name !== "SHA256SUMS.txt").sort();
   const lines = [];
   for (const name of files) {

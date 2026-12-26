@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
 
 const REPO = "styayur/chat-exportable";
-const tag = process.argv[2] || "v0.8.0";
+const tag = process.argv[2] || "v0.9.0";
 const API = `https://api.github.com/repos/${REPO}`;
 const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "";
 const HEADERS = {
@@ -59,7 +59,7 @@ async function main() {
 
   const latest = JSON.parse((await fetchBuffer(`${API}/releases/latest`)).toString("utf8"));
   console.log(`- Latest release tag: ${latest.tag_name}`);
-  if (tag === "v0.8.0" && latest.tag_name !== tag)
+  if (tag === "v0.9.0" && latest.tag_name !== tag)
     fail(`expected ${tag} to be Latest, got ${latest.tag_name}`);
 
   const assets = release.assets ?? [];
@@ -68,26 +68,32 @@ async function main() {
   for (const required of ["SHA256SUMS.txt"]) {
     if (!assetNames.includes(required)) fail(`missing asset ${required}`);
   }
-  if (tag === "v0.8.0") {
+  if (["v0.8.0", "v0.9.0"].includes(tag)) {
     for (const suffix of [
       "dist.tar.gz",
       "editable-sample.md",
       "interactive-sample.html",
       "offline-sample.html",
       "sdk-cli.tar.gz",
+      ...(tag === "v0.9.0"
+        ? ["layout.json", "layout.html", "quiz.html", "cfb-v5.json", "performance.json"]
+        : []),
     ])
-      if (!assetNames.includes("chat-exportable-0.8.0-" + suffix)) fail("missing " + suffix);
+      if (!assetNames.includes("chat-exportable-" + tag.slice(1) + "-" + suffix))
+        fail("missing " + suffix);
   }
   const tarball = assetNames.find((name) => name.endsWith("-dist.tar.gz"));
   const sample = assetNames.find((name) => name.endsWith("-offline-sample.html"));
   const interactive = assetNames.find((name) => name.endsWith("-interactive-sample.html"));
-  if (["v0.6.0", "v0.7.0", "v0.8.0"].includes(tag) && !interactive)
+  if (["v0.6.0", "v0.7.0", "v0.8.0", "v0.9.0"].includes(tag) && !interactive)
     fail("missing interactive sample");
   if (!tarball) fail("missing dist tarball asset");
   if (!sample) fail("missing offline sample HTML asset");
   if (process.exitCode) return;
 
-  const tempDir = await mkdtemp(path.join(os.tmpdir(), "chat-exportable-verify-"));
+  const tempDir = await mkdtemp(
+    path.join(process.env.CE_EVIDENCE_DIR || os.tmpdir(), "chat-exportable-verify-"),
+  );
   console.log(`- Downloading assets to ${tempDir}`);
   try {
     for (const asset of assets) {
@@ -198,6 +204,27 @@ async function main() {
         fail("offline calculation or network");
       console.log("Interactive offline", result);
     }
+    if (tag === "v0.9.0") {
+      for (const name of ["layout", "quiz"]) {
+        await page.goto(
+          pathToFileURL(path.join(tempDir, "chat-exportable-0.9.0-" + name + ".html")).href,
+        );
+        if (
+          (await page.locator(".ce-space-card").count()) !== 7 ||
+          (await page.locator(".ce-space-connector").count()) !== 5
+        )
+          fail("layout structure");
+        if ((await page.locator("script").count()) !== Number(name === "quiz"))
+          fail("script count");
+      }
+      const radio = page.getByRole("radio").last();
+      await radio.press("Space");
+      await page.locator(".ce-component button").first().click();
+      if (!(await page.locator(".ce-component [role=status]").innerText()).includes("已在本地记录"))
+        fail("submit");
+      await page.locator(".ce-component button").last().click();
+      if ((await radio.isChecked()) || externalRequests.length) fail("reset or network");
+    }
     await context.close();
     await browser.close();
 
@@ -207,7 +234,8 @@ async function main() {
       );
     }
   } finally {
-    await rm(tempDir, { recursive: true, force: true }).catch(() => undefined);
+    if (!process.env.CE_EVIDENCE_DIR)
+      await rm(tempDir, { recursive: true, force: true }).catch(() => undefined);
   }
 }
 

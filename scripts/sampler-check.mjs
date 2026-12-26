@@ -20,6 +20,14 @@ try {
     const value = await scoped.evaluate(readScope, mode);
     assert(value.includes("Chart") && value.includes("circle") && !value.includes("private"));
   }
+  await scoped.setContent(
+    "<section><form><fieldset><legend>Pick</legend><label><input type=radio name=secret checked>A</label><label><input type=radio name=secret>B</label><button type=submit>Save</button></fieldset><input type=hidden value=secret></form></section>",
+  );
+  await scoped.evaluate(() => getSelection().selectAllChildren(document.querySelector("legend")));
+  const quiz = await scoped.evaluate(readScope, "component");
+  assert.match(quiz, /radio/);
+  assert.match(quiz, /checked/);
+  assert.doesNotMatch(quiz, /secret|hidden|<form/);
   await scoped.close();
   let group;
   for (const checked of [false, true]) {

@@ -61,9 +61,18 @@ function turnNodes(doc: Document): Element[] {
   });
 }
 
+function richRoot(el: Element) {
+  const markdown = el.querySelectorAll(".markdown");
+  if (markdown.length !== 1) return el;
+  const extra = el.querySelectorAll(
+    "form,fieldset,[role=tablist],[role=radiogroup],input[type=radio],[data-layout],.card",
+  );
+  return Array.from(extra).some((n) => !markdown[0].contains(n)) ? el : markdown[0];
+}
+
 function contentRootForRole(role: Role, el: Element): Element {
   if (role === "assistant" || role === "system" || role === "tool") {
-    return el.querySelector(".markdown") ?? el;
+    return richRoot(el);
   }
   return el;
 }
@@ -74,7 +83,7 @@ function detectTurnRole(turn: Element): { role: Role; root: Element } {
   const turnAttr = (turn.getAttribute("data-turn") ?? "").trim().toLowerCase();
   if (turnAttr === "user") return { role: "user", root: turn };
   if (turnAttr === "assistant") {
-    return { role: "assistant", root: turn.querySelector(".markdown") ?? turn };
+    return { role: "assistant", root: richRoot(turn) };
   }
   const labels = Array.from(turn.querySelectorAll("h1,h2,h3,h4,h5,h6,.sr-only"))
     .map((node) => normalizeText(node.textContent))
@@ -82,7 +91,7 @@ function detectTurnRole(turn: Element): { role: Role; root: Element } {
   for (const label of labels) {
     if (/^(?:you said|你说)\s*[:：]?/i.test(label)) return { role: "user", root: turn };
     if (/^(?:chatgpt said|chatgpt\s*说)\s*[:：]?/i.test(label)) {
-      return { role: "assistant", root: turn.querySelector(".markdown") ?? turn };
+      return { role: "assistant", root: richRoot(turn) };
     }
   }
   const markdown = turn.querySelector(".markdown");
