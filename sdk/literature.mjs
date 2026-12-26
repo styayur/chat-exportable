@@ -57,7 +57,7 @@ export function bibliography(records, format) {
             (i + 1) +
             ",\n" +
             entries
-              .map(([k, , v]) => "  " + k + " = {" + v.replace(/[%#$&_]/g, "\\$&") + "}")
+              .map(([k, , v]) => "  " + k + " = {" + v.replace(/[\\%#$&_]/g, "\\$&") + "}")
               .join(",\n") +
             "\n}";
     })

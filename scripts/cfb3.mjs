@@ -16,6 +16,7 @@ for (const key of [
 const { buildConversation } = await import("../src/core/conversation.ts");
 const { conversationToJson } = await import("../src/core/serialize/toJson.ts");
 const { analyze, sections, sourceIndex } = await import("../src/core/evidence.ts");
+const { sanitizeHref } = await import("../src/core/sanitize.ts");
 const { parseQuantity } = await import("../src/core/numeric.ts");
 const { createDraft } = await import("../src/core/draft.ts");
 const { conversationToPlainText } = await import("../src/core/ir.ts");
@@ -144,7 +145,7 @@ check(
   "forged",
   "url",
   false,
-  analyze(parse(JSON.stringify(forged))).references.some((r) => r.url?.startsWith("javascript:")),
+  analyze(parse(JSON.stringify(forged))).references.some((r) => r.url !== undefined && !sanitizeHref(r.url)),
 );
 for (const [id, model] of [
   "range x 0 1 1 0\ny=x\ncheck y=1",
