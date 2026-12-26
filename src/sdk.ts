@@ -28,6 +28,7 @@ export {
 } from "./core/interaction/runtime";
 export { formulas } from "./core/interaction/recover";
 export { LIMITS } from "./core/limits";
+export { detectLoss, perceive, detectors, type Detector, type Finding, type Region } from "./core/perception";
 export { parseQuantity } from "./core/numeric";
 export function parse(input: string | RawInput, options?: { recoverLayout?: boolean }) {
   if (typeof document === "undefined")

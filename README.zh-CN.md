@@ -1,5 +1,9 @@
 # chat-exportable
 
+## v0.10.0-alpha.1 — Perception
+
+独立分支预发行。稳定站点继续使用 v0.9.1。参见 [v0.10.0-alpha.1](docs/releases/v0.10.0-alpha.1.md) · [CFB v7](docs/cfb-v7.md)
+
 [English README](./README.md) · [在线体验](https://styayur.github.io/chat-exportable/) · [版本发布](https://github.com/styayur/chat-exportable/releases)
 
 一个本地优先的 AI 对话阅读与导出工具。复制 ChatGPT 的回答或整段对话 → 打开页面 → 按 **Ctrl / ⌘ + V** → 立即得到一份排版克制、可离线导出的独立文档。

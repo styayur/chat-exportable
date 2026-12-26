@@ -1,5 +1,9 @@
 # chat-exportable
 
+## v0.10.0-alpha.1 — Perception
+
+Prerelease on a separate branch. The stable site remains v0.9.1. See [v0.10.0-alpha.1](docs/releases/v0.10.0-alpha.1.md) · [CFB v7](docs/cfb-v7.md)
+
 [中文说明](./README.zh-CN.md) · [Live demo](https://styayur.github.io/chat-exportable/) · [Releases](https://github.com/styayur/chat-exportable/releases)
 
 A local-first web renderer and exporter for AI conversations. Copy an AI answer or a whole thread, open the page, press **Ctrl / ⌘ + V**, and read it as a clean document that you can export.

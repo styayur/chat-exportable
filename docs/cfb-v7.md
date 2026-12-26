@@ -1,0 +1,9 @@
+# CFB v7 · Perception
+
+Run npm run cfb:v7. tests/cfb/v7.json was frozen before implementation. Each row is one independent, authored paragraph with a primary label or null. The optional last value is the reference column count for recoverable structure. Dev, validation and test contain separate texts. These small synthetic contrasts reuse structural cues across splits. They measure implementation coverage, with no claim to external validity. No private data is required in CI.
+
+The held-out set has 18 positive and 30 negative rows. Detection is binary, plus a separate check of the primary label. A second correct label cannot compensate for a missing primary label. Precision and recall must each reach .95, false positive rate at most .01. tests/cfb/v7.json is pinned by SHA-256. Keep misses in the denominator. For the untyped experimental classifiers only the binary metrics apply.
+
+[Results](cfb-v7.json) show 18 true positives and 30 true negatives. Removing repetition, structure or explicit damage cues reduces F1 to .714, .800 or .875 respectively. Density, two-centroid classification, six iterations of k-means, distance outliers and shallow ordered tree distance achieved F1 between .48 and .56. None of these alternative classifiers was enabled by default. Shortness alone gives too many false alarms.
+
+SDK detectLoss(text, registry?) yields typed evidence and heuristic confidence. perceive(messages) returns zero-based message and block locations. The loss-* diagnostic aggregates repeats at the first location. Analysis is limited to simple paragraphs of at most 8192 characters and 96 lines, 250000 inspected characters and 128 findings groups per document. The perception-limit diagnostic records budget exhaustion. Code blocks, rich inlines and existing semantic trees are outside this detector. Confidence is a heuristic score, not a calibrated probability.
