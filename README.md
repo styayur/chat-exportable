@@ -1,5 +1,9 @@
 # chat-exportable
 
+## v0.10.0-beta.1 — Adaptation
+
+Prerelease on a separate branch. The stable site remains v0.9.1. See [v0.10.0-beta.1](docs/releases/v0.10.0-beta.1.md) · [CFB v7](docs/cfb-v7.md)
+
 ## v0.10.0-alpha.2 — Reconstruction
 
 Prerelease on a separate branch. The stable site remains v0.9.1. See [v0.10.0-alpha.2](docs/releases/v0.10.0-alpha.2.md) · [CFB v7](docs/cfb-v7.md)

@@ -561,7 +561,7 @@ export function detectLocale(): Locale {
   return "en";
 }
 
-const LOCALE_KEY = "chat-exportable:locale";
+const LOCALE_KEY = import.meta.env.BASE_URL==="/chat-exportable-beta/"?"chat-exportable-beta:locale":"chat-exportable:locale";
 
 function safeReadLocalePreference(): Locale | null {
   try {

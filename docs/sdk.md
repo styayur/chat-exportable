@@ -42,3 +42,7 @@ await writeFile("exercise.html", (await exportHTML(doc,{interactive:true})).html
 For batch conversion use npx chat-exportable --format archive --out archives one.json two.html. For an independent text reading use node node_modules/chat-exportable/reader.mjs saved.json. The example operates on the synthetic release sample.
 
 See [Reconstruction IR](reconstruction.md) for reconstruct, scoped truth, candidate inspection and parse options.
+
+## Adaptation
+
+Use parse(input, {reconstruction: {threshold: 0.9, limit: 6, timeoutMs: 100, signal}}) or set reconstruction to false. The threshold floor is 0.75. Pass an onStep callback to observe proposal and validation stages. The callback is local code provided by the application. Never derive it from input. recoveryLog(doc) returns an independent copy of the in-memory routing records. progressive(text, options) is an async iterator over a first attempt and an expanded search, with a cancellation point between them. See [behavior and evidence](adaptation.md).

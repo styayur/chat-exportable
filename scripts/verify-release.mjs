@@ -77,6 +77,7 @@ async function main() {
       "offline-sample.html",
       "sdk-cli.tar.gz",
       ...(preview ? ["cfb-v7.json"] : []),
+      ...(tag==="v0.10.0-beta.1"?["preview.tar.gz"]:[]),
       ...(preview || tag === "v0.9.1" ? ["fidelity.html", "cfb-v6.json"] : []),
       ...(preview || ["v0.9.0", "v0.9.1"].includes(tag)
         ? ["layout.json", "layout.html", "quiz.html", "cfb-v5.json", "performance.json"]
