@@ -40,3 +40,19 @@ await writeFile("exercise.html", (await exportHTML(doc,{interactive:true})).html
 ~~~
 
 For batch conversion use npx chat-exportable --format archive --out archives one.json two.html. For an independent text reading use node node_modules/chat-exportable/reader.mjs saved.json. The example operates on the synthetic release sample.
+
+See [Reconstruction IR](reconstruction.md) for reconstruct, scoped truth, candidate inspection and parse options.
+
+## Adaptation
+
+Use parse(input, {reconstruction: {threshold: 0.9, limit: 6, timeoutMs: 100, signal}}) or set reconstruction to false. The threshold floor is 0.75. Pass an onStep callback to observe proposal and validation stages. The callback is local code provided by the application. Never derive it from input. recoveryLog(doc) returns an independent copy of the in-memory routing records. progressive(text, options) is an async iterator over a first attempt and an expanded search, with a cancellation point between them. See [behavior and evidence](adaptation.md).
+
+## v0.10.0 · Compatibility / 兼容性
+
+The named exports from 0.9.1, alpha.1, alpha.2 and beta.1 remain available. For typed code see the bundled declarations. Use Node with the Node entry or provide a browser DOM. Re-run node scripts/migrate-sdk.mjs DIR and node scripts/upgrade.mjs DIR/dist VERSION with extracted historical sdk/, dist/ and the release layout JSON in DIR. Repeat for rc.1 before stable.
+
+- parse(raw) leaves missing numeric functions unresolved. parse(raw, {productTrial:true}) explicitly requests the legacy I1 product experiment. Do not supply this option from untrusted data. Old models remain importable, including marked hypotheses. A previously saved hypothesis is a historical claim.
+- capturedInput(doc) returns a frozen pair or null for a restored browser record. await captureSHA256(doc) hashes UTF-8 JSON.stringify([html,text]) with Web Crypto. It returns null for missing captures and rejects if SubtleCrypto is unavailable. Compare only like captures. originalEvidence(doc) returns a defensive copy. Keep the original separately when storing JSON.
+- Read recoveryLog(doc) after parsing. A rolled-back entry has unresolved layout and zero confidence. Aborting an observer or exceeding the time budget discards the whole adaptive batch. Existing non-adaptive adapters still apply. Working revisions can change source.raw. Use capturedInput for the preserved source. No wire schema change.
+
+默认不按单个快照推算函数。旧试算须显式传 productTrial，原有 I1 记录可读。捕获摘要只覆盖收到的两个字符串，工作副本与原件分开。历史会话缺少原件时返回 null。调度日志只供当前解析使用，跨版本迁移请保留原文件并使用 JSON。详见 [迁移说明](convergence.md)。

@@ -1,5 +1,29 @@
 # Changelog
 
+## v0.10.0 — Convergence
+
+正式发布。本机捕获摘要、可逆段落恢复、静态读数与试算隔离、移动端全宽工作区。保留 envelope 1–4 和历史假设标记。详见 [发行说明](docs/releases/v0.10.0.md)。
+
+Stable release. Includes pre-extraction sanitization, closed expression dispatch and bounded inspection of long grids. [Help and migration](docs/convergence.md) · [SDK](docs/sdk.md)
+
+## v0.10.0-rc.1 — Consolidation
+
+- 捕获摘要、整批中断回滚、原始段落还原与连续撤销。静态读数仅在主动选择后试算。
+- Mobile workspace, recovery comparison, explicit hypothesis trials, read-only imported claims, two frozen synthetic panels and deployment by verified digest.
+- [帮助 / Help](docs/convergence.md) · [Release](docs/releases/v0.10.0-rc.1.md)
+
+## v0.10.0-beta.1 — Adaptation
+
+独立分支预发行。稳定站点继续使用 v0.9.1。参见 [v0.10.0-beta.1](docs/releases/v0.10.0-beta.1.md) · [CFB v7](docs/cfb-v7.md)
+
+## v0.10.0-alpha.2 — Reconstruction
+
+独立分支预发行。稳定站点继续使用 v0.9.1。参见 [v0.10.0-alpha.2](docs/releases/v0.10.0-alpha.2.md) · [CFB v7](docs/cfb-v7.md)
+
+## v0.10.0-alpha.1 — Perception
+
+独立分支预发行。稳定站点继续使用 v0.9.1。参见 [v0.10.0-alpha.1](docs/releases/v0.10.0-alpha.1.md) · [CFB v7](docs/cfb-v7.md)
+
 ## 0.9.1 · Fidelity
 
 - Read visible saved response boundaries, nested metric grids, themed proportions and progress.

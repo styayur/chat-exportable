@@ -36,7 +36,7 @@ function cspPlugin(): Plugin {
 }
 
 export default defineConfig({
-  base: "/chat-exportable/",
+  base: process.env.CE_BETA_PREVIEW === "1" ? "/chat-exportable-beta/" : "/chat-exportable/",
   plugins: [
     {name:"version", transformIndexHtml:html=>html.replace("%CE_VERSION%",version)},
     cspPlugin(),
@@ -117,12 +117,12 @@ export default defineConfig({
         runtimeCaching: [
           {
             urlPattern: ({ url, sameOrigin }) =>
-              sameOrigin && url.pathname.startsWith("/chat-exportable/assets/") && !url.search,
+              sameOrigin && url.pathname.startsWith(new URL("assets/", self.location.href).pathname) && !url.search,
             handler: "CacheFirst",
             // Static hashed assets are identical for prefetch and module requests
             // even when the preview server sends Vary: Origin.
             options: {
-              cacheName: "ce-assets-v8",
+              cacheName: process.env.CE_BETA_PREVIEW==="1"?"ce-assets-beta-v1":"ce-assets-v8",
               matchOptions: { ignoreVary: true },
               cacheableResponse: { statuses: [200] },
             },

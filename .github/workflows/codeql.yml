@@ -1,0 +1,23 @@
+name: CodeQL
+on:
+  pull_request:
+  push:
+    branches: [main, prerelease/adaptation]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: javascript-typescript,actions
+          build-mode: none
+      - uses: github/codeql-action/analyze@v4

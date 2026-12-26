@@ -141,7 +141,11 @@ async function main() {
     (await exportHTML(fidelity, { interactive: true, locale: "zh" })).html,
   );
   await asset("cfb-v6.json", await readFile("docs/cfb-v6.json"));
-  await asset("performance.json", await readFile("docs/performance-v0.9.1.json"));
+  const performance = await readFile("docs/performance-" + tag + ".json");
+  if (JSON.parse(performance.toString()).version !== version) throw Error("Performance report version");
+  await asset("performance.json", performance);
+  await asset("cfb-v7-blind.json", await readFile("docs/cfb-v7-blind.json"));
+  await asset("cfb-v7.json", await readFile("docs/cfb-v7.json"));
   const files = (await readdir(OUT_DIR)).filter((name) => name !== "SHA256SUMS.txt").sort();
   const lines = [];
   for (const name of files) {

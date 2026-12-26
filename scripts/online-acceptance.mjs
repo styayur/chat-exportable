@@ -7,7 +7,7 @@ import { chromium } from "@playwright/test";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = process.env.CE_SITE_URL || "https://styayur.github.io/chat-exportable/";
-const EXPECTED_VERSION = process.env.CE_EXPECTED_VERSION || "0.9.1";
+const EXPECTED_VERSION = process.env.CE_EXPECTED_VERSION || "0.10.0";
 const FIXTURES = path.join(ROOT, "tests", "fixtures");
 
 const results = [];
@@ -84,7 +84,7 @@ async function main() {
       const response = await fetch(url, { headers: { "User-Agent": "chat-exportable-acceptance" } });
       assert(response.status === 200, `${url} -> HTTP ${response.status}`);
       if (url.endsWith(".js") || url.includes("/assets/")) {
-        assert(url.includes("/chat-exportable/"), `asset not under /chat-exportable/: ${url}`);
+        assert(url.startsWith(SITE), `asset not under /chat-exportable/: ${url}`);
       }
     }
     return `${local.length} local references OK`;
@@ -313,7 +313,7 @@ async function main() {
       });
       assert(ready.supported, "service worker unsupported in browser");
       assert(ready.active, "service worker did not become ready within 180s");
-      assert(ready.scope.includes("/chat-exportable/"), `unexpected SW scope ${ready.scope}`);
+      assert(ready.scope === SITE, `unexpected SW scope ${ready.scope}`);
       await page.waitForFunction(() => /离线就绪|Offline ready/.test(document.getElementById("status-text")?.textContent ?? ""), {
         timeout: 30000,
       }).catch(() => undefined);

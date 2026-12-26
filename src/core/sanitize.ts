@@ -1,5 +1,6 @@
 import createDOMPurify from "dompurify";
-import { LIMITS } from "./limits";
+import { LIMITS, InputLimitError } from "./limits";
+import { readGeometry } from "./geometry";
 import type { ImageKind } from "./types";
 
 type Purifier = ReturnType<typeof createDOMPurify>;
@@ -56,7 +57,9 @@ function getPurifier(): Purifier {
 
 function unsafeCssValue(value: string): boolean {
   const compact = value.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
-  if (/expression\s*\(|javascript\s*:|vbscript\s*:|@import|behavior\s*:|-moz-binding/i.test(compact)) {
+  if (
+    /expression\s*\(|javascript\s*:|vbscript\s*:|@import|behavior\s*:|-moz-binding/i.test(compact)
+  ) {
     return true;
   }
   const urlPattern = /url\s*\(\s*(['"]?)([^'")]+)\1\s*\)/gi;
@@ -196,7 +199,14 @@ export function sanitizeMermaidSvg(svg: string): string {
       "feImage",
     ],
     FORBID_ATTR: ["href", "xlink:href", "src", "onbegin", "onend", "onrepeat"],
-    ADD_ATTR: ["xmlns", "xmlns:xlink", "dominant-baseline", "text-anchor", "marker-end", "marker-start"],
+    ADD_ATTR: [
+      "xmlns",
+      "xmlns:xlink",
+      "dominant-baseline",
+      "text-anchor",
+      "marker-end",
+      "marker-start",
+    ],
     RETURN_TRUSTED_TYPE: false,
   });
 }
@@ -204,7 +214,7 @@ export function sanitizeMermaidSvg(svg: string): string {
 export function sanitizeHref(raw: string): string | null {
   const trimmed = raw.trim();
   if (!trimmed || trimmed.length > 4096) return null;
-  if ([...trimmed].some(c => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127)) return null;
+  if ([...trimmed].some((c) => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127)) return null;
   const schemeMatch = /^([a-zA-Z][a-zA-Z0-9+.-]*):/.exec(trimmed);
   if (!schemeMatch) {
     if (trimmed.startsWith("#")) {
@@ -228,8 +238,9 @@ export function classifyImageSrc(raw: string): { kind: ImageKind; src: string } 
   const trimmed = raw.trim();
   if (!trimmed) return { kind: "blocked", src: "" };
   if (/^data:/i.test(trimmed)) {
-    const isRaster =
-      /^data:image\/(?:png|jpe?g|gif|webp|avif);base64,[a-z0-9+/=\s]+$/i.test(trimmed);
+    const isRaster = /^data:image\/(?:png|jpe?g|gif|webp|avif);base64,[a-z0-9+/=\s]+$/i.test(
+      trimmed,
+    );
     if (isRaster && trimmed.length <= LIMITS.maxDataImageChars) {
       return { kind: "data", src: trimmed.replace(/\s+/g, "") };
     }
@@ -322,15 +333,15 @@ export function normalizeLang(raw: string | undefined | null): string | undefine
     .replace(/^lang-/, "")
     .replace(/^highlight-source-/, "");
   if (!cleaned || !/^[a-z0-9_+#.-]{1,32}$/.test(cleaned)) return undefined;
-  const mapped = Object.hasOwn(LANGUAGE_ALIASES, cleaned)
-    ? LANGUAGE_ALIASES[cleaned]
-    : cleaned;
+  const mapped = Object.hasOwn(LANGUAGE_ALIASES, cleaned) ? LANGUAGE_ALIASES[cleaned] : cleaned;
   if (mapped === "text" || mapped === "plaintext") return undefined;
   return mapped;
 }
 
 export function stripControlChars(value: string): string {
-  return value.replace(/\p{Cc}/gu, c => c === "\t" || c === "\n" || c === "\r" || c.charCodeAt(0)>127 ? c : "");
+  return value.replace(/\p{Cc}/gu, (c) =>
+    c === "\t" || c === "\n" || c === "\r" || c.charCodeAt(0) > 127 ? c : "",
+  );
 }
 
 export function normalizeWhitespace(value: string): string {
@@ -339,4 +350,72 @@ export function normalizeWhitespace(value: string): string {
 
 export function stripZeroWidth(value: string): string {
   return value.replace(/[\u200B-\u200D\u2060\uFEFF]/g, "");
+}
+
+// The detached tree is used only by evidence extractors. Never mount its nodes.
+const rejectedDiagrams = new WeakSet<Node>();
+export function rejectedDiagram(el: Element) {
+  return rejectedDiagrams.has(el);
+}
+const removedUnsafe = new WeakSet<Document>();
+const removedTargets = new WeakMap<Node, string>();
+export function hadUnsafeInput(doc: Document) {
+  return removedUnsafe.has(doc);
+}
+export function removedTarget(el: Element) {
+  return removedTargets.get(el);
+}
+export function sanitizedInputDocument(html: string): Document {
+  const cleaner = getPurifier();
+  const depths = new WeakMap<Node, number>();
+  cleaner.addHook("beforeSanitizeElements", (node) => {
+    if (node.nodeType !== 1) return;
+    const depth = node.parentNode ? (depths.get(node.parentNode) ?? 0) + 1 : 0;
+    if (depth > LIMITS.maxDomDepth)
+      throw new InputLimitError("nesting-limit", "HTML nesting limit");
+    depths.set(node, depth);
+    // Sanitization must never promote a rejected source into a trusted drawing.
+    const element = node as Element;
+    if (element.localName === "svg" && !readGeometry(element)) rejectedDiagrams.add(node);
+  });
+  try {
+    const root = cleaner.sanitize(html, {
+      RETURN_DOM: true,
+      ADD_TAGS: ["annotation", "mjx-container", "user-query", "model-response"],
+      ADD_ATTR: [
+        "encoding",
+        "inert",
+        "download",
+        "step",
+        "min",
+        "max",
+        "open",
+        "checked",
+        "selected",
+        "required",
+        "readonly",
+      ],
+      FORBID_TAGS: ["style", "template", "noscript", "link", "base"],
+      FORBID_ATTR: ["srcset", "srcdoc", "formaction", "action"],
+    });
+    if (!root) throw Error("Cannot sanitize HTML");
+    const doc = root.ownerDocument;
+    for (const entry of cleaner.removed) {
+      if ("element" in entry) {
+        if (
+          /^(script|iframe|object|embed|applet|frame|frameset|template|noscript)$/i.test(
+            entry.element.nodeName,
+          )
+        )
+          removedUnsafe.add(doc);
+      } else if (entry.attribute && /^(href|src)$/i.test(entry.attribute.name)) {
+        // Only the adapter's URL classifiers see removed target strings.
+        removedTargets.set(entry.from, entry.attribute.value);
+      }
+    }
+    return doc;
+  } finally {
+    cleaner.removeHook("beforeSanitizeElements");
+    cleaner.removed.length = 0;
+  }
 }

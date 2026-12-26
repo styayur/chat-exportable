@@ -1,5 +1,11 @@
 # chat-exportable
 
+## v0.10.0 — Convergence
+
+[正式发行说明](docs/releases/v0.10.0.md) · [帮助与迁移](docs/convergence.md) · [冻结合成测试](docs/cfb-v7.md)
+
+“原文”显示本次捕获的 SHA-256。“信息 → 诊断”可定位、比较和撤销恢复。移动端默认使用全宽工作区。没有原始函数或连线证据时保留未知，单次主动试算标为 I1。请另存原始文件。
+
 [English README](./README.md) · [在线体验](https://styayur.github.io/chat-exportable/) · [版本发布](https://github.com/styayur/chat-exportable/releases)
 
 一个本地优先的 AI 对话阅读与导出工具。复制 ChatGPT 的回答或整段对话 → 打开页面 → 按 **Ctrl / ⌘ + V** → 立即得到一份排版克制、可离线导出的独立文档。

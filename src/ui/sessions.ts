@@ -1,10 +1,12 @@
+import { restoredSession } from "../core/evidence";
 import { buildConversation } from "../core/conversation";
 import { LIMITS } from "../core/limits";
 import { conversationToPlainText } from "../core/ir";
 import { buildConversationExport, parseConversationJson, type ConversationExport } from "../core/serialize/toJson";
 import type { Conversation, ParseResult, SourceFormat } from "../core/types";
 
-const STORAGE_KEY = "chat-exportable:sessions:v1";
+const namespace=import.meta.env.BASE_URL==="/chat-exportable-beta/"?"chat-exportable-beta":"chat-exportable";
+const STORAGE_KEY = namespace+":sessions:v1";
 
 export interface SavedSession {
   id: string;
@@ -18,7 +20,7 @@ export interface SavedSession {
 
 export function storageAvailable(): boolean {
   try {
-    const probe = "chat-exportable:probe";
+    const probe = namespace+":probe";
     localStorage.setItem(probe, "1");
     localStorage.removeItem(probe);
     return true;
@@ -148,8 +150,9 @@ export function restoreSession(session: SavedSession): RestoreResult {
         : conversationToPlainText(conversation);
     conversation.source = {
       ...conversation.source,
-      raw: { html: "", text: rawText },
+      raw: Object.freeze({ html: "", text: rawText }),
     };
+    restoredSession(conversation);
     return { ok: true, result, rawHtmlMissing: true };
   } catch {
     return { ok: false, reason: "invalid" };

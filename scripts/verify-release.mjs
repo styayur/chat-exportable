@@ -8,7 +8,8 @@ import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
 
 const REPO = "styayur/chat-exportable";
-const tag = process.argv[2] || "v0.9.1";
+const tag = process.argv[2] || "v0.10.0";
+const closure = ["v0.10.0-rc.1","v0.10.0"].includes(tag);
 const API = `https://api.github.com/repos/${REPO}`;
 const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "";
 const HEADERS = {
@@ -55,28 +56,31 @@ async function main() {
   console.log(`- Release name: ${release.name ?? release.tag_name}`);
   console.log(`- Published at: ${release.published_at}`);
   console.log(`- Draft: ${release.draft}, Prerelease: ${release.prerelease}`);
-  if (release.draft || release.prerelease) fail("release is draft or prerelease");
+  const preview = tag.includes("-");
+  if (release.draft || release.prerelease !== preview) fail("unexpected release status");
 
   const latest = JSON.parse((await fetchBuffer(`${API}/releases/latest`)).toString("utf8"));
   console.log(`- Latest release tag: ${latest.tag_name}`);
-  if (tag === "v0.9.1" && latest.tag_name !== tag)
-    fail(`expected ${tag} to be Latest, got ${latest.tag_name}`);
-
+  const expectedLatest = process.env.CE_EXPECTED_LATEST || (preview ? "v0.9.1" : tag);
+  if (latest.tag_name !== expectedLatest) fail("Unexpected Latest release " + latest.tag_name);
   const assets = release.assets ?? [];
   const assetNames = assets.map((asset) => asset.name);
   console.log(`- Assets (${assetNames.length}): ${assetNames.join(", ")}`);
   for (const required of ["SHA256SUMS.txt"]) {
     if (!assetNames.includes(required)) fail(`missing asset ${required}`);
   }
-  if (["v0.8.0", "v0.9.0", "v0.9.1"].includes(tag)) {
+  if (closure || preview || ["v0.8.0", "v0.9.0", "v0.9.1"].includes(tag)) {
     for (const suffix of [
       "dist.tar.gz",
       "editable-sample.md",
       "interactive-sample.html",
       "offline-sample.html",
       "sdk-cli.tar.gz",
-      ...(tag === "v0.9.1" ? ["fidelity.html", "cfb-v6.json"] : []),
-      ...(["v0.9.0", "v0.9.1"].includes(tag)
+      ...(closure ? ["cfb-v7-blind.json"] : []),
+      ...(closure || preview ? ["cfb-v7.json"] : []),
+      ...(tag==="v0.10.0-beta.1" || tag==="v0.10.0-rc.1"?["preview.tar.gz"]:[]),
+      ...(closure || preview || tag === "v0.9.1" ? ["fidelity.html", "cfb-v6.json"] : []),
+      ...(closure || preview || ["v0.9.0", "v0.9.1"].includes(tag)
         ? ["layout.json", "layout.html", "quiz.html", "cfb-v5.json", "performance.json"]
         : []),
     ])
@@ -141,6 +145,7 @@ async function main() {
     console.log(`- Extracted dist entries: ${distFiles.join(", ")}`);
     const indexPath = path.join(extractDir, "index.html");
     const indexHtml = await readFile(indexPath, "utf8");
+    if (closure && !indexHtml.includes(tag.slice(1))) fail("version mismatch");
     if (!indexHtml.includes("/chat-exportable/"))
       fail("dist index.html does not reference /chat-exportable/ base path");
     if (!distFiles.includes("sw.js")) fail("dist is missing sw.js");
@@ -205,7 +210,7 @@ async function main() {
         fail("offline calculation or network");
       console.log("Interactive offline", result);
     }
-    if (tag === "v0.9.1") {
+    if (closure || preview || tag === "v0.9.1") {
       await page.goto(
         pathToFileURL(path.join(tempDir, "chat-exportable-" + tag.slice(1) + "-fidelity.html"))
           .href,
@@ -223,7 +228,7 @@ async function main() {
       )
         fail("fidelity recomputation");
     }
-    if (["v0.9.0", "v0.9.1"].includes(tag)) {
+    if (closure || preview || ["v0.9.0", "v0.9.1"].includes(tag)) {
       for (const name of ["layout", "quiz"]) {
         await page.goto(
           pathToFileURL(

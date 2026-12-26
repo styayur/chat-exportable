@@ -1,5 +1,11 @@
 # chat-exportable
 
+## v0.10.0 — Convergence
+
+[Release notes](docs/releases/v0.10.0.md) · [Help and migration](docs/convergence.md) · [Frozen synthetic tests](docs/cfb-v7.md)
+
+Check the local SHA-256 digest in Raw. Use Info → Diagnostics to inspect source paragraphs, compare layout changes and undo a recovery. The mobile workspace fills the available width. Automatic recovery leaves missing functions and connections unresolved. Optional product trials are marked I1. Keep original files separately.
+
 [中文说明](./README.zh-CN.md) · [Live demo](https://styayur.github.io/chat-exportable/) · [Releases](https://github.com/styayur/chat-exportable/releases)
 
 A local-first web renderer and exporter for AI conversations. Copy an AI answer or a whole thread, open the page, press **Ctrl / ⌘ + V**, and read it as a clean document that you can export.

@@ -12,8 +12,8 @@ export interface MarkdownExportOptions {
 
 function escapeText(text: string, inTable: boolean): string {
   let out = text.replace(/\n/g, " ");
-  out = out.replace(/[\\`*_[\]<>~]/g, (char) => `\\${char}`);
-  if (inTable) out = out.replace(/\|/g, "\\|");
+  out = out.replace(inTable ? /[\\|`*_[\]<>~]/g : /[\\`*_[\]<>~]/g, (char) => "\\" + char);
+
   out = out.replace(/^([ \t]*)([#>+-])(?=\s|$)/gm, "$1\\$2");
   out = out.replace(/^([ \t]*)(\d+)([.)])(?=\s|$)/gm, "$1$2\\$3");
   return out;
@@ -244,7 +244,7 @@ function blockToMarkdown(block: Block): string {
       const runs = block.code.match(/`+/g) ?? [];
       const longest = runs.reduce((max, run) => Math.max(max, run.length), 0);
       const fence = "`".repeat(Math.max(3, longest + 1));
-      const title = block.title ? ` title="${block.title.replace(/"/g, '\\"')}"` : "";
+      const title = block.title ? ' title="' + block.title.replace(/[\r\n]/g," ").replace(/[\\"]/g,"\\$&") + '"' : "";
       return `${fence}${block.lang ?? ""}${title}\n${block.code}\n${fence}`;
     }
     case "math":

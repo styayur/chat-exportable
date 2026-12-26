@@ -1358,3 +1358,57 @@ dialog.dialog::backdrop {
 #component-fields small{display:block;color:var(--muted)}
 #component-fields select {margin-block:.45rem}
 #component-fields [role=alert]{color:var(--danger)}
+
+.adaptive-review {
+  padding-block: 0.75rem;
+  border-block-end: 1px solid currentColor;
+  overflow-wrap: anywhere;
+}
+.adaptive-review pre {
+  white-space: pre-wrap;
+  max-height: 12rem;
+  overflow: auto;
+  padding: .75rem;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  border-radius: .5rem;
+  font: inherit;
+}
+.adaptive-review select {
+  max-width: 100%;
+  min-height: 2.75rem;
+  margin: .5rem;
+  color: inherit;
+  background: transparent;
+  border-radius: .5rem;
+}
+.adaptive-review .info-actions { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.75rem }
+.adaptive-review details { margin-block: .5rem; }
+.adaptive-review summary { cursor:pointer; }
+
+#raw-digest { display:block; font: .78rem/1.5 var(--font-mono); color:var(--ink); overflow-wrap:anywhere; margin-block: .5rem }
+.adaptive-review select { margin-inline:0 }
+.toc-fold { min-height: 40px; min-width:40px }
+@media screen and (max-width: 859px), screen and (max-height: 500px) and (pointer: coarse) {
+  body { --usable: min(100dvh, var(--visible-height, 100dvh)); background: var(--paper) }
+  .appbar {
+    height:calc(var(--appbar-h) + env(safe-area-inset-top));
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  }
+  .reading-view { padding: 0; }
+  .sheet {
+    max-width:none; border-radius:0;
+    min-height:calc(var(--usable) - var(--appbar-h) - env(safe-area-inset-top));
+    padding: 10px max(12px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  }
+  .doc-toolbar { margin-bottom:10px; padding-bottom:8px }
+  .doc-head { margin-bottom:12px }
+  .dialog .dialog-card, #toc-dialog {
+    max-height: calc(var(--usable) - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+  .dialog .dialog-body { overscroll-behavior:contain; padding-inline: max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right)) }
+  #toc-dialog { margin-top:env(safe-area-inset-top) }
+  #edit-input { height: max(130px, calc(var(--usable) - 225px)); padding:10px; scroll-margin-block:var(--appbar-h) 12px }
+  #edit-pane input, #edit-pane select, .dialog input, .dialog select, .dialog textarea { font-size:16px }
+  #edit-pane { min-width:0; padding-inline:0 }
+  .adaptive-review pre { max-height: min(12rem, 30dvh) }
+}

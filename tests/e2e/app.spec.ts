@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import {
@@ -218,7 +219,7 @@ test.describe("reading tools", () => {
     await page.locator("[data-info-tab='about']").click();
     await page.locator("[data-locale='en']").click();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page.locator("#about-version-value")).toHaveText("0.9.1");
+    await expect(page.locator("#about-version-value")).toHaveText(JSON.parse(readFileSync("package.json","utf8")).version);
     await page.locator("[data-locale='zh']").click();
     await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
     await page.locator("[data-locale='en']").click();

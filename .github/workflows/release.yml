@@ -27,8 +27,22 @@ jobs:
       - run: npm run test:sdk
       - run: npm run cfb:v5
       - run: npm run cfb:v6
+      - run: npm run cfb:v7
+      - run: npm run cfb:blind
       - name: Build release assets
         run: node scripts/build-release-assets.mjs
+      - name: Package the independent beta site
+        if: contains(github.ref_name, '-')
+        run: |
+          set -euo pipefail
+          CE_BETA_PREVIEW=1 npm run build
+          grep -q '/chat-exportable-beta/' dist/index.html
+          grep -Fq "${GITHUB_REF_NAME#v}" dist/index.html
+          name="chat-exportable-${GITHUB_REF_NAME#v}-preview.tar.gz"
+          tar -czf "release-assets/$name" -C dist .
+          cd release-assets
+          sha256sum "$name" >> SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -54,6 +68,19 @@ jobs:
             exit 1
           fi
           EXTRA=()
+          case "$TAG" in
+            v0.10.0-alpha.1) TITLE="chat-exportable $TAG — Perception" ;;
+            v0.10.0-alpha.2) TITLE="chat-exportable $TAG — Reconstruction" ;;
+            v0.10.0-rc.1) TITLE="chat-exportable $TAG — Consolidation" ;;
+            v0.10.0) TITLE="chat-exportable $TAG — Convergence" ;;
+            v0.10.0-beta.1) TITLE="chat-exportable $TAG — Adaptation" ;;
+          esac
+          if [[ "$TAG" == *-* ]]; then
+            EXTRA+=(--prerelease --latest=false)
+          fi
+          if [ "$TAG" = "v0.10.0" ]; then
+            EXTRA+=(--latest=false)
+          fi
           if [ "$TAG" = "v0.9.1" ]; then
             EXTRA+=(--latest)
           fi

@@ -4,7 +4,11 @@ import { parseConversationJson } from "./core/serialize/toJson";
 import type { RawInput } from "./core/types";
 export type * from "./core/types";
 export type { Model, Control, Expr } from "./core/interaction/runtime";
-export { analyze, sections, originalEvidence, sourceIndex } from "./core/evidence";
+import { originalEvidence as evidenceIndex } from "./core/evidence";
+export { analyze, sections, sourceIndex, captureSHA256, capturedInput } from "./core/evidence";
+export function originalEvidence(doc: Parameters<typeof evidenceIndex>[0]) {
+  return structuredClone(evidenceIndex(doc));
+}
 export { adapters, type AdapterContract } from "./core/adapters/contract";
 export { identity, nodeEntries, type Identity } from "./core/identity";
 export { applyTransaction, createHistory, EditConflict, type Step } from "./core/transaction";
@@ -28,8 +32,10 @@ export {
 } from "./core/interaction/runtime";
 export { formulas } from "./core/interaction/recover";
 export { LIMITS } from "./core/limits";
+export { detectLoss, perceive, detectors, type Detector, type Finding, type Region } from "./core/perception";
 export { parseQuantity } from "./core/numeric";
-export function parse(input: string | RawInput, options?: { recoverLayout?: boolean }) {
+export {reconstruct,progressive,recoveryLog,type Options as ReconstructionOptions,type Candidate,type Reconstruction,type Authenticity} from "./core/reconstruction"
+export function parse(input: string | RawInput, options?: Parameters<typeof buildConversation>[1]) {
   if (typeof document === "undefined")
     throw Error("DOM required. Use the Node entry or a browser document.");
   return buildConversation(typeof input === "string" ? { text: input, html: "" } : input, options)

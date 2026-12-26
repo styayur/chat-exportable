@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, prerelease/adaptation]
   pull_request:
 
 permissions:
@@ -26,9 +26,19 @@ jobs:
       - run: npm run cfb:v2
       - run: npm run cfb:v3
       - run: npm run cfb:v4
+      - run: npm run cfb:v7
+      - run: npm run cfb:blind
+      - run: npm run bench:lab
       - run: npm run check:evidence
       - run: npm test
       - run: npm run build
+      - name: Check independent preview build and synthetic measurements
+        run: |
+          set -euo pipefail
+          CE_BETA_PREVIEW=1 npm run build
+          grep -q '/chat-exportable-beta/' dist/index.html
+          grep -Fq "$(node -p "require('./package.json').version")" dist/index.html
+          node -e "const v=require('./package.json').version;if(require('./docs/performance-v'+v+'.json').version!==v)process.exit(1)"
       - name: Dependency audit
         run: npm audit --audit-level=high
 
