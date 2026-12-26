@@ -1,3 +1,4 @@
+import { normalizeLang } from "./sanitize";
 import { buildConversation } from "./conversation";
 import { computeStats, deriveTitle } from "./ir";
 import { LIMITS } from "./limits";
@@ -40,6 +41,40 @@ function isolated(line: string) {
     !/^(?:range|number) /i.test(body)
   );
 }
+// Index only closed single-block islands. Any cross-boundary dependency
+// (reference definition, open fence, table, role or widget) rejects the edit.
+const islands = new WeakMap<Conversation, string[]>();
+function independent(line: string, block: Block) {
+  if (block.type === "code") {
+    const fence = /^~~~([a-z]+)\n([^~]+)\n~~~$/.exec(line);
+    return (
+      !!fence &&
+      block.highlight !== false &&
+      normalizeLang(fence[1]) === block.lang &&
+      fence[2] === block.code
+    );
+  }
+  if (block.type !== "paragraph" && block.type !== "heading") return false;
+  if (block.children.length !== 1) return false;
+  const n = block.children[0];
+  if (n.type === "text")
+    return (
+      isolated(line) &&
+      (block.type === "heading" ? "#".repeat(block.level) + " " : "") + n.value === line.trimEnd()
+    );
+  if (block.type === "heading") return false;
+  if (n.type === "math")
+    return !n.fallback && /^\$[a-z0-9+^= ]+\$/i.test(line) && line === "$" + n.tex + "$";
+  if (n.type === "inlineCode")
+    return /^[a-z0-9 ]+$/i.test(n.value) && line === "\u0060" + n.value + "\u0060";
+  return (
+    n.type === "strong" &&
+    n.children.length === 1 &&
+    n.children[0].type === "text" &&
+    isolated(n.children[0].value) &&
+    line === "**" + n.children[0].value + "**"
+  );
+}
 export function localParse(
   previous: Conversation,
   value: string,
@@ -56,26 +91,15 @@ export function localParse(
     return;
   const old = previous.source.raw.text;
   const msg = previous.messages[0];
-  const before = old.split("\n\n", LIMITS.maxBlocks + 1);
-  if (
-    before.length !== msg.blocks.length ||
-    before.some((line, i) => {
-      const block = msg.blocks[i];
-      if (
-        (block.type !== "paragraph" && block.type !== "heading") ||
-        block.children.length !== 1 ||
-        block.children[0].type !== "text" ||
-        !isolated(line)
-      )
-        return true;
-      return (
-        (block.type === "heading" ? "#".repeat(block.level) + " " : "") +
-          block.children[0].value !==
-        line.trimEnd()
-      );
-    })
-  )
-    return;
+  const before = islands.get(previous) ?? old.split("\n\n", LIMITS.maxBlocks + 1);
+  if (!islands.has(previous)) {
+    if (
+      before.length !== msg.blocks.length ||
+      before.some((s, i) => !independent(s, msg.blocks[i]))
+    )
+      return;
+    islands.set(previous, before);
+  }
   const next = value.split("\n\n", LIMITS.maxBlocks + 1);
   if (next.length > LIMITS.maxBlocks || !next.some((s) => s.startsWith("#"))) return;
   let i = 0,
@@ -85,7 +109,18 @@ export function localParse(
   while (tail < n - i && before.at(-tail - 1) === next.at(-tail - 1)) tail++;
   const changed = next.slice(i, next.length - tail);
   const remove = before.length - i - tail;
-  if (changed.length + remove > 8 || !changed.every(isolated)) return;
+  if (
+    changed.length + remove > 8 ||
+    !changed.every((s) => isolated(s) || (/^\*\*[^*]+\*\*$/.test(s) && isolated(s.slice(2, -2)))) ||
+    msg.blocks
+      .slice(i, i + remove)
+      .some(
+        (b) =>
+          b.type === "code" ||
+          (b.type === "paragraph" && b.children.some((c) => c.type === "math")),
+      )
+  )
+    return;
   // A temporary heading forces the same Markdown parser for a paragraph-only slice.
   const parsed = changed.length
     ? buildConversation({ html: "", text: "# Local\n\n" + changed.join("\n\n") }).conversation
@@ -126,6 +161,7 @@ export function localParse(
     },
     diagnostics: previous.diagnostics.filter((d) => d.code === "markdown-detected"),
   };
+  islands.set(conversation, next);
   const end = performance.now();
   return {
     result: {

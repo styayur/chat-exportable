@@ -15,7 +15,17 @@ export {
 } from "./core/serialize/toJson";
 export { conversationToMarkdown as exportMarkdown } from "./core/serialize/toMarkdown";
 export { buildOfflineHtml as exportHTML } from "./export/exportHtml";
-export { grade, snapshot } from "./core/interaction/runtime";
+export { spaces, arrows, connections, validateLayout, type Layout } from "./core/layout";
+export {
+  grade,
+  snapshot,
+  transition,
+  validateModel,
+  type Component,
+  type Question,
+  type NumericModel,
+  type ComponentEvent,
+} from "./core/interaction/runtime";
 export { formulas } from "./core/interaction/recover";
 export { LIMITS } from "./core/limits";
 export { parseQuantity } from "./core/numeric";

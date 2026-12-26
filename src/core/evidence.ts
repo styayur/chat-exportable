@@ -22,7 +22,7 @@ export interface SourceNode {
   offset?: number;
 }
 const fields =
-  /^(?:aria-[\w-]+|role|data-(?:message-author-role|message-id|testid|author|role|variable|unit|chart)|type|lang|dir|id|href|checked|selected|step|min|max|d|viewBox|width|height|x|y|cx|cy|r|points|transform)$/;
+  /^(?:aria-[\w-]+|role|data-(?:message-author-role|message-id|testid|author|role|layout|card|question|quiz|variable|unit|chart)|type|name|required|for|lang|dir|id|href|checked|selected|step|min|max|d|viewBox|width|height|x|y|cx|cy|r|points|transform)$/;
 export function sourceIndex(raw: RawInput, doc?: Document, elements?: Map<number, Element>) {
   if (raw.html.length > LIMITS.maxHtmlChars || raw.text.length > LIMITS.maxTextChars)
     throw new InputLimitError("input-too-large", "Source index limit");
@@ -125,7 +125,7 @@ export function sections(doc: Conversation) {
         block.type === "list" ||
         block.type === "table" ||
         block.type === "blockquote" ||
-        (block.type === "semantic" && !["columns", "details"].includes(block.kind))
+        (block.type === "semantic" && !["columns", "details","layout"].includes(block.kind))
       )
         walkBlocks([block], (child) => {
           if (child.type === "heading") excluded.add(child);

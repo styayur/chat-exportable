@@ -20,3 +20,23 @@ The ESM browser entry `index.js` uses the ambient browser DOM. The Node entry `n
 ## Literature experiment
 
 Import `./literature.mjs` by file path in a separate workflow. `metadataRequest(provider, doi)` returns a URL for Crossref or DataCite. Opening that URL discloses the DOI and normal network metadata to that service. This package never opens it. `compareMetadata(source, object, provider)` accepts CSL JSON, Crossref or DataCite response objects and rejects a mismatched DOI. Review candidates separately. `bibliography(records, "ris" | "bibtex")` emits generic entries using only supplied fields. Review formatting and special characters before use. There is no citation-style renderer or automatic enrichment.
+
+## Consonance 0.9
+
+The public API adds Layout, Component, Question, ComponentEvent, connections, validateLayout, validateModel and transition. Model is now the union of NumericModel (version 1) and Component (version 2). Narrow by version before editing a declaration. Existing numerical inputs remain valid. See the [format](consonance.md). The SDK archive includes conversation-v4.schema.json and reader.mjs. After extracting, run npm pack and install the generated .tgz in an empty Node project. Node uses jsdom for parsing and static rendering. Use a browser for visual acceptance, interactive controls and print.
+
+~~~js
+import {readFile, writeFile} from "node:fs/promises"
+import {validate, connections, nodeEntries, transition, exportHTML, exportJSON} from "chat-exportable"
+const doc = validate(await readFile("chat-exportable-0.9.0-layout.json", "utf8"))
+console.log(connections(doc))
+for (const {kind,node} of nodeEntries(doc)) {
+  if (kind !== "interaction" || node.interaction?.version !== 2) continue
+  const model = node.interaction
+  transition(model, {type:"choose", id:model.controls[0].id, value:1})
+}
+await writeFile("saved.json", exportJSON(doc))
+await writeFile("exercise.html", (await exportHTML(doc,{interactive:true})).html)
+~~~
+
+For batch conversion use npx chat-exportable --format archive --out archives one.json two.html. For an independent text reading use node node_modules/chat-exportable/reader.mjs saved.json. The example operates on the synthetic release sample.

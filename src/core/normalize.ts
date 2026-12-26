@@ -6,7 +6,7 @@ import type { Block, Inline, Message, TableCell, TableRow } from "./types";
 import type { ParsedMessage } from "./adapters/types";
 
 interface Counters {
-  interactions:number;
+  spaces:number; edges:number; interactions:number;
   blocks: number;
   math: number;
   mermaid: number;
@@ -23,7 +23,7 @@ export function normalizeMessages(
       `Message count exceeds the limit of ${LIMITS.maxMessages}.`,
     );
   }
-  const counters: Counters = { interactions:0,blocks: 0, math: 0, mermaid: 0, highlightChars: 0 };
+  const counters: Counters = { spaces:0,edges:0,interactions:0,blocks: 0, math: 0, mermaid: 0, highlightChars: 0 };
   const messages: Message[] = [];
   for (const item of parsed) {
     const blocks = normalizeBlocks(item.blocks, diagnostics, counters, 0);
@@ -135,6 +135,7 @@ function normalizeBlock(
       };
     }
     case "semantic": {
+      if(block.layout&&(depth>24||++counters.spaces>2048||(block.layout.arrow&&++counters.edges>512)))throw new InputLimitError("layout-limit","Too many layout nodes, levels or connectors / 空间结构超限");
       if(block.interaction&&++counters.interactions>32)throw new InputLimitError("interaction-limit","Too many interactions / 交互数量超限");
       const blocks = normalizeBlocks(block.blocks, diagnostics, counters, depth + 1);
       countBlock(counters);

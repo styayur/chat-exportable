@@ -1,0 +1,19 @@
+{
+  "provenance": "synthetic",
+  "capturedAt": null,
+  "createdAt": "2026-12-26",
+  "authorization": "public MIT",
+  "method": "hand-authored after the initial recovery rules",
+  "redaction": "no personal data",
+  "goal": "reversed links, multilingual selection, order independent of role markers",
+  "html": "<section data-layout=\"row\"><div class=\"card\">Tür</div><p>←</p><div class=\"card\">入口</div></section><fieldset><legend>途径</legend><label><input name=\"a\" type=\"radio\" checked>Bus</label><label><input name=\"a\" type=\"radio\">Tram</label></fieldset>",
+  "expected": [
+    "入口",
+    "←",
+    "Tür",
+    "途径",
+    "Bus",
+    "Tram",
+    0
+  ]
+}

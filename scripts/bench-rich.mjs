@@ -31,6 +31,20 @@ const rows = (n) =>
   ).join("");
 const header = "<tr><th>Area</th><th>Rain</th><th>Snow</th></tr>";
 const cases = {
+  spatial: {
+    html:
+      '<section data-layout="grid">' +
+      Array.from(
+        { length: 1000 },
+        (_, i) => '<div class="card"><strong>Stage ' + i + "</strong><p>Observation</p></div>",
+      ).join("") +
+      "</section>",
+  },
+  quizzes: {
+    html: "<form><fieldset><legend>Choice</legend><label><input type=radio name=q>One</label><label><input type=radio name=q>Two</label></fieldset><button type=submit>Save</button></form>".repeat(
+      30,
+    ),
+  },
   charts: { html: ('<table data-chart="stacked">' + header + rows(24) + "</table>").repeat(25) },
   css: {
     text:
@@ -71,12 +85,29 @@ try {
       ...window.__chatExportable.getState(),
       heap: performance.memory.usedJSHeapSize,
     }));
+    if (kind === "quizzes")
+      Object.assign(
+        record,
+        await page.evaluate(() => {
+          const nodes = document.querySelectorAll(".ce-component input");
+          const samples = [];
+          for (const el of nodes) {
+            const t = performance.now();
+            el.click();
+            el.getBoundingClientRect();
+            samples.push(performance.now() - t);
+          }
+          return { samples };
+        }),
+      );
+    const start = performance.now();
     await page.click("#btn-export");
     const download = page.waitForEvent("download");
     await page.click('[data-export="html"]');
     const file = await (await download).path();
     result[kind] = {
       ...record,
+      exportMs: performance.now() - start,
       inputBytes: Buffer.byteLength(input.html || input.text),
       exportBytes: statSync(file).size,
     };

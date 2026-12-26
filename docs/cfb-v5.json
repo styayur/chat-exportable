@@ -1,0 +1,497 @@
+{
+  "version": 5,
+  "provenance": "synthetic",
+  "createdAt": "2026-12-26",
+  "capturedAt": null,
+  "source": "Public MIT fixtures, hand-authored HTML, generated hostile variant, historical models. No personal data.",
+  "browser": "161.0.8219.4",
+  "realClipboard": null,
+  "realDOM": null,
+  "dimensions": {
+    "text": true,
+    "hierarchy": true,
+    "spatial": true,
+    "structural": true,
+    "visual": true,
+    "state": true,
+    "behavioral": true
+  },
+  "rows": [
+    {
+      "area": "text",
+      "id": "card labels",
+      "expected": [
+        "多模态空间观测",
+        "Spatial Cognition",
+        "联合约束优化",
+        "空间查询内核",
+        "V2Wpro World Runtime",
+        "Jielliuq",
+        "Skimmer-Scraper"
+      ],
+      "actual": [
+        "多模态空间观测",
+        "Spatial Cognition",
+        "联合约束优化",
+        "空间查询内核",
+        "V2Wpro World Runtime",
+        "Jielliuq",
+        "Skimmer-Scraper"
+      ],
+      "ok": true
+    },
+    {
+      "area": "hierarchy",
+      "id": "branch owners",
+      "expected": [
+        "grid",
+        "card",
+        "card"
+      ],
+      "actual": [
+        "grid",
+        "card",
+        "card"
+      ],
+      "ok": true
+    },
+    {
+      "area": "structural",
+      "id": "explicit endpoints",
+      "expected": [
+        [
+          "n5",
+          "↓",
+          "n12"
+        ],
+        [
+          "n12",
+          "↓",
+          "n19"
+        ],
+        [
+          "n19",
+          "↓",
+          "n33"
+        ],
+        [
+          "n33",
+          "↓",
+          "n38"
+        ],
+        [
+          "n38",
+          "↓",
+          "n42"
+        ]
+      ],
+      "actual": [
+        [
+          "n5",
+          "↓",
+          "n12"
+        ],
+        [
+          "n12",
+          "↓",
+          "n19"
+        ],
+        [
+          "n19",
+          "↓",
+          "n33"
+        ],
+        [
+          "n33",
+          "↓",
+          "n38"
+        ],
+        [
+          "n38",
+          "↓",
+          "n42"
+        ]
+      ],
+      "ok": true
+    },
+    {
+      "area": "structural",
+      "id": "unknown",
+      "expected": [],
+      "actual": [],
+      "ok": true
+    },
+    {
+      "area": "structural",
+      "id": "ambiguous group",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "area": "structural",
+      "id": "separate synthetic holdout",
+      "expected": [
+        "入口",
+        "←",
+        "Tür",
+        "途径",
+        "Bus",
+        "Tram",
+        0
+      ],
+      "actual": [
+        "入口",
+        "←",
+        "Tür",
+        "途径",
+        "Bus",
+        "Tram",
+        0
+      ],
+      "ok": true
+    },
+    {
+      "area": "state",
+      "id": "initial",
+      "expected": [
+        -1,
+        1
+      ],
+      "actual": [
+        -1,
+        1
+      ],
+      "ok": true
+    },
+    {
+      "area": "structural",
+      "id": "round trip",
+      "expected": [
+        "n1",
+        "n2",
+        "n3",
+        "n4",
+        "n5",
+        "n6",
+        "n7",
+        "n8",
+        "n9",
+        "n10",
+        "n11",
+        "n12",
+        "n13",
+        "n14",
+        "n15",
+        "n16",
+        "n17",
+        "n18",
+        "n19",
+        "n20",
+        "n21",
+        "n22",
+        "n23",
+        "n24",
+        "n25",
+        "n26",
+        "n27",
+        "n28",
+        "n29",
+        "n30",
+        "n31",
+        "n32",
+        "n33",
+        "n34",
+        "n35",
+        "n36",
+        "n37",
+        "n38",
+        "n39",
+        "n40",
+        "n41",
+        "n42",
+        "n43",
+        "n44",
+        "n45",
+        "n46"
+      ],
+      "actual": [
+        "n1",
+        "n2",
+        "n3",
+        "n4",
+        "n5",
+        "n6",
+        "n7",
+        "n8",
+        "n9",
+        "n10",
+        "n11",
+        "n12",
+        "n13",
+        "n14",
+        "n15",
+        "n16",
+        "n17",
+        "n18",
+        "n19",
+        "n20",
+        "n21",
+        "n22",
+        "n23",
+        "n24",
+        "n25",
+        "n26",
+        "n27",
+        "n28",
+        "n29",
+        "n30",
+        "n31",
+        "n32",
+        "n33",
+        "n34",
+        "n35",
+        "n36",
+        "n37",
+        "n38",
+        "n39",
+        "n40",
+        "n41",
+        "n42",
+        "n43",
+        "n44",
+        "n45",
+        "n46"
+      ],
+      "ok": true
+    },
+    {
+      "area": "structural",
+      "id": "legacy 1",
+      "expected": [
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        true
+      ],
+      "ok": true
+    },
+    {
+      "area": "structural",
+      "id": "legacy 2",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ],
+      "ok": true
+    },
+    {
+      "area": "structural",
+      "id": "legacy 3",
+      "expected": [
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        true
+      ],
+      "ok": true
+    },
+    {
+      "area": "structural",
+      "id": "audited reader",
+      "expected": [
+        1,
+        0
+      ],
+      "actual": [
+        1,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "area": "visual",
+      "id": "overflow and emphasis 320",
+      "expected": [
+        true,
+        "3px"
+      ],
+      "actual": [
+        true,
+        "3px"
+      ],
+      "ok": true
+    },
+    {
+      "area": "spatial",
+      "id": "non-intersection 320",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "area": "visual",
+      "id": "overflow and emphasis 390",
+      "expected": [
+        true,
+        "3px"
+      ],
+      "actual": [
+        true,
+        "3px"
+      ],
+      "ok": true
+    },
+    {
+      "area": "spatial",
+      "id": "non-intersection 390",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "area": "visual",
+      "id": "overflow and emphasis 768",
+      "expected": [
+        true,
+        "3px"
+      ],
+      "actual": [
+        true,
+        "3px"
+      ],
+      "ok": true
+    },
+    {
+      "area": "spatial",
+      "id": "non-intersection 768",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "area": "spatial",
+      "id": "parallel 768",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "area": "visual",
+      "id": "overflow and emphasis 1024",
+      "expected": [
+        true,
+        "3px"
+      ],
+      "actual": [
+        true,
+        "3px"
+      ],
+      "ok": true
+    },
+    {
+      "area": "spatial",
+      "id": "non-intersection 1024",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "area": "spatial",
+      "id": "parallel 1024",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "area": "visual",
+      "id": "overflow and emphasis 1440",
+      "expected": [
+        true,
+        "3px"
+      ],
+      "actual": [
+        true,
+        "3px"
+      ],
+      "ok": true
+    },
+    {
+      "area": "spatial",
+      "id": "non-intersection 1440",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "area": "spatial",
+      "id": "parallel 1440",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "area": "behavioral",
+      "id": "required",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "area": "behavioral",
+      "id": "local submit",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "area": "state",
+      "id": "independent choices",
+      "expected": [
+        false,
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        false,
+        true,
+        true,
+        true
+      ],
+      "ok": true
+    },
+    {
+      "area": "behavioral",
+      "id": "reset",
+      "expected": [
+        false,
+        false,
+        true,
+        false
+      ],
+      "actual": [
+        false,
+        false,
+        true,
+        false
+      ],
+      "ok": true
+    },
+    {
+      "area": "behavioral",
+      "id": "no network",
+      "expected": [],
+      "actual": [],
+      "ok": true
+    }
+  ]
+}

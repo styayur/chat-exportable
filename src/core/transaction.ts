@@ -2,7 +2,8 @@ import { DiagnosticsCollector } from "./diagnostics";
 import { identity, nodeEntries, reconcile, restoreIdentity } from "./identity";
 import { attachEvidence, originalEvidence } from "./evidence";
 import { computeStats, deriveTitle, inlineToPlainText } from "./ir";
-import { compile } from "./interaction/runtime";
+import { validateLayout, type Layout } from "./layout";
+import { validateModel, type Component, compile } from "./interaction/runtime";
 import { normalizeMessages } from "./normalize";
 import { parseQuantity } from "./numeric";
 import { sanitizeHref } from "./sanitize";
@@ -20,6 +21,8 @@ export type Operation =
   | { type: "updateHeading"; level: HeadingBlock["level"] }
   | { type: "updateMetric"; label: string; quantity: string }
   | { type: "updateReference"; url: string; name?: string }
+  | { type: "updateLayout"; layout: Layout }
+  | { type: "updateComponent"; component: Component }
   | { type: "updateInteraction"; values: Record<string, number> };
 export type Step = Operation & { id: string; revision: number; origin: "user" | "import" };
 export class EditConflict extends Error {}
@@ -77,7 +80,10 @@ export function applyTransaction(doc: Conversation, step: Step, floor = 0) {
   });
   const selected = clones[entries.indexOf(target)];
   const node = selected.node;
-  const msg = messages.find((m) => m === node || m.blocks.includes(node as Block));
+  const parent = selected.parent?.node;
+  const nested =
+    parent && "type" in parent && parent.type === "semantic" && parent.layout ? parent : undefined;
+  const msg = messages.find((m) => m === node || m.blocks.includes(node as Block)) ?? nested;
   const at = msg?.blocks.indexOf(node as Block) ?? -1;
   const diagnostics = new DiagnosticsCollector();
   // Formula text and its derived widget form a unit. Use draft.parse for
@@ -120,14 +126,21 @@ export function applyTransaction(doc: Conversation, step: Step, floor = 0) {
   }
   const validIndex = (i: number, length: number) => Number.isInteger(i) && i >= 0 && i <= length;
   if (step.type === "insertNode") {
+    const destination =
+      "role" in node ||
+      ("type" in node && node.type === "semantic" && node.layout && !node.layout.arrow)
+        ? node
+        : undefined;
     requireEdit(
-      msg && node === msg && step.message === step.id && validIndex(step.index, msg.blocks.length),
+      step.message === step.id &&
+        validIndex(step.index, destination?.blocks.length ?? -1) &&
+        destination,
     );
     // Treat even JS callers' inserted blocks like external JSON. Bound and validate
     // recursive structure before normalization, including SVG and model shape.
     const payload = JSON.stringify({
       format: "chat-exportable/conversation",
-      schemaVersion: 3,
+      schemaVersion: 4,
       exportedAt: doc.createdAt,
       conversation: {
         irVersion: 1,
@@ -144,7 +157,7 @@ export function applyTransaction(doc: Conversation, step: Step, floor = 0) {
       parseConversationJson(payload).conversation.messages,
       diagnostics,
     );
-    msg.blocks.splice(step.index, 0, ...inserted[0].blocks);
+    destination.blocks.splice(step.index, 0, ...inserted[0].blocks);
   } else if (step.type === "moveNode" || step.type === "deleteNode") {
     requireEdit(msg && at >= 0);
     let end = at + 1;
@@ -249,6 +262,26 @@ export function applyTransaction(doc: Conversation, step: Step, floor = 0) {
         }
         break;
       }
+      case "updateLayout": {
+        requireEdit(
+          node.type === "semantic" && node.layout && !!node.layout.arrow === !!step.layout.arrow,
+        );
+        node.layout = structuredClone(validateLayout(step.layout));
+        node.level = "reconstructed";
+        break;
+      }
+      case "updateComponent": {
+        requireEdit(
+          node.type === "semantic" &&
+            node.interaction?.version === 2 &&
+            step.component.version === 2,
+        );
+        const component = structuredClone(step.component);
+        component.submitted = false;
+        component.evidence = "User edit / 用户修订";
+        node.interaction = validateModel(component);
+        break;
+      }
       case "updateInteraction": {
         requireEdit(node.type === "semantic" && node.interaction);
         for (const [name, value] of Object.entries(step.values)) {
@@ -256,6 +289,7 @@ export function applyTransaction(doc: Conversation, step: Step, floor = 0) {
           requireEdit(c);
           c.value = value;
         }
+        if (node.interaction.version === 2) node.interaction.submitted = false;
         compile(node.interaction)();
         break;
       }

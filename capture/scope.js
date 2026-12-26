@@ -2,8 +2,10 @@
 export function readScope(mode) {
   const turn =
     '[data-message-author-role], [data-role="assistant"], [data-role="user"], user-query, model-response';
-  const selector =
-    mode === "chart"
+  const component = mode === "component";
+  const selector = component
+    ? "form,[role=form],[role=group],section,article,[data-quiz],[data-layout],fieldset"
+    : mode === "chart"
       ? "figure,table,svg,[role=img]"
       : mode === "group"
         ? "[role=group],figure,section"
@@ -16,7 +18,29 @@ export function readScope(mode) {
       ? Array.from(document.querySelectorAll(turn)).filter((el) => !el.parentElement?.closest(turn))
       : [focus?.closest?.(selector)];
   const skip =
-    "script,style,noscript,template,iframe,form,textarea,button,object,embed,[hidden],[inert],[aria-hidden=true],[contenteditable]";
+    "script,style,noscript,template,iframe,textarea,select,object,embed,[hidden],[inert],[aria-hidden=true],[contenteditable]" +
+    (component ? "" : ",form,button");
+  // Never expose source names or identifiers. Only preserve equality locally.
+  const keys = new Map();
+  function key(value) {
+    if (!keys.has(value)) keys.set(value, "ce" + (keys.size + 1));
+    return keys.get(value);
+  }
+  if (
+    component &&
+    (!selection ||
+      selection.isCollapsed ||
+      !regions[0] ||
+      !regions[0].contains(selection.focusNode))
+  )
+    return;
+  if (
+    component &&
+    regions[0].querySelector(
+      "input:not([type=radio],[type=checkbox],[type=range],[type=submit],[type=hidden]),textarea,[contenteditable]",
+    )
+  )
+    return;
   const inFrame = (r) =>
     r.height > 0 &&
     r.width > 0 &&
@@ -31,6 +55,7 @@ export function readScope(mode) {
       " ",
     ),
   );
+  if (component) for (const t of ["fieldset", "legend", "label", "button"]) permitted.add(t);
   function visit(el, depth) {
     if (++count > 5000 || depth > 40 || chars > 64000)
       throw Error("Narrow the selection / 请缩小范围");
@@ -43,7 +68,21 @@ export function readScope(mode) {
     const r = el.getBoundingClientRect();
     if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) return;
     const name = el.localName;
-    if (name === "input" && (!inFrame(r) || !["range", "checkbox"].includes(el.type))) return;
+    if (
+      name === "input" &&
+      (!inFrame(r) ||
+        !(component ? ["range", "checkbox", "radio"] : ["range", "checkbox"]).includes(el.type))
+    )
+      return;
+    if (
+      component &&
+      name === "button" &&
+      (!inFrame(r) ||
+        !el.matches(
+          "button[type=submit],form button:not([type]),[role=tab],[role=radio],[role=checkbox],button[aria-expanded]",
+        ))
+    )
+      return;
     if (name === "svg" && !inFrame(r)) return;
     const svg = el.namespaceURI === "http://www.w3.org/2000/svg";
     if (svg && !permitted.has(name)) return;
@@ -59,6 +98,51 @@ export function readScope(mode) {
       !el.hash
     )
       safe.setAttribute("href", el.href);
+    if (component && !svg) {
+      const role = el.getAttribute("role");
+      if (
+        ["radio", "radiogroup", "checkbox", "group", "tab", "tablist", "tabpanel", "form"].includes(
+          role,
+        )
+      )
+        safe.setAttribute("role", role);
+      if (name === "form") safe.setAttribute("role", "form");
+      if (name === "button" && el.type === "submit") safe.setAttribute("type", "submit");
+      if (["radio", "checkbox"].includes(el.type) && el.name)
+        safe.setAttribute("name", key("name" + el.name));
+      if (el.id) safe.id = key("id" + el.id);
+      for (const k of ["aria-controls", "aria-labelledby", "for"]) {
+        const id = el.getAttribute(k);
+        if (id) safe.setAttribute(k, key("id" + id));
+      }
+      for (const k of [
+        "aria-expanded",
+        "aria-checked",
+        "aria-selected",
+        "aria-required",
+        "aria-disabled",
+      ])
+        if (["true", "false"].includes(el.getAttribute(k)))
+          safe.setAttribute(k, el.getAttribute(k));
+      if (el.required) safe.setAttribute("required", "");
+      if (el.disabled) safe.setAttribute("disabled", "");
+      if (["div", "section", "article", "figure"].includes(name)) {
+        const css = getComputedStyle(el);
+        if (css.display === "grid") {
+          safe.setAttribute("data-layout", "grid");
+          safe.className = "grid-cols-" + Math.min(12, css.gridTemplateColumns.split(/ +/).length);
+        } else if (css.display === "flex")
+          safe.setAttribute(
+            "data-layout",
+            css.flexDirection.startsWith("column") ? "column" : "row",
+          );
+        if (
+          parseFloat(css.borderTopWidth) > 0 ||
+          (parseFloat(css.borderRadius) > 0 && parseFloat(css.paddingLeft) > 0)
+        )
+          safe.setAttribute("data-card", "");
+      }
+    }
     if (name === "input") {
       safe.type = el.type;
       if (el.type === "range") {
@@ -77,7 +161,7 @@ export function readScope(mode) {
     }
     if (
       inFrame(r) &&
-      ["range", "checkbox"].includes(el.type) &&
+      ["range", "checkbox", "radio"].includes(el.type) &&
       /^[\p{L}\d() （）_-]{1,64}$/u.test(el.getAttribute("aria-label") ?? "")
     )
       safe.setAttribute("aria-label", el.getAttribute("aria-label"));

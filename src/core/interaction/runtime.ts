@@ -11,7 +11,28 @@ export interface Control {
   labels?: string[];
   unit?: string;
 }
-export interface Model {
+export interface Question extends Control {
+  prompt: string;
+  kind: "radio" | "multi" | "tabs" | "checkbox";
+  labels: string[];
+  required: boolean;
+  panels?: string[];
+  answer?: { value: number; feedback: string; origin: "user" };
+}
+export interface Component {
+  version: 2;
+  kind: "quiz" | "form" | "radioGroup" | "multiChoice" | "tabs" | "accordion" | "stepper";
+  evidence: string;
+  loss: string;
+  controls: Question[];
+  outputs: [];
+  submitted: boolean;
+  submit?: string;
+  view?: never;
+  samples?: never;
+}
+export type Model = NumericModel | Component;
+export interface NumericModel {
   version: 1;
   evidence: string;
   loss: string;
@@ -19,6 +40,228 @@ export interface Model {
   outputs: { id: string; expr: Expr }[];
   view?: { kind: "cell" | "rect" | "curve" | "bars" | "stacked"; keys: string[] };
   samples?: { at: number | number[]; text: string }[];
+}
+function validateComponent(m: Component) {
+  shape(m, "version kind evidence loss controls outputs submit submitted");
+  check(
+    ["quiz", "form", "radioGroup", "multiChoice", "tabs", "accordion", "stepper"].includes(m.kind),
+  );
+  label(m.evidence);
+  label(m.loss);
+  list(m.controls, 24);
+  list(m.outputs, 0);
+  check(m.controls.length && typeof m.submitted === "boolean");
+  if (m.submit !== undefined) label(m.submit);
+  const ids = new Set<string>();
+  for (const c of m.controls) {
+    shape(c, "id kind min max step initial value labels prompt required panels answer");
+    check(
+      typeof c.id === "string" &&
+        /^[A-Za-z][A-Za-z0-9_]{0,23}$/.test(c.id) &&
+        !(c.id in Object.prototype) &&
+        !ids.has(c.id),
+    );
+    ids.add(c.id);
+    label(c.prompt);
+    list(c.labels, 12);
+    c.labels.forEach(label);
+    check(
+      ["radio", "multi", "tabs", "checkbox"].includes(c.kind) && typeof c.required === "boolean",
+    );
+    check(c.labels.length > 0 && (c.kind !== "checkbox" || c.labels.length === 1));
+    check(
+      c.min === (c.kind === "radio" ? -1 : 0) &&
+        c.step === 1 &&
+        c.max ===
+          (c.kind === "multi"
+            ? 2 ** c.labels.length - 1
+            : c.kind === "checkbox"
+              ? 1
+              : c.labels.length - 1),
+    );
+    valid(c, c.initial);
+    valid(c, c.value);
+    if (c.panels !== undefined) {
+      list(c.panels, 12);
+      check(c.panels.length === c.labels.length && ["tabs", "checkbox"].includes(c.kind));
+      c.panels.forEach(label);
+    }
+    if (c.answer !== undefined) {
+      shape(c.answer, "value feedback origin");
+      check(
+        c.answer.origin === "user" &&
+          (c.kind === "radio" || c.kind === "multi") &&
+          c.answer.value >= 0,
+      );
+      valid(c, c.answer.value);
+      label(c.answer.feedback);
+    }
+  }
+  check(!m.submitted || (m.submit && complete(m)));
+  return () => new Map(m.controls.map((c) => [c.id, c.value]));
+}
+function complete(m: Component) {
+  return m.controls.every(
+    (c) => !c.required || (c.kind === "radio" ? c.value >= 0 : c.value !== 0),
+  );
+}
+export type ComponentEvent =
+  { type: "choose"; id: string; value: number } | { type: "reset" } | { type: "submit" };
+export function transition(m: Component, event: ComponentEvent) {
+  validateComponent(m);
+  switch (event.type) {
+    case "choose": {
+      const c = m.controls.find((c) => c.id === event.id);
+      check(c);
+      valid(c, event.value);
+      c.value = event.value;
+      m.submitted = false;
+      break;
+    }
+    case "submit":
+      check(m.submit && complete(m));
+      m.submitted = true;
+      break;
+    case "reset":
+      for (const c of m.controls) c.value = c.initial;
+      m.submitted = false;
+      break;
+    default:
+      check(false);
+  }
+}
+function selected(c: Question, i: number) {
+  return c.kind === "multi"
+    ? !!(c.value & (1 << i))
+    : c.kind === "checkbox"
+      ? !!c.value
+      : c.value === i;
+}
+function resultText(m: Component, zh: boolean) {
+  if (!m.submitted) return "";
+  const scored = m.controls.filter((c) => c.answer);
+  const label = zh ? "已在本地记录" : "Recorded locally";
+  if (!scored.length) return label;
+  return (
+    label +
+    " · " +
+    (zh ? "用户答案评分 " : "User key ") +
+    scored.filter((c) => c.value === c.answer?.value).length +
+    "/" +
+    scored.length +
+    "\n" +
+    scored
+      .map(
+        (c) => c.prompt + " · " + (c.value === c.answer?.value ? "✓ " : "✗ ") + c.answer?.feedback,
+      )
+      .join("\n")
+  );
+}
+export function componentText(m: Component) {
+  return m.controls
+    .map((c) =>
+      [
+        c.prompt,
+        ...c.labels.map(
+          (s, i) =>
+            (selected(c, i) ? "[x] " : "[ ] ") + s + (c.panels?.[i] ? " — " + c.panels[i] : ""),
+        ),
+      ].join("\n"),
+    )
+    .join("\n\n");
+}
+function mountComponent(root: HTMLElement, m: Component, live: boolean, zh: boolean) {
+  const doc = root.ownerDocument;
+  root.className = "ce-interaction ce-component";
+  root.replaceChildren();
+  const status = doc.createElement("div");
+  status.setAttribute("role", "status");
+  const update: Array<() => void> = [];
+  const refresh = () => {
+    for (const fn of update) fn();
+    status.textContent = resultText(m, zh);
+  };
+  for (const c of m.controls) {
+    const group = doc.createElement("fieldset"),
+      legend = doc.createElement("legend");
+    legend.textContent = c.prompt + (c.required ? " *" : "");
+    group.append(legend);
+    const name = "ce-choice-" + ++groupSequence;
+    c.labels.forEach((s, i) => {
+      const row = doc.createElement(live ? "label" : "div");
+      if (live) {
+        const input = doc.createElement("input");
+        input.type = c.kind === "multi" || c.kind === "checkbox" ? "checkbox" : "radio";
+        input.name = name;
+        if (c.kind === "radio") input.required = c.required;
+        input.addEventListener("change", () => {
+          transition(m, {
+            type: "choose",
+            id: c.id,
+            value:
+              c.kind === "multi"
+                ? c.value ^ (1 << i)
+                : c.kind === "checkbox"
+                  ? Number(input.checked)
+                  : i,
+          });
+          refresh();
+        });
+        update.push(() => {
+          input.checked = selected(c, i);
+        });
+        row.append(input, s);
+      } else row.textContent = (selected(c, i) ? "☑ " : "☐ ") + s;
+      group.append(row);
+    });
+    if (c.panels) {
+      const panel = doc.createElement("div");
+      update.push(() => {
+        panel.textContent =
+          c.kind === "checkbox" && !c.value
+            ? ""
+            : (c.panels?.[c.kind === "checkbox" ? 0 : c.value] ?? "");
+      });
+      group.append(panel);
+    }
+    root.append(group);
+  }
+  if (live) {
+    const actions = doc.createElement("div");
+    const action = (text: string, fn: () => void) => {
+      const button = doc.createElement("button");
+      button.type = "button";
+      button.textContent = text;
+      button.addEventListener("click", fn);
+      actions.append(button);
+    };
+    if (m.submit)
+      action(m.submit + (zh ? "（仅本地）" : " (local only)"), () => {
+        if (!complete(m)) {
+          status.textContent = zh ? "请完成带 * 的必答题" : "Complete all required (*) questions";
+          return;
+        }
+        transition(m, { type: "submit" });
+        refresh();
+      });
+    action(zh ? "重置" : "Reset", () => {
+      transition(m, { type: "reset" });
+      refresh();
+    });
+    root.append(actions);
+  }
+  const note = doc.createElement("small");
+  const missing = m.controls.some((c) => !c.answer && ["radio", "multi"].includes(c.kind));
+  note.textContent = [
+    !live ? (zh ? "静态快照" : "Static snapshot") : "",
+    missing ? (zh ? "无答案的题目无法评分" : "Scoring unavailable without a key") : "",
+    m.controls.some((c) => c.answer) ? (zh ? "答案由用户补充" : "User-supplied answers") : "",
+    m.loss.includes(" / ") ? m.loss.split(" / ")[zh ? 0 : 1] : m.loss,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  root.append(status, note);
+  refresh();
 }
 function check(ok: unknown): asserts ok {
   if (!ok) throw Error("Invalid interaction / 交互描述无效");
@@ -47,6 +290,7 @@ const functions = new Map<string, (...args: number[]) => number>([
   ["if", (a, b, c) => (a ? b : c)],
 ]);
 export function grade(m: Model) {
+  if (m.version === 2) return m.controls.every((c) => c.panels) ? "I3" : "I1";
   return m.samples ? "I2" : m.outputs.length ? "I3" : "I1";
 }
 function shape(item: object, keys: string) {
@@ -71,6 +315,7 @@ function valid(c: Control, x: number) {
 }
 // Resolve references once. An output may refer to later declarations.
 export function compile(m: Model) {
+  if (m.version === 2) return validateComponent(m);
   shape(m, "version evidence loss controls outputs view samples");
   check(m.version === 1);
   label(m.evidence);
@@ -220,6 +465,8 @@ function describe(m: Model, values: Map<string, number>) {
   return parts.join(" · ");
 }
 export function snapshot(m: Model) {
+  if (m.version === 2)
+    return [componentText(m), resultText(m, false), m.loss].filter(Boolean).join("\n");
   try {
     return grade(m) + " · " + describe(m, compile(m)());
   } catch (e) {
@@ -351,6 +598,7 @@ export function mount(root: HTMLElement, m: Model, live: boolean, zh: boolean) {
     doc = root.ownerDocument;
   const make = <T extends keyof HTMLElementTagNameMap>(tag: T) => doc.createElement(tag);
   root.replaceChildren();
+  if (m.version === 2) return mountComponent(root, m, live, zh);
   root.className = "ce-interaction";
   const caption = make("small"),
     status = make("div"),

@@ -1,6 +1,6 @@
 {
   "name": "chat-exportable",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "type": "module",
   "description": "Local-first web renderer and exporter for AI conversations — paste, read, export.",
@@ -40,11 +40,14 @@
     "cfb:v2": "node --import tsx scripts/cfb2.mjs",
     "bench:interaction": "node scripts/bench-interaction.mjs",
     "test:sampler": "node scripts/sampler-check.mjs",
+    "bench:revision": "node scripts/bench-revision.mjs",
     "bench:gate": "node scripts/bench-gate.mjs",
     "cfb:v3": "node --import tsx scripts/cfb3.mjs",
     "build:sdk": "node scripts/build-katex-inline.mjs && node scripts/build-sdk.mjs",
     "test:sdk": "node scripts/check-sdk.mjs",
     "check:evidence": "node scripts/check-evidence.mjs",
+    "cfb:v5": "node scripts/cfb5.mjs",
+    "test:package": "node scripts/package-consumer.mjs",
     "cfb:v4": "node --import tsx scripts/cfb4.mjs",
     "bench:editor": "node scripts/bench-editor.mjs"
   },

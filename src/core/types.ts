@@ -187,7 +187,7 @@ export interface MermaidBlock {
 
 export const semanticKinds = [
   "metric", "grid", "comparison", "reference", "figure", "diagram",
-  "chart", "bar", "stacked", "layers", "timeline", "columns", "snapshot", "details",
+  "chart", "bar", "stacked", "layers", "timeline", "columns", "snapshot", "details", "layout",
 ] as const;
 
 export interface SemanticBlock {
@@ -198,6 +198,7 @@ export interface SemanticBlock {
   source: string;
   missing?: string;
   blocks: Block[];
+  layout?: import("./layout").Layout;
   geometry?: string;
   interaction?: import("./interaction/runtime").Model;
 }

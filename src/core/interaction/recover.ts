@@ -1,7 +1,7 @@
 import { inlineToPlainText } from "../ir";
 import type { Block, SemanticBlock } from "../types";
 import type { DiagnosticsCollector } from "../diagnostics";
-import { compile, grade, validateModel, type Model, type Control, type Expr } from "./runtime";
+import { compile, grade, validateModel, type NumericModel,type Model, type Control, type Expr } from "./runtime";
 
 function expression(source: string): Expr {
   const tokens =
@@ -89,7 +89,7 @@ const declaration = new RegExp(
     num +
     ")(?:\\s+([^\\s]{1,12}))?$",
 );
-export function formulas(text: string): Model {
+export function formulas(text: string): NumericModel {
   if (text.length > 2048) throw Error("formula length");
   const m: Model = {
     version: 1,

@@ -1,3 +1,5 @@
+import { recoverSpace } from "../layout";
+import { recoverControls } from "../interaction/controls";
 import { validateModel } from "../interaction/runtime";
 import type { DiagnosticsCollector } from "../diagnostics";
 import { group, chartRows } from "../recovery";
@@ -31,13 +33,14 @@ export interface HtmlConvertState {
   tableCells: number;
   svgWarned: boolean;
   mediaWarned: boolean;
+  consumed:Set<Element>;
 }
 
 export function createHtmlState(
   diagnostics: DiagnosticsCollector,
   doc: Document,
 ): HtmlConvertState {
-  return { diagnostics, doc, tableCells: 0, svgWarned: false, mediaWarned: false };
+  return { diagnostics, doc, tableCells: 0, svgWarned: false, mediaWarned: false, consumed:new Set() };
 }
 
 export function parseHtmlDocument(html: string): Document {
@@ -166,7 +169,7 @@ function shouldSkipElement(el: Element, state: HtmlConvertState): boolean {
     }
     return true;
   }
-  if (SKIP_TAGS.has(tag)) return true;
+  if (state.consumed.has(el)||SKIP_TAGS.has(tag)) return true;
   if (hasHiddenMarker(el)) return true;
   return false;
 }
@@ -615,6 +618,21 @@ function flowFromChildren(parent: Node, state: HtmlConvertState, depth: number):
       continue;
     }
 
+    if(state.consumed.has(el))continue;
+    if(el.matches("form,fieldset,[data-quiz],[data-question],[role=form],[role=radiogroup],[role=group],[role=tablist],button[aria-expanded][aria-controls]")||
+      (["div","section","article"].includes(tag)&&el.querySelector(":scope > label > input[type=radio],:scope > input[type=radio],:scope > [role=radio]"))){
+      const widget=recoverControls(el,state.diagnostics,state.consumed);
+      if(widget){
+        flush();
+        if(!el.matches("[role=tablist],button"))out.push(...flowFromChildren(el,state,depth+1))
+        out.push(widget);continue
+      }
+      if(el.matches("[role=tablist],button")&&!hasHiddenMarker(el)){
+        flush();out.push(...flowFromChildren(el,state,depth+1));continue
+      }
+    }
+    if (tag==="input"&&el.getAttribute("type")==="radio"&&!hasHiddenMarker(el))
+      state.diagnostics.warn("component-incomplete","无法确定单选组 / Unknown radio group");
     const mermaidSource = el.getAttribute("data-mermaid-source")?.trim();
     if (mermaidSource && tag === "svg" && !hasHiddenMarker(el)) {
       flush();
@@ -822,6 +840,8 @@ function flowFromChildren(parent: Node, state: HtmlConvertState, depth: number):
     buffer.push(...inlineFromElement(el, state, depth + 1));
   }
   flush();
+  const container=parent.nodeType===1?parent as Element:null
+  if(container?.matches("body,div,section,aside,main,article,figure,form,fieldset,[data-layout],[role=group]"))return recoverSpace(container,out,state.diagnostics)
   return out;
 }
 

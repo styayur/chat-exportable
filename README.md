@@ -9,7 +9,13 @@ A local-first web renderer and exporter for AI conversations. Copy an AI answer 
 - No ChatGPT private endpoints are called. Pasted content is treated as untrusted input.
 - Portable exports: self-contained offline HTML, standard Markdown, structured JSON, and print-to-PDF.
 
-## v0.8.0 · Universality
+## v0.9.0 · Consonance
+
+Open the [synthetic layout and quiz](tests/fixtures/consonance.html) with the file picker. Explicit arrows stay connected to their adjacent cards. Select answers, record them locally and reset. Use **Edit → Edit components** to change labels, layout or an answer key. A missing key leaves grading unavailable. Save JSON to resume editing, or choose Interactive HTML to work offline.
+
+[Format and limits](docs/consonance.md) · [CFB v5](docs/cfb-v5.md) · [Release notes](docs/releases/v0.9.0.md)
+
+### v0.8.0 · Universality
 
 Long documents open in a paged working copy. Choose Edit all for the whole source. Preview and export always use the entire document. Plain headings and paragraphs can update locally. Complex syntax uses a complete reparse. Keep rich block IDs when editing and check conflicts against Raw. Use JSON to retain node identity and interaction state.
 
@@ -102,6 +108,7 @@ Other scripts:
 | `v0.3.0` | Dialogue | Multi-turn roles, TOC, full-text search, collapse/copy messages, local sessions, JSON import/export, adapter interface |
 | `v0.4.0` | Portability | Self-contained offline HTML, Markdown/JSON/PDF exports, print styles, PWA offline, cross-browser tests, benchmarks, release verification and online acceptance |
 | `v0.7.0` | Empiria | Editing, source evidence, metric groups and CFB v3 |
+| `v0.9.0` | Consonance | Nested layouts, local quizzes, component editing and CFB v5 |
 | `v0.8.0` | Universality | Stable IDs, transactions, local preview, SDK, CLI and CFB v4 |
 | `v0.6.0` | Reanimation | Sidebar, formula reconstruction, offline replay and CFB v2 |
 | `v0.5.0` | Veracity | Semantic recovery, math normalization, inspector, tiered offline support and CFB v1 |

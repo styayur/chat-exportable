@@ -48,7 +48,12 @@ export function createDraft(original: Conversation) {
   }
   const protectedBlocks = new Map<string, SemanticBlock>();
   const legacy = new Map<string, SemanticBlock>();
-  const converted = !!raw.html || original.source.format === "conversation-json";
+  const converted =
+    !!raw.html ||
+    original.source.format === "conversation-json" ||
+    original.messages.some((m) =>
+      m.blocks.some((b) => b.type === "semantic" && (b.layout || b.interaction?.version === 2)),
+    );
   originalEvidence(original);
   const ids = new Map<object, string>();
   for (const e of nodeEntries(original)) if (!ids.has(e.node)) ids.set(e.node, e.id);
@@ -61,7 +66,16 @@ export function createDraft(original: Conversation) {
     protectedBlocks.set(key, block);
     // Only expose editable child content. State, geometry and provenance stay
     // outside the source text. No executable or arbitrary JSON payload here.
-    return fence("ce-node", (key + "\n" + blocksToMarkdown(block.blocks)).trimEnd());
+    return fence(
+      "ce-node",
+      (
+        key +
+        "\n" +
+        (block.layout || block.interaction?.version === 2
+          ? blocksToMarkdown([block])
+          : blocksToMarkdown(block.blocks))
+      ).trimEnd(),
+    );
   }
   const initial = converted
     ? original.messages
@@ -142,7 +156,16 @@ export function createDraft(original: Conversation) {
             );
           const copy = structuredClone(template);
           const content = b.code.slice(key.length + 1);
-          if (!old && content !== blocksToMarkdown(template.blocks).trimEnd()) {
+          const structured = template.layout || template.interaction?.version === 2;
+          if (
+            !old &&
+            content !== blocksToMarkdown(structured ? [template] : template.blocks).trimEnd()
+          ) {
+            if (structured)
+              throw new InputLimitError(
+                "component-edit",
+                "Use the component editor / 请使用组件编辑器修改此区块",
+              );
             // An opaque model cannot be rebound to changed child evidence.
             conflict = true;
             if (!content) {
@@ -259,11 +282,13 @@ export function createDraft(original: Conversation) {
         const signature = (m: typeof model) =>
           JSON.stringify({
             ...m,
+            submitted: undefined,
             loss: m.loss.replace(/^Edited \/ 用户修改 · /, ""),
             controls: m.controls.map((c) => ({ ...c, value: c.initial })),
           });
         if (prior && signature(model) === signature(prior)) {
           model.loss = prior.loss;
+          if (model.version === 2 && prior.version === 2) model.submitted = prior.submitted;
           model.controls.forEach((c, i) => {
             c.value = prior.controls[i].value;
           });
