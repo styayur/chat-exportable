@@ -1,4 +1,11 @@
-import { reconstruct, tiers, recoveryLog, type Options } from "../core/reconstruction";
+import {
+  regionSource,
+  rememberRegion,
+  reconstruct,
+  tiers,
+  recoveryLog,
+  type Options,
+} from "../core/reconstruction";
 import { inlineToPlainText, computeStats } from "../core/ir";
 import { DiagnosticsCollector } from "../core/diagnostics";
 import { normalizeMessages } from "../core/normalize";
@@ -103,13 +110,31 @@ export function review(
       choices.append(node("option", c.algorithm + " · " + Math.round(c.confidence * 100) + "%"));
     const preview = node("pre");
     preview.tabIndex = 0;
+    const diff = node("p");
+    diff.setAttribute("aria-live", "polite");
     const update = () => {
       const candidate = r.candidates[choices.selectedIndex];
+      diff.textContent = candidate
+        ? [
+            t("原文行", "Source lines") + " " + row.text.split("\n").length,
+            t("候选行", "Proposed rows") + " " + candidate.shape.rows.length,
+            t("列", "Columns") + " " + candidate.shape.columns,
+            t("显式连接", "Explicit links") + " " + candidate.shape.edges.length,
+            !candidate.algorithm.startsWith("tiers-") &&
+            candidate === r.selected &&
+            r.truth.layout === "VERIFIED"
+              ? t("仅核对分隔、缩进或箭头", "Only delimiters, indentation or arrows checked")
+              : t("推断，需核对", "Inferred, check against source"),
+          ].join(" · ")
+        : t("未恢复", "Unresolved");
       preview.textContent =
         candidate?.shape.rows.map((line) => line.join(" │ ")).join("\n") ??
         t("缺少证据，保留原文", "Insufficient evidence. Original preserved.");
     };
-    choices.onchange = update;
+    choices.onchange = () => {
+      verify.checked = false;
+      update();
+    };
     update();
     const verify = node("input");
     verify.type = "checkbox";
@@ -118,11 +143,17 @@ export function review(
     const detail = node("p", r.findings.map((f) => f.type + " · " + f.evidence).join("\n"));
     const status = node("p");
     status.setAttribute("role", "status");
-    status.textContent =
-      t("内容 / 布局 / 行为", "Content / layout / behavior") +
-      " · " +
-      Object.values(r.truth).join(" / ");
+    const imported = doc.source.format === "conversation-json";
+    status.textContent = imported
+      ? t("导入记录，源声明未经核实", "Imported record, source claims unverified")
+      : t(
+          "默认候选 · 解析文本 / 布局 / 行为",
+          "Default proposal · parsed text / layout / behavior",
+        ) +
+        " · " +
+        Object.values(r.truth).join(" / ");
     const before = doc.messages[row.message].blocks.slice(row.index, row.index + row.length);
+    const snapshot = row.current ? regionSource(before[0]) : before;
     function change(raw: boolean) {
       try {
         const selected = r.candidates[choices.selectedIndex];
@@ -141,28 +172,22 @@ export function review(
           );
           return;
         }
-        const next: Block = chosen?.block ?? {
-          type: "paragraph",
-          children: row.text
-            .split("\n")
-            .flatMap((value, i) => [
-              ...(i ? [{ type: "break" as const }] : []),
-              { type: "text" as const, value },
-            ]),
-        };
-        if (chosen && row.length > 1) {
+        if (!snapshot) throw Error();
+        const next = chosen?.block;
+        if (next) rememberRegion(next, snapshot);
+        if (next && snapshot.length > 1) {
           let i = 0;
           const restore = (b: Block): Block => {
-            if (b.type === "paragraph") return before[i++];
+            if (b.type === "paragraph") return snapshot[i++];
             if (b.type === "semantic") b.blocks = b.blocks.map(restore);
             return b;
           };
           restore(next);
-          if (i !== row.length) throw Error();
+          if (i !== snapshot.length) throw Error();
         }
         const m = doc.messages[row.message],
           blocks = m.blocks.slice();
-        blocks.splice(row.index, row.length, next);
+        blocks.splice(row.index, row.length, ...(next ? [next] : snapshot));
         const diagnostics = new DiagnosticsCollector();
         const normalized = normalizeMessages(
           doc.messages.map((msg, i) => (i === row.message ? { ...m, blocks } : msg)),
@@ -170,12 +195,13 @@ export function review(
         );
         const messages = doc.messages.slice();
         messages[row.message] = { ...m, blocks: normalized[row.message].blocks };
+        diagnostics.merge(doc.diagnostics);
         diagnostics.info("adaptive-edited", "Manual review / 已人工复核");
         const changed = {
           ...doc,
           messages,
           stats: computeStats(messages),
-          diagnostics: [...doc.diagnostics, ...diagnostics.list()],
+          diagnostics: diagnostics.list(),
         };
         reconcile(doc, changed);
         attachEvidence(changed, originalEvidence(doc));
@@ -185,9 +211,9 @@ export function review(
       }
     }
     actions.append(button(t("定位", "Locate"), () => locate(row.message, row.index)));
-    if (row.current && doc.source.format !== "conversation-json")
+    if (row.current && !imported && snapshot)
       actions.append(button(t("使用原文", "Use original"), () => change(true)));
-    if (r.candidates.length && doc.source.format !== "conversation-json")
+    if (r.candidates.length && !imported && snapshot)
       actions.append(button(t("重新恢复", "Reconstruct"), () => change(false)));
     panel.replaceChildren(
       detail,
@@ -197,7 +223,9 @@ export function review(
       node("strong", t("候选", "Proposal")),
     );
     if (r.candidates.length) panel.append(choices);
-    panel.append(preview);
+    panel.append(diff, preview);
+    if (!snapshot && !imported)
+      panel.append(node("p", t("没有可还原的原始段落", "Original blocks unavailable")));
     if (r.candidates.some((c) => c.algorithm.startsWith("tiers-"))) panel.append(label);
     panel.append(actions);
   }

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.10.0-rc.1 — Consolidation
+
+- 捕获摘要、整批中断回滚、原始段落还原与连续撤销。静态读数仅在主动选择后试算。
+- Mobile workspace, recovery comparison, explicit hypothesis trials, read-only imported claims, two frozen synthetic panels and deployment by verified digest.
+- [帮助 / Help](docs/convergence.md) · [Release](docs/releases/v0.10.0-rc.1.md)
+
 ## v0.10.0-beta.1 — Adaptation
 
 独立分支预发行。稳定站点继续使用 v0.9.1。参见 [v0.10.0-beta.1](docs/releases/v0.10.0-beta.1.md) · [CFB v7](docs/cfb-v7.md)

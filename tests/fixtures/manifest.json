@@ -1,5 +1,9 @@
 {
   "note": "所有夹具均为人工构造的合成样本（synthetic），依据公开可见的 ChatGPT 导出/复制 DOM 结构特征编写，不是从真实 ChatGPT 会话中捕获的剪贴板内容。manifest 中 capturedAt 为 null 明确表示未捕获真实样本。",
+  "evaluationPanels": [
+    {"path":"tests/cfb/freeze-inputs.json","reference":"tests/cfb/freeze-truth.json","provenance":"synthetic","capturedAt":null},
+    {"path":"tests/cfb/confirm-inputs.json","reference":"tests/cfb/confirm-truth.json","provenance":"synthetic","capturedAt":null}
+  ],
   "fixtures": [
     {
       "id": "fidelity",

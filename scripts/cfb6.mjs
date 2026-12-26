@@ -53,7 +53,14 @@ try {
     )
       throw Error("Missing provenance, scope or consent");
     const expected = sample.expected;
-    const doc = sdk.parse({ html: privateMode ? read(sample.path) : sample.html, text: "" });
+    const input = { html: privateMode ? read(sample.path) : sample.html, text: "" };
+    const observed = sdk.parse(input);
+    if (expected.hypothesis) {
+      const controlsOnly = sdk.nodeEntries(observed).flatMap(e => e.node.interaction ?? []);
+      if (!controlsOnly.length || controlsOnly.some(m => m.hypothesis || m.outputs.length))
+        throw Error("Undeclared function on default import");
+    }
+    const doc = expected.hypothesis ? sdk.parse(input, {productTrial:true}) : observed;
     const nodes = sdk
       .nodeEntries(doc)
       .filter((e) => e.kind.startsWith("semantic:"))

@@ -3,7 +3,7 @@ import { editComponents } from "./components";
 import { identity, restoreIdentity } from "../core/identity";
 import type { Patch } from "../core/incremental";
 import { corrections } from "./corrections";
-import { analyze, sections, originalEvidence, attachEvidence } from "../core/evidence";
+import { analyze, sections, originalEvidence, attachEvidence, capturedInput, captureSHA256 } from "../core/evidence";
 import { createDraft, type DraftMode } from "../core/draft";
 import { buildConversation } from "../core/conversation";
 import { DiagnosticsCollector } from "../core/diagnostics";
@@ -179,7 +179,14 @@ export function initApp(): void {
   let locale: Locale = detectLocale();
   let strings: UiStrings = getUiStrings(locale);
   let conversation: Conversation | null = null;
-  let recoveryUndo: {before:Conversation;after:Conversation}|undefined;
+  const recoveryUndo: {before:Conversation;after:Conversation}[] = [];
+  const viewport = window.visualViewport;
+  function fitViewport() {
+    if (!viewport || viewport.scale !== 1) return;
+    document.documentElement.style.setProperty("--visible-height", viewport.height+"px");
+  }
+  viewport?.addEventListener("resize",fitViewport);
+  fitViewport();
   let parseTimings: ParseTimings | null = null;
   let renderTimings: RenderTimings | null = null;
   let renderIssues = new DiagnosticsCollector();
@@ -708,6 +715,7 @@ export function initApp(): void {
     setText(dom.guidePrivacyTitle, strings.guidePrivacyTitle);
     renderList(dom.guidePrivacy, strings.guidePrivacy, "li");
     setText(dom.diagnosticsEmpty, strings.diagNotAvailable);
+    setText(el("trial-label"),locale==="zh"?"下次导入时试算乘积假设（仅初值吻合，原函数未知）":"Try product hypotheses on next import (initial values only, original function unknown)");
     setText(el("auto-label"),locale==="zh"?"自动重建异常段落（下次导入）":"Auto-reconstruct damaged paragraphs on import");
     setText(dom.diagParseTitle, strings.diagParseIssues);
     setText(dom.diagRenderTitle, strings.diagRenderIssues);
@@ -846,7 +854,18 @@ export function initApp(): void {
 
   function updateRawPane(): void {
     if (!conversation) return;
-    const raw = original?.source.raw ?? conversation.source.raw;
+    const source = original ?? conversation;
+    const raw = capturedInput(source) ?? source.source.raw;
+    const digest = el("raw-digest");
+    digest.textContent = "";
+    if (currentView === "raw") {
+      void captureSHA256(source).then(value=>{
+        if ((original ?? conversation) !== source) return;
+        digest.textContent = value ? "SHA-256 · "+value : (locale==="zh"?"本地记录缺少原始档案":"Original capture unavailable in local record");
+      }).catch(()=>{
+        if ((original ?? conversation) === source) digest.textContent = locale==="zh"?"无法校验 SHA-256":"SHA-256 unavailable";
+      });
+    }
     setText(dom.rawText, raw.text.trim() ? raw.text : strings.rawTextEmpty);
     setText(dom.rawHtml, raw.html.trim() ? raw.html : strings.rawHtmlEmpty);
     applyRawTab(rawTab);
@@ -906,6 +925,7 @@ export function initApp(): void {
     dom.tabRaw.tabIndex = view === "raw" ? 0 : -1;
     dom.docHead.hidden = false;
     if (rendered) refreshTocText();
+    if (view === "raw") updateRawPane();
     if (leaving) requestAnimationFrame(() => window.scrollTo(0, readingY));
     if (editing || view === "raw") window.scrollTo(0, 0);
     if (editing) status();
@@ -1054,6 +1074,7 @@ export function initApp(): void {
     try {
       result = buildConversation(raw, {
         recoverLayout: el<HTMLInputElement>("recover-layout").checked,
+        productTrial:el<HTMLInputElement>("product-trial").checked,
         reconstruction:el<HTMLInputElement>("auto-recovery").checked?{}:false,
       });
       if (el<HTMLInputElement>("clean-tracking").checked) {
@@ -1084,12 +1105,13 @@ export function initApp(): void {
       return false;
     }
     clearEmptyError();
+    el<HTMLInputElement>("product-trial").checked=false;
     await setConversation(result);
     return true;
   }
 
   async function setConversation(result: ParseResult): Promise<void> {
-    recoveryUndo=undefined;
+    recoveryUndo.length=0;
     resetEditor(result.conversation);
     conversation = result.conversation;
     parseTimings = result.timings;
@@ -1151,7 +1173,7 @@ export function initApp(): void {
   }
 
   function clearConversation(): void {
-    recoveryUndo=undefined;
+    recoveryUndo.length=0;
     el("adaptive-review").replaceChildren();
     renderSeq += 1;
     closeSearch();
@@ -1168,6 +1190,7 @@ export function initApp(): void {
     dom.article.replaceChildren();
     dom.rawText.textContent = "";
     dom.rawHtml.textContent = "";
+    el("raw-digest").textContent = "";
     dom.tocList.replaceChildren();
     sidebar.hidden = true;
     headings = [];
@@ -1199,7 +1222,7 @@ export function initApp(): void {
     headings: HTMLElement[] = [],
     active: Element | null = null;
   function trackSection() {
-    if (sidebar.hidden || !headings.length || currentView !== "rendered") return;
+    if ((sidebar.hidden && !dom.tocDialog.open) || !headings.length || currentView !== "rendered") return;
     let lo = 0,
       hi = headings.length;
     while (lo < hi) {
@@ -1207,7 +1230,9 @@ export function initApp(): void {
       if (headings[mid].getBoundingClientRect().top <= 120) lo = mid + 1;
       else hi = mid;
     }
-    const link = dom.tocList.children[Math.max(0, lo - 1)]?.querySelector(".toc-link");
+    let at = Math.max(0,lo-1);
+    while(at>0 && dom.tocList.children[at]?.hasAttribute("hidden")) at--;
+    const link = dom.tocList.children[at]?.querySelector(".toc-link");
     if (!link || active === link) return;
     active?.removeAttribute("aria-current");
     active = link;
@@ -1282,6 +1307,7 @@ export function initApp(): void {
           if (!folded.delete(heading.id)) folded.add(heading.id);
           toggle.setAttribute("aria-expanded", String(!folded.has(heading.id)));
           refreshBranches();
+          trackSection();
         };
         row.append(toggle);
       }
@@ -1320,7 +1346,8 @@ export function initApp(): void {
     }
     if (!dom.tocDialog.open) dom.tocDialog.showModal();
     syncSidebar();
-    const first = dom.tocList.querySelector<HTMLButtonElement>(".toc-link");
+    trackSection();
+    const first = dom.tocList.querySelector<HTMLButtonElement>('.toc-row:not([hidden]) .toc-link[aria-current], .toc-row:not([hidden]) .toc-link:focus') ?? dom.tocList.querySelector<HTMLButtonElement>(".toc-link");
     first?.focus();
   }
 
@@ -1504,7 +1531,11 @@ export function initApp(): void {
           showToast(locale==="zh"?"请先保存编辑":"Save your edits first")
           return
         }
-        recoveryUndo=revert?undefined:{before:conv,after:next}
+        if (revert) recoveryUndo.pop();
+        else {
+          recoveryUndo.push({before:conv,after:next});
+          if (recoveryUndo.length>32) recoveryUndo.shift();
+        }
         resetEditor(next)
         conversation=next
         updateRawPane()
@@ -1512,7 +1543,8 @@ export function initApp(): void {
         switchView("rendered")
         void renderCurrent()
       }
-      const prior=recoveryUndo?.after===conv?recoveryUndo.before:undefined
+      const entry=recoveryUndo.at(-1);
+      const prior=entry?.after===conv?entry.before:undefined;
       review(el("adaptive-review"),conv,locale==="zh",change,(message,index)=>{
         dom.infoDialog.close()
         switchView("rendered")
@@ -2137,7 +2169,8 @@ export function initApp(): void {
   });
   dom.btnCopyRaw.addEventListener("click", async () => {
     if (!conversation) return;
-    const value = (original ?? conversation).source.raw[rawTab];
+    const source = original ?? conversation;
+    const value = (capturedInput(source) ?? source.source.raw)[rawTab];
     if (!value.trim()) {
       showToast(strings.toastEmptyPaste);
       return;

@@ -1,0 +1,90 @@
+{
+  "fixed": {
+    "n": 105,
+    "tp": 40,
+    "tn": 60,
+    "fp": 0,
+    "fn": 5,
+    "recoverable": 15,
+    "correct": 5,
+    "wrong": 0,
+    "abstain": 35,
+    "missed": 5,
+    "limited": 10,
+    "misses": {
+      "long-grid": 5
+    },
+    "accuracy": 0.9523809523809523,
+    "recall": 0.8888888888888888,
+    "correctRate": 0.3333333333333333,
+    "wrongRate": 0,
+    "falseTriggerRate": 0,
+    "abstentionRate": 0.875
+  },
+  "withoutGraph": {
+    "n": 105,
+    "tp": 40,
+    "tn": 60,
+    "fp": 0,
+    "fn": 5,
+    "recoverable": 15,
+    "correct": 10,
+    "wrong": 0,
+    "abstain": 30,
+    "missed": 5,
+    "limited": 10,
+    "misses": {
+      "long-grid": 5
+    },
+    "accuracy": 0.9523809523809523,
+    "recall": 0.8888888888888888,
+    "correctRate": 0.6666666666666666,
+    "wrongRate": 0,
+    "falseTriggerRate": 0,
+    "abstentionRate": 0.75
+  },
+  "withoutTree": {
+    "n": 105,
+    "tp": 40,
+    "tn": 60,
+    "fp": 0,
+    "fn": 5,
+    "recoverable": 15,
+    "correct": 10,
+    "wrong": 0,
+    "abstain": 30,
+    "missed": 5,
+    "limited": 10,
+    "misses": {
+      "long-grid": 5
+    },
+    "accuracy": 0.9523809523809523,
+    "recall": 0.8888888888888888,
+    "correctRate": 0.6666666666666666,
+    "wrongRate": 0,
+    "falseTriggerRate": 0,
+    "abstentionRate": 0.75
+  },
+  "adaptive": {
+    "n": 105,
+    "tp": 40,
+    "tn": 60,
+    "fp": 0,
+    "fn": 5,
+    "recoverable": 15,
+    "correct": 15,
+    "wrong": 0,
+    "abstain": 25,
+    "missed": 5,
+    "limited": 10,
+    "misses": {
+      "long-grid": 5
+    },
+    "accuracy": 0.9523809523809523,
+    "recall": 0.8888888888888888,
+    "correctRate": 1,
+    "wrongRate": 0,
+    "falseTriggerRate": 0,
+    "abstentionRate": 0.625
+  }
+}

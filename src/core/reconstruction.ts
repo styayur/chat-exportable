@@ -318,6 +318,7 @@ export function reconstruct(original: string, opts: Options = {}): Reconstructio
   }
   const f = features(original);
   if (f.lines.length > 96 || f.lines.some((s) => s.length > 512)) {
+    result.findings = detectLoss(original);
     trace.push("limit");
     return result;
   }
@@ -463,6 +464,7 @@ export function reconstruct(original: string, opts: Options = {}): Reconstructio
     trace.push(stop());
     return result;
   }
+  if (trace.some((step) => step.endsWith(":failed"))) return result;
   candidates.sort((a, b) => b.score - a.score);
   const best = candidates[0];
   if (best && best.score >= 0.8 && best.confidence >= Math.max(0.75, opts.threshold ?? 0.9)) {
@@ -474,6 +476,17 @@ export function reconstruct(original: string, opts: Options = {}): Reconstructio
   }
   trace.push(result.selected?.algorithm ?? "original");
   return result;
+}
+// Layout objects survive normalization. Source blocks never travel in the export.
+const snapshots = new WeakMap<Layout, Block[]>();
+export function rememberRegion(block: SemanticBlock, source: Block[]) {
+  if (block.layout) snapshots.set(block.layout, structuredClone(source));
+}
+export function regionSource(block: Block) {
+  if (block.type === "semantic" && block.layout) {
+    const source = snapshots.get(block.layout);
+    if (source) return structuredClone(source);
+  }
 }
 export function reconstructBlocks(
   blocks: Block[],
@@ -487,9 +500,13 @@ export function reconstructBlocks(
     count = 0;
   for (let i = 0; i < blocks.length; i++) {
     const b = blocks[i];
+    if (b.type === "paragraph" && b.children.length > 256) {
+      diagnostics.info("reconstruction-limit", "Region too long / 段落过长");
+      output.push(b);
+      continue;
+    }
     if (
       b.type !== "paragraph" ||
-      b.children.length > 256 ||
       !b.children.every((c) => c.type === "text" || c.type === "break" || c.type === "strong")
     ) {
       output.push(b);
@@ -508,6 +525,8 @@ export function reconstructBlocks(
     }
     const original = run.length ? run.join("\n") : text;
     if (!/[\n\\[]/.test(original) || original.length > 8192) {
+      if (original.length > 8192 && original.includes("\n"))
+        diagnostics.info("reconstruction-limit", "Region too long / 段落过长");
       output.push(b);
       continue;
     }
@@ -516,10 +535,12 @@ export function reconstructBlocks(
       diagnostics.info("reconstruction-limit", "Reconstruction paused / 重建已达上限");
       return output.concat(blocks.slice(i));
     }
-    if (r.trace.includes("cancelled") || r.trace.includes("timeout")) {
+    if (session.interrupted) {
       diagnostics.info("reconstruction-limit", "Reconstruction paused / 重建已达上限");
       return output.concat(blocks.slice(i));
     }
+    if (r.trace.includes("limit"))
+      diagnostics.info("reconstruction-limit", "Region too long / 段落过长");
     if (!r.findings.length) {
       output.push(b);
       continue;
@@ -549,6 +570,7 @@ export function reconstructBlocks(
         }
         i += run.length - 1;
       }
+      rememberRegion(chosen, blocks.slice(i + 1 - (run.length || 1), i + 1));
       output.push(chosen);
       diagnostics.info(
         "adaptive-layout",
@@ -590,10 +612,11 @@ export function scheduler(options: Options = {}) {
     inserted = 0;
   const timeout = Math.max(0, Math.min(250, options.timeoutMs ?? 100));
   let elapsed = 0;
+  let interrupted = false;
   function process(original: string, message: number, block: number) {
     const start = performance.now();
     const previous = cache.get(original);
-    const interrupted = options.signal?.aborted || elapsed >= timeout;
+    interrupted ||= !!options.signal?.aborted || elapsed >= timeout;
     if (remaining < original.length || log.length >= 128 || interrupted) {
       const why = options.signal?.aborted ? "cancelled" : elapsed >= timeout ? "timeout" : "budget";
       if (log.length < 129)
@@ -611,6 +634,9 @@ export function scheduler(options: Options = {}) {
     const result = previous
       ? structuredClone(previous)
       : reconstruct(original, { ...options, timeoutMs: timeout - elapsed });
+    interrupted ||= result.trace.some(
+      (x) => x === "cancelled" || x === "timeout" || x.endsWith(":failed"),
+    );
     if (previous) result.trace.push("cache");
     else if (
       cache.size < 24 &&
@@ -634,6 +660,16 @@ export function scheduler(options: Options = {}) {
   return {
     process,
     log,
+    get interrupted() {
+      return interrupted || !!options.signal?.aborted;
+    },
+    rollback() {
+      for (const row of log) {
+        row.trace.push("rolled-back");
+        row.truth.layout = "UNRESOLVED";
+        row.confidence = 0;
+      }
+    },
     reserve(n: number) {
       inserted += n;
       return inserted <= 1024;
