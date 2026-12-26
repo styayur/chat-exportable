@@ -1,10 +1,10 @@
 # chat-exportable
 
-## v0.10.0-rc.1 — Consolidation
+## v0.10.0 — Convergence
 
-[Independent preview](https://styayur.github.io/chat-exportable-beta/) · [Release notes](docs/releases/v0.10.0-rc.1.md) · [Help and migration](docs/convergence.md) · [Frozen test results](docs/cfb-v7.md)
+[Release notes](docs/releases/v0.10.0.md) · [Help and migration](docs/convergence.md) · [Frozen synthetic tests](docs/cfb-v7.md)
 
-The stable site and Latest remain on v0.9.1. In Raw, check the capture digest. In Info → Diagnostics, compare structure with parsed source and undo changes. Missing equations stay unresolved unless you explicitly request a hypothetical calculation. No accuracy estimate for real conversations is available.
+Check the local SHA-256 digest in Raw. Use Info → Diagnostics to inspect source paragraphs, compare layout changes and undo a recovery. The mobile workspace fills the available width. Automatic recovery leaves missing functions and connections unresolved. Optional product trials are marked I1. Keep original files separately.
 
 [中文说明](./README.zh-CN.md) · [Live demo](https://styayur.github.io/chat-exportable/) · [Releases](https://github.com/styayur/chat-exportable/releases)
 

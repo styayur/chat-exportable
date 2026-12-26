@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.10.0 — Convergence
+
+正式发布。本机捕获摘要、可逆段落恢复、静态读数与试算隔离、移动端全宽工作区。保留 envelope 1–4 和历史假设标记。详见 [发行说明](docs/releases/v0.10.0.md)。
+
+Stable release. Includes pre-extraction sanitization, closed expression dispatch and bounded inspection of long grids. [Help and migration](docs/convergence.md) · [SDK](docs/sdk.md)
+
 ## v0.10.0-rc.1 — Consolidation
 
 - 捕获摘要、整批中断回滚、原始段落还原与连续撤销。静态读数仅在主动选择后试算。

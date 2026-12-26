@@ -1,10 +1,10 @@
 # chat-exportable
 
-## v0.10.0-rc.1 — Consolidation
+## v0.10.0 — Convergence
 
-[独立预览](https://styayur.github.io/chat-exportable-beta/) · [发行说明](docs/releases/v0.10.0-rc.1.md) · [帮助与迁移](docs/convergence.md) · [冻结测试结果](docs/cfb-v7.md)
+[正式发行说明](docs/releases/v0.10.0.md) · [帮助与迁移](docs/convergence.md) · [冻结合成测试](docs/cfb-v7.md)
 
-正式站点与 Latest 保持 v0.9.1。在“原文”核对摘要，在“信息 → 诊断”对照解析文本、候选布局和显式连接，支持连续撤销。缺少原函数时仅保留读数，可单次主动试算。合成测试结果不能推断真实会话的总体恢复率。
+“原文”显示本次捕获的 SHA-256。“信息 → 诊断”可定位、比较和撤销恢复。移动端默认使用全宽工作区。没有原始函数或连线证据时保留未知，单次主动试算标为 I1。请另存原始文件。
 
 [English README](./README.md) · [在线体验](https://styayur.github.io/chat-exportable/) · [版本发布](https://github.com/styayur/chat-exportable/releases)
 
