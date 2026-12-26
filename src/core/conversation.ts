@@ -1,5 +1,8 @@
-import { parseChatGptHtml, parseGenericHtml } from "./adapters/chatgpt";
-import { createHtmlState } from "./adapters/html";
+import { restoreIdentity } from "./identity";
+import { parseChatGptHtml, parseGenericHtml, parseExplicitTurns } from "./adapters/chatgpt";
+import { attachEvidence, sourceIndex } from "./evidence";
+import { explicitTurns } from "./adapters/contract";
+import { createHtmlState, parseHtmlDocument } from "./adapters/html";
 import { createMarkdownContext, markdownToBlocks } from "./adapters/markdown";
 import { hasPlainRoleMarkers, parsePlainDialogue } from "./adapters/plain";
 import type { ParsedMessage } from "./adapters/types";
@@ -56,6 +59,11 @@ function tryParseJsonImport(text: string): ConversationExport | null {
       throw new InputLimitError(
         "interaction-rejected",
         "Invalid interaction JSON / 交互模型校验失败",
+      );
+    if (/"format"\s*:\s*"chat-exportable\/conversation"/.test(trimmed))
+      throw new InputLimitError(
+        "json-invalid",
+        "Invalid document or unsupported schema / 文档无效或版本未知",
       );
     return null;
   }
@@ -120,6 +128,14 @@ export function buildConversation(
       diagnostics: [...jsonImport.conversation.diagnostics, ...diagnostics.list()],
       createdAt: jsonImport.conversation.createdAt,
     };
+    if (jsonImport.conversation.identity)
+      try {
+        restoreIdentity(conversation, jsonImport.conversation.identity);
+      } catch (error) {
+        if (!(error instanceof InputLimitError) || error.code !== "identity-shape") throw error;
+        diagnostics.warn("identity-reset", "Normalization changed structure / 规范化后旧映射失效");
+        conversation.diagnostics = [...jsonImport.conversation.diagnostics, ...diagnostics.list()];
+      }
     return {
       conversation,
       timings: {
@@ -132,8 +148,13 @@ export function buildConversation(
   }
 
   const detection = detectFormat({ html, text });
+  const dom = html ? parseHtmlDocument(html) : undefined;
+  const elements = new Map<number, Element>();
+  const evidence = sourceIndex({ html, text }, dom, elements);
   const t1 = now();
   const diagnostics = new DiagnosticsCollector();
+  if (evidence.truncated)
+    diagnostics.warn("source-truncated", "Evidence index limited / 证据索引达到上限");
   if (/[^\P{Cc}\t\n\r]/u.test(html || text)) {
     diagnostics.warn(
       "control-characters",
@@ -143,7 +164,7 @@ export function buildConversation(
   let parsed: ParsedMessage[] = [];
 
   if (detection.format === "html-chatgpt") {
-    parsed = parseChatGptHtml(html, diagnostics);
+    parsed = parseChatGptHtml(html, diagnostics, dom);
     if (!parsed.length && text.trim()) {
       diagnostics.warn(
         "html-fallback-to-text",
@@ -152,7 +173,14 @@ export function buildConversation(
       parsed = parseTextContent(text, diagnostics);
     }
   } else if (detection.format === "html-generic") {
-    parsed = parseGenericHtml(html, diagnostics);
+    const turns = evidence.truncated ? [] : explicitTurns(evidence.nodes);
+    if (dom && turns.length)
+      parsed = parseExplicitTurns(
+        dom,
+        diagnostics,
+        turns.map((t) => ({ role: t.role, root: elements.get(t.id) as Element })),
+      );
+    if (!parsed.length) parsed = parseGenericHtml(html, diagnostics, dom);
     if (!parsed.length && text.trim()) {
       diagnostics.warn(
         "html-fallback-to-text",
@@ -220,5 +248,6 @@ export function buildConversation(
     createdAt,
   };
 
+  attachEvidence(conversation, evidence);
   return { conversation, timings };
 }

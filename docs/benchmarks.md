@@ -1,5 +1,9 @@
 # Benchmarks
 
+## Universality · 2026-12-26
+
+[Browser and jsdom results, editing, interaction, storage and CLI](performance-v0.8.0.md) · [Raw runs and environments](performance-v0.8.0.json)
+
 ## Veracity comparison · 2026-12-21
 
 Windows x64, AMD Ryzen 7 H 255 with Radeon 780M Graphics, 22.8 GB, Node 26.14.0, Playwright 1.66.1 and Chromium 161.0.8219.4. Same machine and synthetic inputs, three paired runs. Values are medians of reported total parse + render milliseconds. Ordinary workloads used npm run bench and npm run bench:browser during development. The final rich benchmark used npm run bench:rich with a built v0.4.0 root argument and then the current build.

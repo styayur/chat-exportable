@@ -1,5 +1,17 @@
 # Screenshots
 
+## Universality
+
+Headless Chromium 161.0.8219.4 on Windows x64, local 0.8.0 production build. The content is the synthetic [Empiria Markdown fixture](../../tests/fixtures/empiria.md). Set CE_SCREENSHOTS to an output directory and run `npm run bench:editor` after building. Mobile mode uses touch emulation in a desktop browser. All viewports are 888 CSS pixels high.
+
+| Width | Reader | Editor | Table of contents | Dark mode |
+| --- | --- | --- | --- | --- |
+| 1,380 | [Read](universality/desktop-read.png) | [Edit](universality/desktop-edit.png) | Pinned in reader | [Dark](universality/desktop-dark.png) |
+| 390 | [Read](universality/mobile-read.png) | [Edit](universality/mobile-edit.png) | [Drawer](universality/mobile-drawer.png) | [Dark](universality/mobile-dark.png) |
+| 320 | [Read](universality/compact-read.png) | [Edit](universality/compact-edit.png) | [Drawer](universality/compact-drawer.png) | [Dark](universality/compact-dark.png) |
+
+## Earlier screenshots
+
 Captured from the production build (`vite preview` at `/chat-exportable/`) with Playwright Chromium in headless mode. The pasted content is the **synthetic** fixture `tests/fixtures/chatgpt-mixed.html` — it resembles ChatGPT clipboard DOM structure but is not a real captured ChatGPT session.
 
 - Captured at: see [capture metadata](capture-meta.json)

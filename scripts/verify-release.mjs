@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
 
 const REPO = "styayur/chat-exportable";
-const tag = process.argv[2] || "v0.7.0";
+const tag = process.argv[2] || "v0.8.0";
 const API = `https://api.github.com/repos/${REPO}`;
 const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "";
 const HEADERS = {
@@ -59,7 +59,7 @@ async function main() {
 
   const latest = JSON.parse((await fetchBuffer(`${API}/releases/latest`)).toString("utf8"));
   console.log(`- Latest release tag: ${latest.tag_name}`);
-  if (tag === "v0.7.0" && latest.tag_name !== tag)
+  if (tag === "v0.8.0" && latest.tag_name !== tag)
     fail(`expected ${tag} to be Latest, got ${latest.tag_name}`);
 
   const assets = release.assets ?? [];
@@ -68,10 +68,21 @@ async function main() {
   for (const required of ["SHA256SUMS.txt"]) {
     if (!assetNames.includes(required)) fail(`missing asset ${required}`);
   }
+  if (tag === "v0.8.0") {
+    for (const suffix of [
+      "dist.tar.gz",
+      "editable-sample.md",
+      "interactive-sample.html",
+      "offline-sample.html",
+      "sdk-cli.tar.gz",
+    ])
+      if (!assetNames.includes("chat-exportable-0.8.0-" + suffix)) fail("missing " + suffix);
+  }
   const tarball = assetNames.find((name) => name.endsWith("-dist.tar.gz"));
   const sample = assetNames.find((name) => name.endsWith("-offline-sample.html"));
   const interactive = assetNames.find((name) => name.endsWith("-interactive-sample.html"));
-  if (["v0.6.0","v0.7.0"].includes(tag) && !interactive) fail("missing interactive sample");
+  if (["v0.6.0", "v0.7.0", "v0.8.0"].includes(tag) && !interactive)
+    fail("missing interactive sample");
   if (!tarball) fail("missing dist tarball asset");
   if (!sample) fail("missing offline sample HTML asset");
   if (process.exitCode) return;
@@ -80,6 +91,8 @@ async function main() {
   console.log(`- Downloading assets to ${tempDir}`);
   try {
     for (const asset of assets) {
+      if (!/^[\w.-]+$/.test(asset.name) || asset.name.startsWith("."))
+        throw Error("Invalid asset name");
       const buffer = await fetchBuffer(asset.browser_download_url);
       await writeFile(path.join(tempDir, asset.name), buffer);
       console.log(`  downloaded ${asset.name} (${buffer.length} bytes)`);
@@ -91,6 +104,7 @@ async function main() {
       .map((line) => line.trim())
       .filter(Boolean);
     console.log(`- Verifying ${sums.length} checksums`);
+    const required = new Set(assetNames.filter((name) => name !== "SHA256SUMS.txt"));
     for (const line of sums) {
       const match = /^([a-f0-9]{64})\s+(\S+)$/i.exec(line);
       if (!match) {
@@ -98,6 +112,7 @@ async function main() {
         continue;
       }
       const [, expected, name] = match;
+      if (!required.delete(name)) throw Error("Unexpected checksum entry");
       const data = await readFile(path.join(tempDir, name));
       const actual = createHash("sha256").update(data).digest("hex");
       if (actual !== expected.toLowerCase()) fail(`checksum mismatch for ${name}`);
@@ -105,6 +120,7 @@ async function main() {
     }
     if (process.exitCode) return;
 
+    if (required.size) throw Error("Incomplete checksums");
     // Extract and inspect the built site tarball
     const extractDir = path.join(tempDir, "dist");
     await mkdir(extractDir, { recursive: true });

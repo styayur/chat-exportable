@@ -115,3 +115,7 @@ See above. Pretty-printed by default; re-importable through the paste pipeline.
 | Rendered SVG chars | 1,500,000 |
 | Search hits | 500 |
 | Local sessions / storage chars | 40 / 2,500,000 |
+
+## Identity and migration
+
+Schemas 1–3 accept an optional independently versioned identity table. Never use an array index as a durable ID. Older exports are migrated on first access. See [portable document draft 1](universality.md).

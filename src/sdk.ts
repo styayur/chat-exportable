@@ -1,0 +1,43 @@
+import { buildConversation } from "./core/conversation";
+import { compile, validateModel, type Model } from "./core/interaction/runtime";
+import { parseConversationJson } from "./core/serialize/toJson";
+import type { RawInput } from "./core/types";
+export type * from "./core/types";
+export type { Model, Control, Expr } from "./core/interaction/runtime";
+export { analyze, sections, originalEvidence, sourceIndex } from "./core/evidence";
+export { adapters, type AdapterContract } from "./core/adapters/contract";
+export { identity, nodeEntries, type Identity } from "./core/identity";
+export { applyTransaction, createHistory, EditConflict, type Step } from "./core/transaction";
+export { createDraft } from "./core/draft";
+export {
+  conversationToJson as exportJSON,
+  buildConversationExport as serialize,
+} from "./core/serialize/toJson";
+export { conversationToMarkdown as exportMarkdown } from "./core/serialize/toMarkdown";
+export { buildOfflineHtml as exportHTML } from "./export/exportHtml";
+export { grade, snapshot } from "./core/interaction/runtime";
+export { formulas } from "./core/interaction/recover";
+export { LIMITS } from "./core/limits";
+export { parseQuantity } from "./core/numeric";
+export function parse(input: string | RawInput, options?: { recoverLayout?: boolean }) {
+  if (typeof document === "undefined")
+    throw Error("DOM required. Use the Node entry or a browser document.");
+  return buildConversation(typeof input === "string" ? { text: input, html: "" } : input, options)
+    .conversation;
+}
+export function recover(input: RawInput) {
+  return parse(input, { recoverLayout: true });
+}
+export function validate(json: string) {
+  parseConversationJson(json);
+  return parse(json);
+}
+export function evaluateInteraction(model: Model, values: Record<string, number> = {}) {
+  const next = structuredClone(validateModel(model));
+  for (const [id, value] of Object.entries(values)) {
+    const c = next.controls.find((control) => control.id === id);
+    if (!c) throw Error("Unknown parameter");
+    c.value = value;
+  }
+  return Object.fromEntries(compile(next)());
+}

@@ -9,7 +9,13 @@
 - 不调用 ChatGPT 私有接口；所有粘贴内容一律视为不可信输入。
 - 可携带的导出格式：自包含离线 HTML、标准 Markdown、结构化 JSON、浏览器打印为 PDF。
 
-## v0.7.0 · Empiria
+## v0.8.0 · Universality（通用性）
+
+长文默认分段输入，可切换为“编辑全文”。分段只影响输入框，预览和导出始终包含整篇文档。普通标题和段落可局部更新。遇到公式、引用、列表等跨区块结构会回到完整解析。编辑富内容时保留区块编号，若出现冲突，请用“原文”核对。JSON 保留节点身份与交互状态。
+
+[架构、迁移与已知限制](docs/universality.md) · [SDK 和批量转换](docs/sdk.md) · [CFB v4](docs/cfb-v4.md) · [发行说明](docs/releases/v0.8.0.md)
+
+### v0.7.0 · Empiria
 
 用“打开文件”导入[合成练习文档](tests/fixtures/empiria.md)。进入“编辑”后，桌面可双栏预览，手机切到“阅读”查看结果。“原文”保留本次导入的采集快照。光标放在一行上，点“修订”可改标题、指标、链接或插入明确参数。导出使用当前有效副本，只有主动保存才写入本地会话。
 
@@ -96,6 +102,7 @@ npm run test:e2e   # Playwright 端到端测试（针对生产构建）
 | `v0.3.0` | Dialogue | 多轮角色、目录、全文搜索、消息折叠/复制、本地记录、JSON 导入导出、可扩展适配器接口 |
 | `v0.4.0` | Portability | 自包含离线 HTML、Markdown/JSON/PDF 导出、打印样式、PWA 离线、跨浏览器测试、性能基准、Release 校验与在线验收 |
 | `v0.7.0` | Empiria | 工作副本、证据索引、统计与引用、CFB v3 |
+| `v0.8.0` | Universality | 稳定节点、事务、局部预览、SDK、CLI 与 CFB v4 |
 | `v0.6.0` | Reanimation | 左栏目录、交互重建、离线回放、CFB v2 |
 | `v0.5.0` | Veracity | 语义恢复、公式规范化、检查器、分级离线和 CFB v1 |
 

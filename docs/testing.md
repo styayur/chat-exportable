@@ -59,3 +59,7 @@ Generated evidence lives outside git or in documented locations:
 - `docs/testing.md` (this file) — describes checks; actual run outputs are reported in the final delivery report and release notes.
 
 See [CFB v2](cfb-v2.md) for formula, sampler, security, browser and performance checks.
+
+## Universality
+
+Run npm run check:evidence for public count reconciliation, npm run build:sdk and npm run test:sdk for headless conversion and npm run bench:gate -- PATH for comparison with a 0.7.0 build root. The upgrade test accepts the previous dist directory. Use an unused CE_E2E_PORT for Playwright. On Windows CE_EDGE_EXECUTABLE can point to the installed Microsoft Edge binary when the default channel path is missing. See [CFB v4](cfb-v4.md) and the [measurement notes](performance-v0.8.0.md).

@@ -1,0 +1,9 @@
+# Optional Chromium sampler · experimental
+
+Load this directory unpacked in a Chromium profile you control. The site works without it. Use only with authorized material. The activeTab permission grants access on an explicit invocation. scripting runs an isolated reader in the active top-level document. storage.session keeps one local preview or a short sample sequence. No host permissions, background observer, automatic clicks, credentials, cookies or private API access are required.
+
+Select text in a reply, a chart or an explicit group. Choose that scope, or choose visible turns for the visible thread, then Sample. Review the markup before sharing. The structural reader uses an allowlist and viewport bounds. Clipped text can be omitted. Visibility tests cannot reliably identify overlays, every CSS clipping trick or personal data embedded in visible text. Never use on sensitive or adversarial pages. The selection does not authorize other tabs or frames.
+
+For state replay, select one visible text node near controls. Change the controls manually and record at least two distinct tuples in the same document. Conflicting outputs and changed groups must be cleared. No interpolation is inferred. Use Clear to erase the current preview and sample sequence.
+
+Open the empty official chat-exportable page, invoke the extension on that tab and confirm Import. It sends only the displayed preview to the active page as a paste event. The ordinary paste pipeline validates it. The app never auto-fetches source links. You can also copy the sampled Markdown. The extension is source-only for this release. Synthetic browser tests exercise the reader functions. Actual vendor DOM, real mobile devices and cross-tab packaging have no certification.

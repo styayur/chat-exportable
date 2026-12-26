@@ -90,4 +90,8 @@ HTML math recovery runs after adapters. Interaction recovery then groups contigu
 
 ## Empiria
 
-The [working-copy and evidence guide](empiria.md) covers the new analysis projection. Source lookup is lazy. JSON analysis is derived from normalized messages and discarded on import. Only validated blocks reach the renderer.
+The [working-copy and evidence guide](empiria.md) covers the new analysis projection. In v0.7.0 source lookup was lazy. JSON analysis is derived from normalized messages and discarded on import. Only validated blocks reach the renderer.
+
+## Universality
+
+Raw capture → bounded Source IR → adapter selection and explicit role evidence → semantic analysis → normalized document → versioned edits → DOM and export. The structure and identity tables are documented in [the format and transaction guide](universality.md). See [the SDK](sdk.md) for headless use. Browser-local drafts, analysis, capture and portable representations have different retention policies.

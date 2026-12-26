@@ -1,4 +1,4 @@
-import { metricLine, metricHeading, parseQuantity } from "./numeric";
+import { sourceLabel, metricLine, metricHeading, parseQuantity } from "./numeric";
 import { sanitizeHref } from "./sanitize";
 import type { Block, SemanticBlock, TableBlock } from "./types";
 import type { DiagnosticsCollector } from "./diagnostics";
@@ -180,9 +180,8 @@ export function recover(input: Block[], diagnostics: DiagnosticsCollector): Bloc
       }
     }
     if (
-      /^(?:Oxford Academic|国家统计局|人民日报|[\p{L}][\p{L} .&-]{1,53}\s*\+\s*\d{1,3})$/iu.test(
-        text,
-      ) &&
+      b.type === "paragraph" &&
+      sourceLabel(text) &&
       (node?.type === "link" || node?.type === "text" || node?.type === "strong")
     ) {
       const extra = Number(/\+\s*(\d+)$/.exec(text)?.[1] ?? 0);
@@ -234,7 +233,7 @@ export function recover(input: Block[], diagnostics: DiagnosticsCollector): Bloc
       !/^\d{4}$/.test(texts[n]) &&
       (metricHeading(texts[n + 2]) ||
         metricHeading(texts[n - 2]) ||
-        /总数|数量|得分|识别目标|计数|评分|score|count|\/\s*(?:[kcmnµ]?m|ms|Hz|kg|GB|s|°C)$/i.test(
+        /总数|数量|得分|目标|计数|评分|score|count|\/\s*(?:[kcmnµ]?m|ms|Hz|kg|GB|s|°C)$/i.test(
           texts[n - 1],
         ));
     const observation = (n: number) =>

@@ -1,11 +1,18 @@
 import { parseHtmlDocument } from "./adapters/html";
 import { inlineToPlainText, walkBlocks } from "./ir";
-import { parseQuantity, metricLine, metricHeading, type Quantity } from "./numeric";
+import {
+  sourceLabel,
+  complementary,
+  parseQuantity,
+  metricLine,
+  metricHeading,
+  type Quantity,
+} from "./numeric";
 import { LIMITS, InputLimitError } from "./limits";
 import { sanitizeHref } from "./sanitize";
 import type { Conversation, Block, Inline, RawInput } from "./types";
 
-interface SourceNode {
+export interface SourceNode {
   id: number;
   parent?: number;
   previous?: number;
@@ -15,8 +22,8 @@ interface SourceNode {
   offset?: number;
 }
 const fields =
-  /^(?:aria-[\w-]+|role|id|href|checked|selected|step|min|max|d|viewBox|width|height|x|y|cx|cy|r|points|transform)$/;
-export function sourceIndex(raw: RawInput) {
+  /^(?:aria-[\w-]+|role|data-(?:message-author-role|message-id|testid|author|role|variable|unit|chart)|type|lang|dir|id|href|checked|selected|step|min|max|d|viewBox|width|height|x|y|cx|cy|r|points|transform)$/;
+export function sourceIndex(raw: RawInput, doc?: Document, elements?: Map<number, Element>) {
   if (raw.html.length > LIMITS.maxHtmlChars || raw.text.length > LIMITS.maxTextChars)
     throw new InputLimitError("input-too-large", "Source index limit");
   const nodes: SourceNode[] = [];
@@ -29,7 +36,7 @@ export function sourceIndex(raw: RawInput) {
     spans.set(key, list);
   }
   if (raw.html) {
-    const doc = parseHtmlDocument(raw.html);
+    doc ??= parseHtmlDocument(raw.html);
     const ids = new WeakMap<Node, number>();
     const tree = doc.createTreeWalker(doc.body, 5);
     for (let item = tree.nextNode(); item; item = tree.nextNode()) {
@@ -49,6 +56,7 @@ export function sourceIndex(raw: RawInput) {
       };
       if (item.nodeType === 1) {
         const element = item as Element;
+        elements?.set(id, element);
         for (const a of Array.from(element.attributes)) {
           if (a.name === "href") {
             const safe = sanitizeHref(a.value);
@@ -81,7 +89,7 @@ export function sourceIndex(raw: RawInput) {
     if (key) {
       record(key, id);
       const plain =
-        key.length > 8192
+        key.length > 8192 || !/[~_*\[]/.test(key)
           ? key
           : key.replace(/\*\*|__|~~/g, "").replace(/\[([^\]]{1,256})\]\(([^)]{1,4096})\)/g, "$1");
       if (plain !== key) record(plain, id);
@@ -90,6 +98,19 @@ export function sourceIndex(raw: RawInput) {
   }
   if (offset < raw.text.length) truncated = true;
   return { nodes, spans, truncated };
+}
+
+const evidence = new WeakMap<Conversation, ReturnType<typeof sourceIndex>>();
+export function attachEvidence(doc: Conversation, index: ReturnType<typeof sourceIndex>) {
+  evidence.set(doc, index);
+}
+export function originalEvidence(doc: Conversation) {
+  let source = evidence.get(doc);
+  if (!source) {
+    source = sourceIndex(doc.source.raw);
+    attachEvidence(doc, source);
+  }
+  return source;
 }
 
 export function sections(doc: Conversation) {
@@ -254,8 +275,8 @@ export function analyze(doc: Conversation, source?: ReturnType<typeof sourceInde
               notes,
               ...(percentages.length === 2 &&
               total === 100 &&
-              percentages.some((r) => r.label === "真阳性") &&
-              percentages.some((r) => r.label === "假阳性")
+              complementary(percentages[0].label, percentages[1].label) &&
+              !notes.some((note) => /不宜|口径不同|different bases/i.test(note))
                 ? { percentSum: total }
                 : {}),
             });
@@ -302,11 +323,7 @@ export function analyze(doc: Conversation, source?: ReturnType<typeof sourceInde
         count++;
       }
       links(b.children, add);
-      if (
-        !count &&
-        (insideReference.has(b) ||
-          /^(?:Oxford Academic|国家统计局|人民日报)(?:\s*\+\d+)?$/i.test(text))
-      )
+      if (!count && (insideReference.has(b) || (b.type === "paragraph" && sourceLabel(text))))
         add(text);
       if (!insideReference.has(b)) previous = position;
     });

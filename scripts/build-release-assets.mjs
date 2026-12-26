@@ -110,8 +110,17 @@ async function main() {
   const tarballPath = path.join(OUT_DIR, tarballName);
   await run("tar", ["-czf", tarballPath, "-C", path.join(ROOT, "dist"), "."]);
 
-  await writeFile(path.join(OUT_DIR,"chat-exportable-"+version+"-editable.md"),
-    await readFile(path.join(ROOT,"tests/fixtures/empiria.md")));
+  await writeFile(
+    path.join(OUT_DIR, "chat-exportable-" + version + "-editable-sample.md"),
+    await readFile(path.join(ROOT, "tests/fixtures/empiria.md")),
+  );
+  await run("tar", [
+    "-czf",
+    path.join(OUT_DIR, "chat-exportable-" + version + "-sdk-cli.tar.gz"),
+    "-C",
+    path.join(ROOT, "sdk-dist"),
+    ".",
+  ]);
   const files = (await readdir(OUT_DIR)).filter((name) => name !== "SHA256SUMS.txt").sort();
   const lines = [];
   for (const name of files) {

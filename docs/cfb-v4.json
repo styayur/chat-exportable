@@ -1,0 +1,986 @@
+{
+  "version": 4,
+  "seed": "5739",
+  "summary": {
+    "holdout": {
+      "total": 11,
+      "passed": 11
+    },
+    "positive": {
+      "total": 9,
+      "passed": 9
+    },
+    "negative": {
+      "total": 6,
+      "passed": 6
+    },
+    "unknown": {
+      "total": 1,
+      "passed": 1
+    },
+    "conflict": {
+      "total": 6,
+      "passed": 6
+    },
+    "boundary": {
+      "total": 10,
+      "passed": 10
+    },
+    "generated": {
+      "total": 64,
+      "passed": 64
+    }
+  },
+  "rows": [
+    {
+      "category": "holdout",
+      "area": "semantics",
+      "id": "units-0",
+      "expected": [
+        [
+          "温度",
+          -7.5,
+          "℃"
+        ],
+        [
+          "重量",
+          8,
+          "吨"
+        ]
+      ],
+      "actual": [
+        [
+          "温度",
+          -7.5,
+          "℃"
+        ],
+        [
+          "重量",
+          8,
+          "吨"
+        ]
+      ],
+      "ok": true
+    },
+    {
+      "category": "holdout",
+      "area": "semantics",
+      "id": "units-1",
+      "expected": [
+        [
+          "Durée",
+          6.2,
+          "ms"
+        ],
+        [
+          "Taille",
+          112,
+          "mm"
+        ]
+      ],
+      "actual": [
+        [
+          "Durée",
+          6.2,
+          "ms"
+        ],
+        [
+          "Taille",
+          112,
+          "mm"
+        ]
+      ],
+      "ok": true
+    },
+    {
+      "category": "holdout",
+      "area": "semantics",
+      "id": "units-2",
+      "expected": [
+        [
+          "Δv",
+          0.0011,
+          "m/s"
+        ],
+        [
+          "距離",
+          50,
+          "km"
+        ]
+      ],
+      "actual": [
+        [
+          "Δv",
+          0.0011,
+          "m/s"
+        ],
+        [
+          "距離",
+          50,
+          "km"
+        ]
+      ],
+      "ok": true
+    },
+    {
+      "category": "holdout",
+      "area": "semantics",
+      "id": "units-3",
+      "expected": [],
+      "actual": [],
+      "ok": true
+    },
+    {
+      "category": "holdout",
+      "area": "semantics",
+      "id": "source-0",
+      "expected": 0,
+      "actual": 0,
+      "ok": true
+    },
+    {
+      "category": "holdout",
+      "area": "semantics",
+      "id": "source-1",
+      "expected": 7,
+      "actual": 7,
+      "ok": true
+    },
+    {
+      "category": "holdout",
+      "area": "semantics",
+      "id": "source-2",
+      "expected": null,
+      "actual": null,
+      "ok": true
+    },
+    {
+      "category": "holdout",
+      "area": "semantics",
+      "id": "source-3",
+      "expected": null,
+      "actual": null,
+      "ok": true
+    },
+    {
+      "category": "holdout",
+      "area": "adapters",
+      "id": "roles-0",
+      "expected": [
+        "user",
+        "assistant"
+      ],
+      "actual": [
+        "user",
+        "assistant"
+      ],
+      "ok": true
+    },
+    {
+      "category": "holdout",
+      "area": "adapters",
+      "id": "roles-1",
+      "expected": [
+        "assistant"
+      ],
+      "actual": [
+        "assistant"
+      ],
+      "ok": true
+    },
+    {
+      "category": "holdout",
+      "area": "adapters",
+      "id": "roles-2",
+      "expected": [
+        "unknown"
+      ],
+      "actual": [
+        "unknown"
+      ],
+      "ok": true
+    },
+    {
+      "category": "positive",
+      "area": "semantics",
+      "id": "complement",
+      "expected": 100,
+      "actual": 100,
+      "ok": true
+    },
+    {
+      "category": "negative",
+      "area": "semantics",
+      "id": "different bases",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "category": "unknown",
+      "area": "adapters",
+      "id": "generic fallback",
+      "expected": [
+        "unknown",
+        "unknown data"
+      ],
+      "actual": [
+        "unknown",
+        "unknown data"
+      ],
+      "ok": true
+    },
+    {
+      "category": "negative",
+      "area": "adapters",
+      "id": "role conflict",
+      "expected": [
+        "unknown"
+      ],
+      "actual": [
+        "unknown"
+      ],
+      "ok": true
+    },
+    {
+      "category": "positive",
+      "area": "continuity",
+      "id": "move and level",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "positive",
+      "area": "continuity",
+      "id": "source anchor",
+      "expected": [
+        2
+      ],
+      "actual": [
+        2
+      ],
+      "ok": true
+    },
+    {
+      "category": "positive",
+      "area": "continuity",
+      "id": "copy",
+      "expected": 3,
+      "actual": 3,
+      "ok": true
+    },
+    {
+      "category": "conflict",
+      "area": "continuity",
+      "id": "stale version",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "positive",
+      "area": "continuity",
+      "id": "history",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "positive",
+      "area": "interaction",
+      "id": "alias and constant",
+      "expected": 25.132741228718345,
+      "actual": 25.132741228718345,
+      "ok": true
+    },
+    {
+      "category": "conflict",
+      "area": "interaction",
+      "id": "reject-0",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "conflict",
+      "area": "interaction",
+      "id": "reject-1",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "conflict",
+      "area": "interaction",
+      "id": "reject-2",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "conflict",
+      "area": "interaction",
+      "id": "reject-3",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "conflict",
+      "area": "interaction",
+      "id": "reject-4",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "positive",
+      "area": "interaction",
+      "id": "sampled",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "negative",
+      "area": "interaction",
+      "id": "unsampled",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "positive",
+      "area": "interaction",
+      "id": "move current state",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "boundary",
+      "area": "incremental",
+      "id": "fallback-0",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "boundary",
+      "area": "incremental",
+      "id": "fallback-1",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "boundary",
+      "area": "incremental",
+      "id": "fallback-2",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "boundary",
+      "area": "incremental",
+      "id": "fallback-3",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "boundary",
+      "area": "incremental",
+      "id": "fallback-4",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "boundary",
+      "area": "incremental",
+      "id": "fallback-5",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "boundary",
+      "area": "incremental",
+      "id": "fallback-6",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "boundary",
+      "area": "incremental",
+      "id": "fallback-7",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "boundary",
+      "area": "incremental",
+      "id": "fallback-8",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "boundary",
+      "area": "incremental",
+      "id": "fallback-9",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-0",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-1",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-2",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-3",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-4",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-5",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-6",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-7",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-8",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-9",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-10",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-11",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-12",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-13",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-14",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-15",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-16",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-17",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-18",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-19",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-20",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-21",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-22",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-23",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-24",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-25",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-26",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-27",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-28",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-29",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-30",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-31",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-32",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-33",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-34",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-35",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-36",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-37",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-38",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-39",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-40",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-41",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-42",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-43",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-44",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-45",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-46",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-47",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-48",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-49",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-50",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-51",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-52",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-53",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-54",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-55",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-56",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-57",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-58",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-59",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-60",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-61",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-62",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "generated",
+      "area": "incremental",
+      "id": "seed-5739-63",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "positive",
+      "area": "serialization",
+      "id": "identity roundtrip",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "negative",
+      "area": "serialization",
+      "id": "bad id-0",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "negative",
+      "area": "serialization",
+      "id": "bad id-1",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "category": "negative",
+      "area": "serialization",
+      "id": "bad id-2",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    }
+  ]
+}

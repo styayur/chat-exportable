@@ -25,6 +25,7 @@ jobs:
       - run: npm run cfb
       - run: npm run cfb:v2
       - run: npm run cfb:v3
+      - run: npm run check:evidence
       - run: npm test
       - run: npm run build
       - name: Dependency audit
@@ -42,6 +43,8 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium firefox
       - run: npm run build
+      - run: npm run build:sdk
+      - run: npm run test:sdk
       - run: npm run test:sampler
       - run: npm run test:e2e:built -- --project=chromium --project=firefox
       - name: Upload Playwright report

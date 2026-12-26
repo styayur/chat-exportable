@@ -1,0 +1,3471 @@
+{
+  "gate": {
+    "rows": [
+      {
+        "target": "10 KB",
+        "inputBytes": 14322,
+        "before": 13.7,
+        "after": 10.9,
+        "percent": -20.43795620437956
+      },
+      {
+        "target": "100 KB",
+        "inputBytes": 104889,
+        "before": 65.3,
+        "after": 35.1,
+        "percent": -46.248085758039814
+      },
+      {
+        "target": "1 MB",
+        "inputBytes": 1048876,
+        "before": 539.8,
+        "after": 349.5,
+        "percent": -35.25379770285291
+      }
+    ],
+    "results": [
+      [
+        {
+          "version": "0.7.0",
+          "env": {
+            "date": "2026-12-26T04:06:49.830Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 11.9,
+              "renderMs": 8.4,
+              "totalMs": 20.3,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 37.4,
+              "renderMs": 30.9,
+              "totalMs": 68.3,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 578.1,
+              "renderMs": 575,
+              "totalMs": 1153.1,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        },
+        {
+          "version": "0.7.0",
+          "env": {
+            "date": "2026-12-26T04:07:05.625Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 6.3,
+              "renderMs": 5.7,
+              "totalMs": 12,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 26.3,
+              "renderMs": 18,
+              "totalMs": 44.3,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 215.1,
+              "renderMs": 218.4,
+              "totalMs": 433.5,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        },
+        {
+          "version": "0.7.0",
+          "env": {
+            "date": "2026-12-26T04:07:10.164Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 8.6,
+              "renderMs": 5.1,
+              "totalMs": 13.7,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 28.1,
+              "renderMs": 21.3,
+              "totalMs": 49.400000000000006,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 233.5,
+              "renderMs": 196.4,
+              "totalMs": 429.9,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        },
+        {
+          "version": "0.7.0",
+          "env": {
+            "date": "2026-12-26T04:07:24.786Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 6.7,
+              "renderMs": 7.4,
+              "totalMs": 14.100000000000001,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 35.4,
+              "renderMs": 29.9,
+              "totalMs": 65.3,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 330.4,
+              "renderMs": 209.4,
+              "totalMs": 539.8,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        },
+        {
+          "version": "0.7.0",
+          "env": {
+            "date": "2026-12-26T04:07:32.294Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 6.3,
+              "renderMs": 4.4,
+              "totalMs": 10.7,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 35.1,
+              "renderMs": 37.6,
+              "totalMs": 72.7,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 455.9,
+              "renderMs": 488.6,
+              "totalMs": 944.5,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        }
+      ],
+      [
+        {
+          "version": "0.8.0",
+          "env": {
+            "date": "2026-12-26T04:06:56.504Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 7.2,
+              "renderMs": 3.7,
+              "totalMs": 10.9,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 33.2,
+              "renderMs": 20,
+              "totalMs": 53.2,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 444.6,
+              "renderMs": 152.2,
+              "totalMs": 596.8,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        },
+        {
+          "version": "0.8.0",
+          "env": {
+            "date": "2026-12-26T04:07:01.005Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 7.3,
+              "renderMs": 4.2,
+              "totalMs": 11.5,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 25.9,
+              "renderMs": 8.2,
+              "totalMs": 34.099999999999994,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 233.5,
+              "renderMs": 99.6,
+              "totalMs": 333.1,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        },
+        {
+          "version": "0.8.0",
+          "env": {
+            "date": "2026-12-26T04:07:14.736Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 5.7,
+              "renderMs": 3.9,
+              "totalMs": 9.6,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 25.6,
+              "renderMs": 9.5,
+              "totalMs": 35.1,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 255.8,
+              "renderMs": 86.9,
+              "totalMs": 342.70000000000005,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        },
+        {
+          "version": "0.8.0",
+          "env": {
+            "date": "2026-12-26T04:07:19.343Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 5.6,
+              "renderMs": 2.6,
+              "totalMs": 8.2,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 22.9,
+              "renderMs": 10.6,
+              "totalMs": 33.5,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 252.7,
+              "renderMs": 96.8,
+              "totalMs": 349.5,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        },
+        {
+          "version": "0.8.0",
+          "env": {
+            "date": "2026-12-26T04:07:38.559Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 6.7,
+              "renderMs": 4.2,
+              "totalMs": 10.9,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 29.2,
+              "renderMs": 10.7,
+              "totalMs": 39.9,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 439.1,
+              "renderMs": 175,
+              "totalMs": 614.1,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        }
+      ]
+    ]
+  },
+  "editor": [
+    {
+      "browser": "161.0.8219.4",
+      "node": "v26.14.0",
+      "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+      "memory": 24445165568,
+      "platform": "win32",
+      "base": "http://127.0.0.1:4289/chat-exportable/",
+      "rows": [
+        {
+          "id": "desktop",
+          "width": 1380,
+          "bytes": 628,
+          "startup": 91.79999995231628,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 14.6,
+            "parseMs": 13.7,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 1,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 1
+          },
+          "updates": [
+            {
+              "events": 0.699999988079071,
+              "settled": 219,
+              "paint": 234.69999998807907,
+              "count": 1,
+              "path": "full",
+              "compute": 2.4,
+              "render": 0.8
+            },
+            {
+              "events": 0.5,
+              "settled": 218,
+              "paint": 233.80000001192093,
+              "count": 1,
+              "path": "full",
+              "compute": 3.1,
+              "render": 1.1
+            },
+            {
+              "events": 0.5,
+              "settled": 216.60000002384186,
+              "paint": 233.60000002384186,
+              "count": 1,
+              "path": "full",
+              "compute": 2.5,
+              "render": 2.4
+            }
+          ],
+          "overflow": 0,
+          "version": "0.7.0",
+          "headings": 8,
+          "heap": 10272155,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "plain-7",
+          "width": 1300,
+          "bytes": 11310,
+          "startup": 114.19999998807907,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 0.9,
+            "parseMs": 23.5,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 0,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 0
+          },
+          "updates": [
+            {
+              "events": 1.100000023841858,
+              "settled": 220.30000001192093,
+              "paint": 234.70000004768372,
+              "count": 1,
+              "path": "full",
+              "compute": 8.5,
+              "render": 0.4
+            },
+            {
+              "events": 1.5,
+              "settled": 223.80000001192093,
+              "paint": 232.60000002384186,
+              "count": 1,
+              "path": "full",
+              "compute": 11,
+              "render": 0.4
+            },
+            {
+              "events": 1.300000011920929,
+              "settled": 217.5999999642372,
+              "paint": 235.0999999642372,
+              "count": 1,
+              "path": "full",
+              "compute": 6.6,
+              "render": 0.2
+            }
+          ],
+          "overflow": 0,
+          "version": "0.7.0",
+          "headings": 10,
+          "heap": 9573422,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "plain-64",
+          "width": 1300,
+          "bytes": 103476,
+          "startup": 84.5,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 1.2,
+            "parseMs": 70.5,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 0,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 0
+          },
+          "updates": [
+            {
+              "events": 3.5,
+              "settled": 907.3000000119209,
+              "paint": 908.1000000238419,
+              "count": 1,
+              "path": "full",
+              "compute": 32.5,
+              "render": 0.6
+            },
+            {
+              "events": 2.100000023841858,
+              "settled": 896.6000000238419,
+              "paint": 897.5,
+              "count": 1,
+              "path": "full",
+              "compute": 26.2,
+              "render": 0.6
+            },
+            {
+              "events": 2.699999988079071,
+              "settled": 938.3000000119209,
+              "paint": 939.6000000238419,
+              "count": 1,
+              "path": "full",
+              "compute": 52.8,
+              "render": 1.6
+            }
+          ],
+          "overflow": 0,
+          "version": "0.7.0",
+          "headings": 67,
+          "heap": 19802727,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "mobile",
+          "width": 390,
+          "bytes": 628,
+          "startup": 83.19999998807907,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 15.5,
+            "parseMs": 11.8,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 1,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 1
+          },
+          "updates": [
+            {
+              "events": 0.800000011920929,
+              "settled": 207.4000000357628,
+              "paint": 219.5,
+              "count": 1,
+              "path": "full",
+              "compute": 3.4,
+              "render": 1
+            },
+            {
+              "events": 0.5,
+              "settled": 217.5,
+              "paint": 233.5,
+              "count": 1,
+              "path": "full",
+              "compute": 3.1,
+              "render": 1.1
+            },
+            {
+              "events": 0.40000003576278687,
+              "settled": 217,
+              "paint": 233.69999998807907,
+              "count": 1,
+              "path": "full",
+              "compute": 2.4,
+              "render": 1
+            }
+          ],
+          "overflow": 0,
+          "version": "0.7.0",
+          "headings": 8,
+          "heap": 10026134,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "compact",
+          "width": 320,
+          "bytes": 628,
+          "startup": 120.39999997615814,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 16.5,
+            "parseMs": 22.8,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 1,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 1
+          },
+          "updates": [
+            {
+              "events": 0.800000011920929,
+              "settled": 219.5,
+              "paint": 236.39999997615814,
+              "count": 1,
+              "path": "full",
+              "compute": 2.8,
+              "render": 0.7
+            },
+            {
+              "events": 0.3999999761581421,
+              "settled": 217.19999998807907,
+              "paint": 233.30000001192093,
+              "count": 1,
+              "path": "full",
+              "compute": 2.4,
+              "render": 0.7
+            },
+            {
+              "events": 0.5,
+              "settled": 204.79999995231628,
+              "paint": 216.79999995231628,
+              "count": 1,
+              "path": "full",
+              "compute": 1.5,
+              "render": 0.7
+            }
+          ],
+          "overflow": 0,
+          "version": "0.7.0",
+          "headings": 8,
+          "heap": 10332205,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "metrics",
+          "width": 1300,
+          "bytes": 20028,
+          "startup": 89.89999997615814,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 4.6,
+            "parseMs": 63.1,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 0,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 0
+          },
+          "updates": [
+            {
+              "events": 5.899999976158142,
+              "settled": 260.80000001192093,
+              "paint": 262.30000001192093,
+              "count": 1,
+              "path": "full",
+              "compute": 36.3,
+              "render": 4.1
+            },
+            {
+              "events": 5.199999988079071,
+              "settled": 318.10000002384186,
+              "paint": 321.9000000357628,
+              "count": 1,
+              "path": "full",
+              "compute": 30.6,
+              "render": 4.7
+            },
+            {
+              "events": 7.399999976158142,
+              "settled": 494.69999998807907,
+              "paint": 496.7999999523163,
+              "count": 1,
+              "path": "full",
+              "compute": 37.5,
+              "render": 3.6
+            }
+          ],
+          "overflow": 0,
+          "version": "0.7.0",
+          "headings": 253,
+          "heap": 9909333,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "large",
+          "width": 1300,
+          "bytes": 1051588,
+          "startup": 89.80000001192093,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 4.7,
+            "parseMs": 328.7,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 0,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 0
+          },
+          "updates": [
+            {
+              "events": 31.900000035762787,
+              "settled": 1211.1000000238419,
+              "paint": 1213.9000000357628,
+              "count": 1,
+              "path": "full",
+              "compute": 255.1,
+              "render": 5.2
+            },
+            {
+              "events": 25.69999998807907,
+              "settled": 1608.5,
+              "paint": 1618.8999999761581,
+              "count": 1,
+              "path": "full",
+              "compute": 575.8,
+              "render": 7.7
+            },
+            {
+              "events": 37.40000003576279,
+              "settled": 1614.699999988079,
+              "paint": 1625.1000000238419,
+              "count": 1,
+              "path": "full",
+              "compute": 571.5,
+              "render": 6.5
+            }
+          ],
+          "overflow": 0,
+          "version": "0.7.0",
+          "headings": 653,
+          "heap": 46001771,
+          "external": [],
+          "errors": []
+        }
+      ]
+    },
+    {
+      "browser": "161.0.8219.4",
+      "node": "v26.14.0",
+      "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+      "memory": 24445165568,
+      "platform": "win32",
+      "base": "http://127.0.0.1:4392/chat-exportable/",
+      "rows": [
+        {
+          "id": "desktop",
+          "width": 1380,
+          "bytes": 628,
+          "startup": 94.80000001192093,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 30.6,
+            "parseMs": 12.9,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 1,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 1
+          },
+          "updates": [
+            {
+              "events": 0.8999999761581421,
+              "settled": 42.30000001192093,
+              "paint": 57.80000001192093,
+              "count": 1,
+              "path": "full",
+              "compute": 3.300000011920929,
+              "render": 1.2
+            },
+            {
+              "events": 0.5,
+              "settled": 33.89999997615814,
+              "paint": 50.59999996423721,
+              "count": 1,
+              "path": "full",
+              "compute": 3.5,
+              "render": 0.8
+            },
+            {
+              "events": 0.7000000476837158,
+              "settled": 33.80000001192093,
+              "paint": 49.200000047683716,
+              "count": 1,
+              "path": "full",
+              "compute": 2.800000011920929,
+              "render": 1
+            }
+          ],
+          "overflow": 0,
+          "version": "0.8.0",
+          "headings": 8,
+          "heap": 11217909,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "plain-7",
+          "width": 1300,
+          "bytes": 11310,
+          "startup": 76.39999997615814,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 0.8,
+            "parseMs": 14.4,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 0,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 0
+          },
+          "updates": [
+            {
+              "events": 0.699999988079071,
+              "settled": 39.30000001192093,
+              "paint": 55.39999997615814,
+              "count": 1,
+              "path": "local",
+              "compute": 4,
+              "render": 0.19999998807907104
+            },
+            {
+              "events": 0.3999999761581421,
+              "settled": 33.89999997615814,
+              "paint": 50.5,
+              "count": 1,
+              "path": "local",
+              "compute": 0.800000011920929,
+              "render": 0.19999998807907104
+            },
+            {
+              "events": 0.800000011920929,
+              "settled": 33.09999996423721,
+              "paint": 49.59999996423721,
+              "count": 1,
+              "path": "local",
+              "compute": 1,
+              "render": 0.10000002384185791
+            }
+          ],
+          "overflow": 0,
+          "version": "0.8.0",
+          "headings": 10,
+          "heap": 10502422,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "plain-64",
+          "width": 1300,
+          "bytes": 103476,
+          "startup": 80.79999995231628,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 1,
+            "parseMs": 62.6,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 0,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 0
+          },
+          "updates": [
+            {
+              "events": 1.5,
+              "settled": 43.10000002384186,
+              "paint": 59.90000003576279,
+              "count": 1,
+              "path": "local",
+              "compute": 4.399999976158142,
+              "render": 0.20000004768371582
+            },
+            {
+              "events": 1.0999999642372131,
+              "settled": 34,
+              "paint": 49.09999996423721,
+              "count": 1,
+              "path": "local",
+              "compute": 1.5,
+              "render": 0.19999998807907104
+            },
+            {
+              "events": 1.800000011920929,
+              "settled": 34.40000003576279,
+              "paint": 51,
+              "count": 1,
+              "path": "local",
+              "compute": 1.800000011920929,
+              "render": 0.19999998807907104
+            }
+          ],
+          "overflow": 0,
+          "version": "0.8.0",
+          "headings": 67,
+          "heap": 13410627,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "mobile",
+          "width": 390,
+          "bytes": 628,
+          "startup": 75.90000003576279,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 17.9,
+            "parseMs": 13.4,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 1,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 1
+          },
+          "updates": [
+            {
+              "events": 0.800000011920929,
+              "settled": 35.69999998807907,
+              "paint": 53,
+              "count": 1,
+              "path": "full",
+              "compute": 5.100000023841858,
+              "render": 0.8
+            },
+            {
+              "events": 0.5,
+              "settled": 33.19999998807907,
+              "paint": 50.30000001192093,
+              "count": 1,
+              "path": "full",
+              "compute": 2.699999988079071,
+              "render": 0.7
+            },
+            {
+              "events": 0.699999988079071,
+              "settled": 32.80000001192093,
+              "paint": 49.39999997615814,
+              "count": 1,
+              "path": "full",
+              "compute": 2.199999988079071,
+              "render": 1
+            }
+          ],
+          "overflow": 0,
+          "version": "0.8.0",
+          "headings": 8,
+          "heap": 11628120,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "compact",
+          "width": 320,
+          "bytes": 628,
+          "startup": 86.30000001192093,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 16.6,
+            "parseMs": 12,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 1,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 1
+          },
+          "updates": [
+            {
+              "events": 0.699999988079071,
+              "settled": 38.69999998807907,
+              "paint": 55.40000003576279,
+              "count": 1,
+              "path": "full",
+              "compute": 3.199999988079071,
+              "render": 1.1
+            },
+            {
+              "events": 0.40000003576278687,
+              "settled": 33.30000001192093,
+              "paint": 50,
+              "count": 1,
+              "path": "full",
+              "compute": 2.800000011920929,
+              "render": 0.7
+            },
+            {
+              "events": 0.40000003576278687,
+              "settled": 33.10000002384186,
+              "paint": 50.19999998807907,
+              "count": 1,
+              "path": "full",
+              "compute": 4,
+              "render": 1.3
+            }
+          ],
+          "overflow": 0,
+          "version": "0.8.0",
+          "headings": 8,
+          "heap": 11337255,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "metrics",
+          "width": 1300,
+          "bytes": 20028,
+          "startup": 81.5,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 5.6,
+            "parseMs": 69.8,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 0,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 0
+          },
+          "updates": [
+            {
+              "events": 0.8999999761581421,
+              "settled": 115.80000001192093,
+              "paint": 117.69999998807907,
+              "count": 1,
+              "path": "full",
+              "compute": 69.69999998807907,
+              "render": 5.1
+            },
+            {
+              "events": 0.800000011920929,
+              "settled": 100.5,
+              "paint": 102,
+              "count": 1,
+              "path": "full",
+              "compute": 58.89999997615814,
+              "render": 4.4
+            },
+            {
+              "events": 1,
+              "settled": 110.20000004768372,
+              "paint": 112.90000003576279,
+              "count": 1,
+              "path": "full",
+              "compute": 63.30000001192093,
+              "render": 5.1
+            }
+          ],
+          "overflow": 0,
+          "version": "0.8.0",
+          "headings": 253,
+          "heap": 10916341,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "large",
+          "width": 1300,
+          "bytes": 1051588,
+          "startup": 102.59999996423721,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 3.9,
+            "parseMs": 354.1,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 0,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 0
+          },
+          "updates": [
+            {
+              "events": 1.300000011920929,
+              "settled": 74.30000001192093,
+              "paint": 76.60000002384186,
+              "count": 1,
+              "path": "local",
+              "compute": 22.600000023841858,
+              "render": 2
+            },
+            {
+              "events": 1.2999999523162842,
+              "settled": 55.5,
+              "paint": 57.09999996423721,
+              "count": 1,
+              "path": "local",
+              "compute": 12.599999964237213,
+              "render": 1.100000023841858
+            },
+            {
+              "events": 0.9000000357627869,
+              "settled": 64.60000002384186,
+              "paint": 67.10000002384186,
+              "count": 1,
+              "path": "local",
+              "compute": 12.300000011920929,
+              "render": 1.9000000357627869
+            }
+          ],
+          "overflow": 0,
+          "version": "0.8.0",
+          "headings": 653,
+          "heap": 31005450,
+          "external": [],
+          "errors": []
+        }
+      ]
+    }
+  ],
+  "interaction": [
+    {
+      "version": "0.7.0",
+      "startup": 106.5,
+      "hasConversation": true,
+      "format": "markdown",
+      "adapter": "markdown",
+      "renderMs": 33.3,
+      "parseMs": 24.9,
+      "codeBlocksHighlighted": 0,
+      "codeBlocksPlain": 0,
+      "mermaidRendered": 0,
+      "mermaidFailed": 0,
+      "mathRendered": 144,
+      "heap": 10896949,
+      "visibleMs": 292.30000001192093,
+      "widgets": 16,
+      "updateMedianMs": 0.699999988079071,
+      "updateP95Ms": 1.399999976158142,
+      "html": {
+        "bytes": 762014,
+        "offlineMs": 393.39999997615814,
+        "inputs": 0
+      },
+      "interactive": {
+        "bytes": 803805,
+        "offlineMs": 401.2999999523163,
+        "inputs": 16
+      },
+      "browser": "161.0.8219.4",
+      "node": "v26.14.0",
+      "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+      "platform": "win32"
+    },
+    {
+      "version": "0.8.0",
+      "startup": 94.30000001192093,
+      "hasConversation": true,
+      "format": "markdown",
+      "adapter": "markdown",
+      "renderMs": 35.3,
+      "parseMs": 33.4,
+      "codeBlocksHighlighted": 0,
+      "codeBlocksPlain": 0,
+      "mermaidRendered": 0,
+      "mermaidFailed": 0,
+      "mathRendered": 144,
+      "heap": 11048431,
+      "visibleMs": 310.60000002384186,
+      "widgets": 16,
+      "updateMedianMs": 0.6000000238418579,
+      "updateP95Ms": 1.5,
+      "html": {
+        "bytes": 762014,
+        "offlineMs": 390.10000002384186,
+        "inputs": 0
+      },
+      "interactive": {
+        "bytes": 803968,
+        "offlineMs": 383.5,
+        "inputs": 16
+      },
+      "browser": "161.0.8219.4",
+      "node": "v26.14.0",
+      "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+      "platform": "win32"
+    }
+  ],
+  "distBytes": [
+    7575529,
+    7592872
+  ],
+  "cache": {
+    "browser": "161.0.8219.4",
+    "before": "0.7.0",
+    "after": "0.8.0",
+    "initial": [
+      {
+        "name": "workbox-precache-v2-http://127.0.0.1:4284/chat-exportable/",
+        "count": 13,
+        "bytes": 1354403
+      },
+      {
+        "name": "ce-assets-v7",
+        "count": 29,
+        "bytes": 710678
+      },
+      {
+        "name": "ce-assets-v8",
+        "count": 29,
+        "bytes": 710678
+      }
+    ],
+    "full": [
+      {
+        "name": "workbox-precache-v2-http://127.0.0.1:4284/chat-exportable/",
+        "count": 13,
+        "bytes": 1354403
+      },
+      {
+        "name": "ce-assets-v7",
+        "count": 29,
+        "bytes": 710678
+      },
+      {
+        "name": "ce-assets-v8",
+        "count": 308,
+        "bytes": 6220465
+      }
+    ],
+    "offline": "0.8.0"
+  },
+  "sdk": {
+    "ok": true,
+    "node": "v26.14.0",
+    "platform": "win32",
+    "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+    "browser": "161.0.8219.4",
+    "batchMs": 2612.4260999999997,
+    "bytes": [
+      7401,
+      596,
+      7590
+    ],
+    "files": 3,
+    "formats": 5,
+    "network": 0
+  },
+  "underLoad": {
+    "gate": {
+      "rows": [
+        {
+          "target": "10 KB",
+          "inputBytes": 14322,
+          "before": 34,
+          "after": 38.2,
+          "percent": 12.352941176470589
+        },
+        {
+          "target": "100 KB",
+          "inputBytes": 104889,
+          "before": 198.8,
+          "after": 138.7,
+          "percent": -30.231388329979893
+        },
+        {
+          "target": "1 MB",
+          "inputBytes": 1048876,
+          "before": 1838.3,
+          "after": 1140.2,
+          "percent": -37.97530326932491
+        }
+      ],
+      "results": [
+        [
+          {
+            "version": "0.7.0",
+            "env": {
+              "date": "2026-12-21T16:29:43.319Z",
+              "browser": "Chromium 161.0.8219.4",
+              "platform": "win32 x64",
+              "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+              "totalMemGB": 22.8,
+              "node": "v26.14.0"
+            },
+            "rows": [
+              {
+                "target": "10 KB",
+                "inputBytes": 14322,
+                "parseMs": 24.1,
+                "renderMs": 16.1,
+                "totalMs": 40.2,
+                "codeHighlighted": 3,
+                "codePlain": 0,
+                "mathRendered": 6,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "100 KB",
+                "inputBytes": 104889,
+                "parseMs": 134.6,
+                "renderMs": 110.4,
+                "totalMs": 245,
+                "codeHighlighted": 22,
+                "codePlain": 0,
+                "mathRendered": 44,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "1 MB",
+                "inputBytes": 1048876,
+                "parseMs": 1048.9,
+                "renderMs": 859,
+                "totalMs": 1907.9,
+                "codeHighlighted": 220,
+                "codePlain": 0,
+                "mathRendered": 400,
+                "heapDeltaMB": 0
+              }
+            ]
+          },
+          {
+            "version": "0.7.0",
+            "env": {
+              "date": "2026-12-21T16:31:16.735Z",
+              "browser": "Chromium 161.0.8219.4",
+              "platform": "win32 x64",
+              "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+              "totalMemGB": 22.8,
+              "node": "v26.14.0"
+            },
+            "rows": [
+              {
+                "target": "10 KB",
+                "inputBytes": 14322,
+                "parseMs": 17.4,
+                "renderMs": 16.6,
+                "totalMs": 34,
+                "codeHighlighted": 3,
+                "codePlain": 0,
+                "mathRendered": 6,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "100 KB",
+                "inputBytes": 104889,
+                "parseMs": 106.7,
+                "renderMs": 92.1,
+                "totalMs": 198.8,
+                "codeHighlighted": 22,
+                "codePlain": 0,
+                "mathRendered": 44,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "1 MB",
+                "inputBytes": 1048876,
+                "parseMs": 1026.5,
+                "renderMs": 811.8,
+                "totalMs": 1838.3,
+                "codeHighlighted": 220,
+                "codePlain": 0,
+                "mathRendered": 400,
+                "heapDeltaMB": 0
+              }
+            ]
+          },
+          {
+            "version": "0.7.0",
+            "env": {
+              "date": "2026-12-21T16:31:41.636Z",
+              "browser": "Chromium 161.0.8219.4",
+              "platform": "win32 x64",
+              "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+              "totalMemGB": 22.8,
+              "node": "v26.14.0"
+            },
+            "rows": [
+              {
+                "target": "10 KB",
+                "inputBytes": 14322,
+                "parseMs": 19.6,
+                "renderMs": 31.6,
+                "totalMs": 51.2,
+                "codeHighlighted": 3,
+                "codePlain": 0,
+                "mathRendered": 6,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "100 KB",
+                "inputBytes": 104889,
+                "parseMs": 109.5,
+                "renderMs": 95.2,
+                "totalMs": 204.7,
+                "codeHighlighted": 22,
+                "codePlain": 0,
+                "mathRendered": 44,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "1 MB",
+                "inputBytes": 1048876,
+                "parseMs": 1161.9,
+                "renderMs": 1022.3,
+                "totalMs": 2184.2,
+                "codeHighlighted": 220,
+                "codePlain": 0,
+                "mathRendered": 400,
+                "heapDeltaMB": 0
+              }
+            ]
+          },
+          {
+            "version": "0.7.0",
+            "env": {
+              "date": "2026-12-21T16:32:58.214Z",
+              "browser": "Chromium 161.0.8219.4",
+              "platform": "win32 x64",
+              "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+              "totalMemGB": 22.8,
+              "node": "v26.14.0"
+            },
+            "rows": [
+              {
+                "target": "10 KB",
+                "inputBytes": 14322,
+                "parseMs": 18.3,
+                "renderMs": 14.3,
+                "totalMs": 32.6,
+                "codeHighlighted": 3,
+                "codePlain": 0,
+                "mathRendered": 6,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "100 KB",
+                "inputBytes": 104889,
+                "parseMs": 69.5,
+                "renderMs": 70.6,
+                "totalMs": 140.1,
+                "codeHighlighted": 22,
+                "codePlain": 0,
+                "mathRendered": 44,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "1 MB",
+                "inputBytes": 1048876,
+                "parseMs": 761.7,
+                "renderMs": 711.6,
+                "totalMs": 1473.3000000000002,
+                "codeHighlighted": 220,
+                "codePlain": 0,
+                "mathRendered": 400,
+                "heapDeltaMB": 0
+              }
+            ]
+          },
+          {
+            "version": "0.7.0",
+            "env": {
+              "date": "2026-12-21T16:33:16.347Z",
+              "browser": "Chromium 161.0.8219.4",
+              "platform": "win32 x64",
+              "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+              "totalMemGB": 22.8,
+              "node": "v26.14.0"
+            },
+            "rows": [
+              {
+                "target": "10 KB",
+                "inputBytes": 14322,
+                "parseMs": 10.4,
+                "renderMs": 11.5,
+                "totalMs": 21.9,
+                "codeHighlighted": 3,
+                "codePlain": 0,
+                "mathRendered": 6,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "100 KB",
+                "inputBytes": 104889,
+                "parseMs": 91.8,
+                "renderMs": 77.3,
+                "totalMs": 169.1,
+                "codeHighlighted": 22,
+                "codePlain": 0,
+                "mathRendered": 44,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "1 MB",
+                "inputBytes": 1048876,
+                "parseMs": 749.7,
+                "renderMs": 635.6,
+                "totalMs": 1385.3000000000002,
+                "codeHighlighted": 220,
+                "codePlain": 0,
+                "mathRendered": 400,
+                "heapDeltaMB": 0
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "version": "0.8.0",
+            "env": {
+              "date": "2026-12-21T16:30:14.055Z",
+              "browser": "Chromium 161.0.8219.4",
+              "platform": "win32 x64",
+              "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+              "totalMemGB": 22.8,
+              "node": "v26.14.0"
+            },
+            "rows": [
+              {
+                "target": "10 KB",
+                "inputBytes": 14322,
+                "parseMs": 24.6,
+                "renderMs": 7.8,
+                "totalMs": 32.4,
+                "codeHighlighted": 3,
+                "codePlain": 0,
+                "mathRendered": 6,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "100 KB",
+                "inputBytes": 104889,
+                "parseMs": 109,
+                "renderMs": 38.7,
+                "totalMs": 147.7,
+                "codeHighlighted": 22,
+                "codePlain": 0,
+                "mathRendered": 44,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "1 MB",
+                "inputBytes": 1048876,
+                "parseMs": 966.6,
+                "renderMs": 364.7,
+                "totalMs": 1331.3,
+                "codeHighlighted": 220,
+                "codePlain": 0,
+                "mathRendered": 400,
+                "heapDeltaMB": 0
+              }
+            ]
+          },
+          {
+            "version": "0.8.0",
+            "env": {
+              "date": "2026-12-21T16:30:44.414Z",
+              "browser": "Chromium 161.0.8219.4",
+              "platform": "win32 x64",
+              "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+              "totalMemGB": 22.8,
+              "node": "v26.14.0"
+            },
+            "rows": [
+              {
+                "target": "10 KB",
+                "inputBytes": 14322,
+                "parseMs": 39.4,
+                "renderMs": 10.3,
+                "totalMs": 49.7,
+                "codeHighlighted": 3,
+                "codePlain": 0,
+                "mathRendered": 6,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "100 KB",
+                "inputBytes": 104889,
+                "parseMs": 106.4,
+                "renderMs": 45.2,
+                "totalMs": 151.60000000000002,
+                "codeHighlighted": 22,
+                "codePlain": 0,
+                "mathRendered": 44,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "1 MB",
+                "inputBytes": 1048876,
+                "parseMs": 832.5,
+                "renderMs": 307.7,
+                "totalMs": 1140.2,
+                "codeHighlighted": 220,
+                "codePlain": 0,
+                "mathRendered": 400,
+                "heapDeltaMB": 0
+              }
+            ]
+          },
+          {
+            "version": "0.8.0",
+            "env": {
+              "date": "2026-12-21T16:32:12.928Z",
+              "browser": "Chromium 161.0.8219.4",
+              "platform": "win32 x64",
+              "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+              "totalMemGB": 22.8,
+              "node": "v26.14.0"
+            },
+            "rows": [
+              {
+                "target": "10 KB",
+                "inputBytes": 14322,
+                "parseMs": 22.3,
+                "renderMs": 15.9,
+                "totalMs": 38.2,
+                "codeHighlighted": 3,
+                "codePlain": 0,
+                "mathRendered": 6,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "100 KB",
+                "inputBytes": 104889,
+                "parseMs": 104,
+                "renderMs": 34.7,
+                "totalMs": 138.7,
+                "codeHighlighted": 22,
+                "codePlain": 0,
+                "mathRendered": 44,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "1 MB",
+                "inputBytes": 1048876,
+                "parseMs": 841.6,
+                "renderMs": 335.8,
+                "totalMs": 1177.4,
+                "codeHighlighted": 220,
+                "codePlain": 0,
+                "mathRendered": 400,
+                "heapDeltaMB": 0
+              }
+            ]
+          },
+          {
+            "version": "0.8.0",
+            "env": {
+              "date": "2026-12-21T16:32:37.741Z",
+              "browser": "Chromium 161.0.8219.4",
+              "platform": "win32 x64",
+              "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+              "totalMemGB": 22.8,
+              "node": "v26.14.0"
+            },
+            "rows": [
+              {
+                "target": "10 KB",
+                "inputBytes": 14322,
+                "parseMs": 28.3,
+                "renderMs": 13.9,
+                "totalMs": 42.2,
+                "codeHighlighted": 3,
+                "codePlain": 0,
+                "mathRendered": 6,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "100 KB",
+                "inputBytes": 104889,
+                "parseMs": 100.4,
+                "renderMs": 36.5,
+                "totalMs": 136.9,
+                "codeHighlighted": 22,
+                "codePlain": 0,
+                "mathRendered": 44,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "1 MB",
+                "inputBytes": 1048876,
+                "parseMs": 738.5,
+                "renderMs": 287.3,
+                "totalMs": 1025.8,
+                "codeHighlighted": 220,
+                "codePlain": 0,
+                "mathRendered": 400,
+                "heapDeltaMB": 0
+              }
+            ]
+          },
+          {
+            "version": "0.8.0",
+            "env": {
+              "date": "2026-12-21T16:33:34.016Z",
+              "browser": "Chromium 161.0.8219.4",
+              "platform": "win32 x64",
+              "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+              "totalMemGB": 22.8,
+              "node": "v26.14.0"
+            },
+            "rows": [
+              {
+                "target": "10 KB",
+                "inputBytes": 14322,
+                "parseMs": 13.6,
+                "renderMs": 7.3,
+                "totalMs": 20.9,
+                "codeHighlighted": 3,
+                "codePlain": 0,
+                "mathRendered": 6,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "100 KB",
+                "inputBytes": 104889,
+                "parseMs": 63.4,
+                "renderMs": 25.3,
+                "totalMs": 88.7,
+                "codeHighlighted": 22,
+                "codePlain": 0,
+                "mathRendered": 44,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "1 MB",
+                "inputBytes": 1048876,
+                "parseMs": 778.7,
+                "renderMs": 172,
+                "totalMs": 950.7,
+                "codeHighlighted": 220,
+                "codePlain": 0,
+                "mathRendered": 400,
+                "heapDeltaMB": 0
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    "editor": [
+      {
+        "browser": "161.0.8219.4",
+        "node": "v26.14.0",
+        "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+        "memory": 24445165568,
+        "platform": "win32",
+        "base": "http://127.0.0.1:4289/chat-exportable/",
+        "rows": [
+          {
+            "id": "desktop",
+            "width": 1380,
+            "bytes": 628,
+            "startup": 209.90000009536743,
+            "initial": {
+              "hasConversation": true,
+              "format": "markdown",
+              "adapter": "markdown",
+              "renderMs": 175.5,
+              "parseMs": 26.7,
+              "codeBlocksHighlighted": 0,
+              "codeBlocksPlain": 1,
+              "mermaidRendered": 0,
+              "mermaidFailed": 0,
+              "mathRendered": 1
+            },
+            "updates": [
+              {
+                "events": 1.2999999523162842,
+                "settled": 222.5,
+                "paint": 236.89999997615814,
+                "count": 1,
+                "path": "full",
+                "compute": 6.6,
+                "render": 1.7
+              },
+              {
+                "events": 0.6999999284744263,
+                "settled": 229.09999990463257,
+                "paint": 233.59999990463257,
+                "count": 1,
+                "path": "full",
+                "compute": 4.6,
+                "render": 2.7
+              },
+              {
+                "events": 0.8000000715255737,
+                "settled": 224.5,
+                "paint": 237.80000007152557,
+                "count": 1,
+                "path": "full",
+                "compute": 3.5,
+                "render": 1.7
+              }
+            ],
+            "overflow": 0,
+            "version": "0.7.0",
+            "headings": 8,
+            "heap": 10495418,
+            "external": [],
+            "errors": []
+          },
+          {
+            "id": "plain-7",
+            "width": 1300,
+            "bytes": 11310,
+            "startup": 359.2999999523163,
+            "initial": {
+              "hasConversation": true,
+              "format": "markdown",
+              "adapter": "markdown",
+              "renderMs": 1,
+              "parseMs": 26.1,
+              "codeBlocksHighlighted": 0,
+              "codeBlocksPlain": 0,
+              "mermaidRendered": 0,
+              "mermaidFailed": 0,
+              "mathRendered": 0
+            },
+            "updates": [
+              {
+                "events": 1.0999999046325684,
+                "settled": 222,
+                "paint": 238,
+                "count": 1,
+                "path": "full",
+                "compute": 8.9,
+                "render": 0.4
+              },
+              {
+                "events": 0.9000000953674316,
+                "settled": 217.80000007152557,
+                "paint": 234,
+                "count": 1,
+                "path": "full",
+                "compute": 9.9,
+                "render": 0.3
+              },
+              {
+                "events": 0.9000000953674316,
+                "settled": 218,
+                "paint": 233.20000004768372,
+                "count": 1,
+                "path": "full",
+                "compute": 7.2,
+                "render": 0.3
+              }
+            ],
+            "overflow": 0,
+            "version": "0.7.0",
+            "headings": 10,
+            "heap": 9662069,
+            "external": [],
+            "errors": []
+          },
+          {
+            "id": "plain-64",
+            "width": 1300,
+            "bytes": 103476,
+            "startup": 390,
+            "initial": {
+              "hasConversation": true,
+              "format": "markdown",
+              "adapter": "markdown",
+              "renderMs": 1.6,
+              "parseMs": 99.5,
+              "codeBlocksHighlighted": 0,
+              "codeBlocksPlain": 0,
+              "mermaidRendered": 0,
+              "mermaidFailed": 0,
+              "mathRendered": 0
+            },
+            "updates": [
+              {
+                "events": 5.800000071525574,
+                "settled": 941.6000000238419,
+                "paint": 943.2000000476837,
+                "count": 1,
+                "path": "full",
+                "compute": 55.1,
+                "render": 1.1
+              },
+              {
+                "events": 4.699999928474426,
+                "settled": 921.1999999284744,
+                "paint": 922.2999999523163,
+                "count": 1,
+                "path": "full",
+                "compute": 50.7,
+                "render": 0.9
+              },
+              {
+                "events": 3.100000023841858,
+                "settled": 953,
+                "paint": 954.7999999523163,
+                "count": 1,
+                "path": "full",
+                "compute": 76.6,
+                "render": 4.8
+              }
+            ],
+            "overflow": 0,
+            "version": "0.7.0",
+            "headings": 67,
+            "heap": 16690782,
+            "external": [],
+            "errors": []
+          },
+          {
+            "id": "mobile",
+            "width": 390,
+            "bytes": 628,
+            "startup": 508,
+            "initial": {
+              "hasConversation": true,
+              "format": "markdown",
+              "adapter": "markdown",
+              "renderMs": 20.7,
+              "parseMs": 22,
+              "codeBlocksHighlighted": 0,
+              "codeBlocksPlain": 1,
+              "mermaidRendered": 0,
+              "mermaidFailed": 0,
+              "mathRendered": 1
+            },
+            "updates": [
+              {
+                "events": 0.7999999523162842,
+                "settled": 217,
+                "paint": 226.79999995231628,
+                "count": 1,
+                "path": "full",
+                "compute": 3.6,
+                "render": 1.3
+              },
+              {
+                "events": 0.5,
+                "settled": 217.69999992847443,
+                "paint": 233.39999997615814,
+                "count": 1,
+                "path": "full",
+                "compute": 5.3,
+                "render": 1.3
+              },
+              {
+                "events": 0.5,
+                "settled": 217.29999995231628,
+                "paint": 233.5,
+                "count": 1,
+                "path": "full",
+                "compute": 4.5,
+                "render": 1.4
+              }
+            ],
+            "overflow": 0,
+            "version": "0.7.0",
+            "headings": 8,
+            "heap": 10026906,
+            "external": [],
+            "errors": []
+          },
+          {
+            "id": "compact",
+            "width": 320,
+            "bytes": 628,
+            "startup": 350.1999999284744,
+            "initial": {
+              "hasConversation": true,
+              "format": "markdown",
+              "adapter": "markdown",
+              "renderMs": 22.8,
+              "parseMs": 21.8,
+              "codeBlocksHighlighted": 0,
+              "codeBlocksPlain": 1,
+              "mermaidRendered": 0,
+              "mermaidFailed": 0,
+              "mathRendered": 1
+            },
+            "updates": [
+              {
+                "events": 0.7000000476837158,
+                "settled": 221.39999997615814,
+                "paint": 237.5,
+                "count": 1,
+                "path": "full",
+                "compute": 3.6,
+                "render": 1.4
+              },
+              {
+                "events": 1,
+                "settled": 218.29999995231628,
+                "paint": 233.60000002384186,
+                "count": 1,
+                "path": "full",
+                "compute": 4.8,
+                "render": 1.1
+              },
+              {
+                "events": 0.8999999761581421,
+                "settled": 216.89999997615814,
+                "paint": 233.69999992847443,
+                "count": 1,
+                "path": "full",
+                "compute": 3.4,
+                "render": 1.2
+              }
+            ],
+            "overflow": 0,
+            "version": "0.7.0",
+            "headings": 8,
+            "heap": 10043110,
+            "external": [],
+            "errors": []
+          },
+          {
+            "id": "metrics",
+            "width": 1300,
+            "bytes": 20028,
+            "startup": 526.0999999046326,
+            "initial": {
+              "hasConversation": true,
+              "format": "markdown",
+              "adapter": "markdown",
+              "renderMs": 9.3,
+              "parseMs": 130,
+              "codeBlocksHighlighted": 0,
+              "codeBlocksPlain": 0,
+              "mermaidRendered": 0,
+              "mermaidFailed": 0,
+              "mathRendered": 0
+            },
+            "updates": [
+              {
+                "events": 13,
+                "settled": 599.6000000238419,
+                "paint": 607.6000000238419,
+                "count": 1,
+                "path": "full",
+                "compute": 129.6,
+                "render": 21.2
+              },
+              {
+                "events": 17.899999976158142,
+                "settled": 1274.2000000476837,
+                "paint": 1281.2999999523163,
+                "count": 1,
+                "path": "full",
+                "compute": 116.3,
+                "render": 16.6
+              },
+              {
+                "events": 16.600000023841858,
+                "settled": 2850.600000023842,
+                "paint": 2865,
+                "count": 1,
+                "path": "full",
+                "compute": 189.9,
+                "render": 20.4
+              }
+            ],
+            "overflow": 0,
+            "version": "0.7.0",
+            "headings": 253,
+            "heap": 9913817,
+            "external": [],
+            "errors": []
+          },
+          {
+            "id": "large",
+            "width": 1300,
+            "bytes": 1051588,
+            "startup": 1870.8000000715256,
+            "initial": {
+              "hasConversation": true,
+              "format": "markdown",
+              "adapter": "markdown",
+              "renderMs": 11.8,
+              "parseMs": 1162.4,
+              "codeBlocksHighlighted": 0,
+              "codeBlocksPlain": 0,
+              "mermaidRendered": 0,
+              "mermaidFailed": 0,
+              "mathRendered": 0
+            },
+            "updates": [
+              {
+                "events": 79.10000002384186,
+                "settled": 2323.8000000715256,
+                "paint": 2349.2000000476837,
+                "count": 1,
+                "path": "full",
+                "compute": 1134.1,
+                "render": 22.2
+              },
+              {
+                "events": 86.10000002384186,
+                "settled": 2405,
+                "paint": 2428.399999976158,
+                "count": 1,
+                "path": "full",
+                "compute": 1119,
+                "render": 15.4
+              },
+              {
+                "events": 76.60000002384186,
+                "settled": 3703.100000023842,
+                "paint": 3735.100000023842,
+                "count": 1,
+                "path": "full",
+                "compute": 1017.3,
+                "render": 15.1
+              }
+            ],
+            "overflow": 0,
+            "version": "0.7.0",
+            "headings": 653,
+            "heap": 22862621,
+            "external": [],
+            "errors": []
+          }
+        ]
+      },
+      {
+        "browser": "161.0.8219.4",
+        "node": "v26.14.0",
+        "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+        "memory": 24445165568,
+        "platform": "win32",
+        "base": "http://127.0.0.1:4392/chat-exportable/",
+        "rows": [
+          {
+            "id": "desktop",
+            "width": 1380,
+            "bytes": 628,
+            "startup": 297.10000002384186,
+            "initial": {
+              "hasConversation": true,
+              "format": "markdown",
+              "adapter": "markdown",
+              "renderMs": 39.8,
+              "parseMs": 20.9,
+              "codeBlocksHighlighted": 0,
+              "codeBlocksPlain": 1,
+              "mermaidRendered": 0,
+              "mermaidFailed": 0,
+              "mathRendered": 1
+            },
+            "updates": [
+              {
+                "events": 1.2999999523162842,
+                "settled": 50.89999997615814,
+                "paint": 66.29999995231628,
+                "count": 1,
+                "path": "full",
+                "compute": 10.899999976158142,
+                "render": 2.9
+              },
+              {
+                "events": 1.3000000715255737,
+                "settled": 40.200000047683716,
+                "paint": 45.800000071525574,
+                "count": 1,
+                "path": "full",
+                "compute": 5.899999976158142,
+                "render": 1.6
+              },
+              {
+                "events": 1.2999999523162842,
+                "settled": 38.699999928474426,
+                "paint": 53.39999997615814,
+                "count": 1,
+                "path": "full",
+                "compute": 5,
+                "render": 2.3
+              }
+            ],
+            "overflow": 0,
+            "version": "0.8.0",
+            "headings": 8,
+            "heap": 11627020,
+            "external": [],
+            "errors": []
+          },
+          {
+            "id": "plain-7",
+            "width": 1300,
+            "bytes": 11310,
+            "startup": 659.5,
+            "initial": {
+              "hasConversation": true,
+              "format": "markdown",
+              "adapter": "markdown",
+              "renderMs": 1.7,
+              "parseMs": 43.5,
+              "codeBlocksHighlighted": 0,
+              "codeBlocksPlain": 0,
+              "mermaidRendered": 0,
+              "mermaidFailed": 0,
+              "mathRendered": 0
+            },
+            "updates": [
+              {
+                "events": 1.100000023841858,
+                "settled": 38.200000047683716,
+                "paint": 44.89999997615814,
+                "count": 1,
+                "path": "local",
+                "compute": 5.299999952316284,
+                "render": 0.2999999523162842
+              },
+              {
+                "events": 1.100000023841858,
+                "settled": 34,
+                "paint": 50.700000047683716,
+                "count": 1,
+                "path": "local",
+                "compute": 2.600000023841858,
+                "render": 0.30000007152557373
+              },
+              {
+                "events": 1,
+                "settled": 34.09999990463257,
+                "paint": 48.799999952316284,
+                "count": 1,
+                "path": "local",
+                "compute": 1.1999999284744263,
+                "render": 0.19999992847442627
+              }
+            ],
+            "overflow": 0,
+            "version": "0.8.0",
+            "headings": 10,
+            "heap": 9400911,
+            "external": [],
+            "errors": []
+          },
+          {
+            "id": "plain-64",
+            "width": 1300,
+            "bytes": 103476,
+            "startup": 596.5,
+            "initial": {
+              "hasConversation": true,
+              "format": "markdown",
+              "adapter": "markdown",
+              "renderMs": 2.1,
+              "parseMs": 92.9,
+              "codeBlocksHighlighted": 0,
+              "codeBlocksPlain": 0,
+              "mermaidRendered": 0,
+              "mermaidFailed": 0,
+              "mathRendered": 0
+            },
+            "updates": [
+              {
+                "events": 1.2999999523162842,
+                "settled": 42.89999997615814,
+                "paint": 54.5,
+                "count": 1,
+                "path": "local",
+                "compute": 8.699999928474426,
+                "render": 0.2999999523162842
+              },
+              {
+                "events": 1.600000023841858,
+                "settled": 35.40000009536743,
+                "paint": 52,
+                "count": 1,
+                "path": "local",
+                "compute": 3.299999952316284,
+                "render": 0.30000007152557373
+              },
+              {
+                "events": 1.399999976158142,
+                "settled": 34.200000047683716,
+                "paint": 48.60000002384186,
+                "count": 1,
+                "path": "local",
+                "compute": 2.8000000715255737,
+                "render": 0.3999999761581421
+              }
+            ],
+            "overflow": 0,
+            "version": "0.8.0",
+            "headings": 67,
+            "heap": 13410351,
+            "external": [],
+            "errors": []
+          },
+          {
+            "id": "mobile",
+            "width": 390,
+            "bytes": 628,
+            "startup": 264.89999997615814,
+            "initial": {
+              "hasConversation": true,
+              "format": "markdown",
+              "adapter": "markdown",
+              "renderMs": 123.1,
+              "parseMs": 23.8,
+              "codeBlocksHighlighted": 0,
+              "codeBlocksPlain": 1,
+              "mermaidRendered": 0,
+              "mermaidFailed": 0,
+              "mathRendered": 1
+            },
+            "updates": [
+              {
+                "events": 1.100000023841858,
+                "settled": 41.10000002384186,
+                "paint": 47,
+                "count": 1,
+                "path": "full",
+                "compute": 5.799999952316284,
+                "render": 3.9
+              },
+              {
+                "events": 0.6000000238418579,
+                "settled": 31.800000071525574,
+                "paint": 48.700000047683716,
+                "count": 1,
+                "path": "full",
+                "compute": 4.299999952316284,
+                "render": 1.2
+              },
+              {
+                "events": 0.6000000238418579,
+                "settled": 37.39999997615814,
+                "paint": 49.799999952316284,
+                "count": 1,
+                "path": "full",
+                "compute": 6.399999976158142,
+                "render": 1.8
+              }
+            ],
+            "overflow": 0,
+            "version": "0.8.0",
+            "headings": 8,
+            "heap": 11364409,
+            "external": [],
+            "errors": []
+          },
+          {
+            "id": "compact",
+            "width": 320,
+            "bytes": 628,
+            "startup": 493.8000000715256,
+            "initial": {
+              "hasConversation": true,
+              "format": "markdown",
+              "adapter": "markdown",
+              "renderMs": 43.8,
+              "parseMs": 22.2,
+              "codeBlocksHighlighted": 0,
+              "codeBlocksPlain": 1,
+              "mermaidRendered": 0,
+              "mermaidFailed": 0,
+              "mathRendered": 1
+            },
+            "updates": [
+              {
+                "events": 0.8999999761581421,
+                "settled": 39.299999952316284,
+                "paint": 54.59999990463257,
+                "count": 1,
+                "path": "full",
+                "compute": 8.199999928474426,
+                "render": 1.9
+              },
+              {
+                "events": 0.6000000238418579,
+                "settled": 35.60000002384186,
+                "paint": 50.39999997615814,
+                "count": 1,
+                "path": "full",
+                "compute": 5.800000071525574,
+                "render": 1.9
+              },
+              {
+                "events": 0.7000000476837158,
+                "settled": 34.300000071525574,
+                "paint": 49.40000009536743,
+                "count": 1,
+                "path": "full",
+                "compute": 5,
+                "render": 1.5
+              }
+            ],
+            "overflow": 0,
+            "version": "0.8.0",
+            "headings": 8,
+            "heap": 11399567,
+            "external": [],
+            "errors": []
+          },
+          {
+            "id": "metrics",
+            "width": 1300,
+            "bytes": 20028,
+            "startup": 362.10000002384186,
+            "initial": {
+              "hasConversation": true,
+              "format": "markdown",
+              "adapter": "markdown",
+              "renderMs": 7.8,
+              "parseMs": 112.7,
+              "codeBlocksHighlighted": 0,
+              "codeBlocksPlain": 0,
+              "mermaidRendered": 0,
+              "mermaidFailed": 0,
+              "mathRendered": 0
+            },
+            "updates": [
+              {
+                "events": 2.600000023841858,
+                "settled": 194.89999997615814,
+                "paint": 200.20000004768372,
+                "count": 1,
+                "path": "full",
+                "compute": 120.19999992847443,
+                "render": 7.3
+              },
+              {
+                "events": 1.7000000476837158,
+                "settled": 213.30000007152557,
+                "paint": 217.80000007152557,
+                "count": 1,
+                "path": "full",
+                "compute": 141.70000004768372,
+                "render": 8.5
+              },
+              {
+                "events": 1.7999999523162842,
+                "settled": 199.19999992847443,
+                "paint": 205.29999995231628,
+                "count": 1,
+                "path": "full",
+                "compute": 131.89999997615814,
+                "render": 10.4
+              }
+            ],
+            "overflow": 0,
+            "version": "0.8.0",
+            "headings": 253,
+            "heap": 10912216,
+            "external": [],
+            "errors": []
+          },
+          {
+            "id": "large",
+            "width": 1300,
+            "bytes": 1051588,
+            "startup": 427.6999999284744,
+            "initial": {
+              "hasConversation": true,
+              "format": "markdown",
+              "adapter": "markdown",
+              "renderMs": 11.3,
+              "parseMs": 708,
+              "codeBlocksHighlighted": 0,
+              "codeBlocksPlain": 0,
+              "mermaidRendered": 0,
+              "mermaidFailed": 0,
+              "mathRendered": 0
+            },
+            "updates": [
+              {
+                "events": 2.299999952316284,
+                "settled": 91.89999997615814,
+                "paint": 94.79999995231628,
+                "count": 1,
+                "path": "local",
+                "compute": 32.300000071525574,
+                "render": 3.399999976158142
+              },
+              {
+                "events": 1.2000000476837158,
+                "settled": 75.70000004768372,
+                "paint": 78.89999997615814,
+                "count": 1,
+                "path": "local",
+                "compute": 18.800000071525574,
+                "render": 2.899999976158142
+              },
+              {
+                "events": 2.700000047683716,
+                "settled": 74.5,
+                "paint": 76.80000007152557,
+                "count": 1,
+                "path": "local",
+                "compute": 17.700000047683716,
+                "render": 1.6999999284744263
+              }
+            ],
+            "overflow": 0,
+            "version": "0.8.0",
+            "headings": 653,
+            "heap": 19901426,
+            "external": [],
+            "errors": []
+          }
+        ]
+      }
+    ]
+  },
+  "development": [
+    [
+      {
+        "target": "10 KB",
+        "inputBytes": 14322,
+        "before": 26.8,
+        "after": 35.5,
+        "percent": 32.46268656716418
+      },
+      {
+        "target": "100 KB",
+        "inputBytes": 104889,
+        "before": 148.3,
+        "after": 154.8,
+        "percent": 4.383007417397167
+      },
+      {
+        "target": "1 MB",
+        "inputBytes": 1048876,
+        "before": 1226.5,
+        "after": 1625.4,
+        "percent": 32.52344068487567
+      }
+    ],
+    [
+      {
+        "target": "10 KB",
+        "inputBytes": 14322,
+        "before": 25.5,
+        "after": 23.5,
+        "percent": -7.843137254901967
+      },
+      {
+        "target": "100 KB",
+        "inputBytes": 104889,
+        "before": 107.9,
+        "after": 130,
+        "percent": 20.48192771084336
+      },
+      {
+        "target": "1 MB",
+        "inputBytes": 1048876,
+        "before": 1280.3,
+        "after": 1285,
+        "percent": 0.3671014605951761
+      }
+    ],
+    [
+      {
+        "target": "10 KB",
+        "inputBytes": 14322,
+        "before": 20.299999999999997,
+        "after": 17.7,
+        "percent": -12.80788177339901
+      },
+      {
+        "target": "100 KB",
+        "inputBytes": 104889,
+        "before": 99.5,
+        "after": 71.5,
+        "percent": -28.14070351758794
+      },
+      {
+        "target": "1 MB",
+        "inputBytes": 1048876,
+        "before": 1067.9,
+        "after": 747,
+        "percent": -30.049630115179326
+      }
+    ]
+  ],
+  "nodePairs": [
+    [
+      {
+        "env": {
+          "node": "v26.14.0",
+          "platform": "win32 x64",
+          "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+          "totalMemGB": 22.8,
+          "date": "2026-12-26T04:09:35.626Z"
+        },
+        "rows": [
+          {
+            "format": "markdown",
+            "target": "10 KB",
+            "inputBytes": 14320,
+            "inputChars": 6568,
+            "parseMs": 29.78,
+            "renderMs": 66.28,
+            "totalMs": 96.06,
+            "messages": 1,
+            "blocks": 76,
+            "codeBlocks": 3,
+            "mathCount": 6,
+            "tableCount": 3,
+            "heapDeltaMB": 1.2982711791992188,
+            "renderCounts": {
+              "code": 3,
+              "math": 6
+            }
+          },
+          {
+            "format": "html",
+            "target": "10 KB",
+            "inputBytes": 18843,
+            "inputChars": 9125,
+            "parseMs": 18.71,
+            "renderMs": 43.57,
+            "totalMs": 62.28,
+            "messages": 4,
+            "blocks": 36,
+            "codeBlocks": 2,
+            "mathCount": 4,
+            "tableCount": 2,
+            "heapDeltaMB": 0.8526611328125,
+            "renderCounts": {
+              "code": 2,
+              "math": 4
+            }
+          },
+          {
+            "format": "markdown",
+            "target": "100 KB",
+            "inputBytes": 104887,
+            "inputChars": 48115,
+            "parseMs": 121.45,
+            "renderMs": 262.06,
+            "totalMs": 383.51,
+            "messages": 1,
+            "blocks": 551,
+            "codeBlocks": 22,
+            "mathCount": 44,
+            "tableCount": 22,
+            "heapDeltaMB": 2.6642684936523438,
+            "renderCounts": {
+              "code": 22,
+              "math": 44
+            }
+          },
+          {
+            "format": "html",
+            "target": "100 KB",
+            "inputBytes": 103511,
+            "inputChars": 50062,
+            "parseMs": 46.01,
+            "renderMs": 95.22,
+            "totalMs": 141.23,
+            "messages": 22,
+            "blocks": 198,
+            "codeBlocks": 11,
+            "mathCount": 22,
+            "tableCount": 11,
+            "heapDeltaMB": 2.801483154296875,
+            "renderCounts": {
+              "code": 11,
+              "math": 22
+            }
+          },
+          {
+            "format": "markdown",
+            "target": "1 MB",
+            "inputBytes": 1048874,
+            "inputChars": 481262,
+            "parseMs": 829.21,
+            "renderMs": 1661.24,
+            "totalMs": 2490.45,
+            "messages": 1,
+            "blocks": 5501,
+            "codeBlocks": 220,
+            "mathCount": 440,
+            "tableCount": 220,
+            "heapDeltaMB": 21.090309143066406,
+            "renderCounts": {
+              "code": 220,
+              "math": 400
+            }
+          },
+          {
+            "format": "html",
+            "target": "1 MB",
+            "inputBytes": 1054313,
+            "inputChars": 510105,
+            "parseMs": 391.93,
+            "renderMs": 656.27,
+            "totalMs": 1048.2,
+            "messages": 224,
+            "blocks": 2016,
+            "codeBlocks": 112,
+            "mathCount": 224,
+            "tableCount": 112,
+            "heapDeltaMB": 23.28626251220703,
+            "renderCounts": {
+              "code": 112,
+              "math": 224
+            }
+          }
+        ]
+      },
+      {
+        "env": {
+          "node": "v26.14.0",
+          "platform": "win32 x64",
+          "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+          "totalMemGB": 22.8,
+          "date": "2026-12-26T04:08:49.594Z"
+        },
+        "rows": [
+          {
+            "format": "markdown",
+            "target": "10 KB",
+            "inputBytes": 14320,
+            "inputChars": 6568,
+            "parseMs": 32.37,
+            "renderMs": 74.16,
+            "totalMs": 106.53,
+            "messages": 1,
+            "blocks": 76,
+            "codeBlocks": 3,
+            "mathCount": 6,
+            "tableCount": 3,
+            "heapDeltaMB": 2.1612548828125,
+            "renderCounts": {
+              "code": 3,
+              "math": 6
+            }
+          },
+          {
+            "format": "html",
+            "target": "10 KB",
+            "inputBytes": 18843,
+            "inputChars": 9125,
+            "parseMs": 20.13,
+            "renderMs": 34.41,
+            "totalMs": 54.53999999999999,
+            "messages": 4,
+            "blocks": 36,
+            "codeBlocks": 2,
+            "mathCount": 4,
+            "tableCount": 2,
+            "heapDeltaMB": 0.92724609375,
+            "renderCounts": {
+              "code": 2,
+              "math": 4
+            }
+          },
+          {
+            "format": "markdown",
+            "target": "100 KB",
+            "inputBytes": 104887,
+            "inputChars": 48115,
+            "parseMs": 122.36,
+            "renderMs": 172.03,
+            "totalMs": 294.39,
+            "messages": 1,
+            "blocks": 551,
+            "codeBlocks": 22,
+            "mathCount": 44,
+            "tableCount": 22,
+            "heapDeltaMB": 1.0626373291015625,
+            "renderCounts": {
+              "code": 22,
+              "math": 44
+            }
+          },
+          {
+            "format": "html",
+            "target": "100 KB",
+            "inputBytes": 103511,
+            "inputChars": 50062,
+            "parseMs": 51.33,
+            "renderMs": 66.32,
+            "totalMs": 117.64999999999999,
+            "messages": 22,
+            "blocks": 198,
+            "codeBlocks": 11,
+            "mathCount": 22,
+            "tableCount": 11,
+            "heapDeltaMB": 2.0887374877929688,
+            "renderCounts": {
+              "code": 11,
+              "math": 22
+            }
+          },
+          {
+            "format": "markdown",
+            "target": "1 MB",
+            "inputBytes": 1048874,
+            "inputChars": 481262,
+            "parseMs": 864.4,
+            "renderMs": 1045.61,
+            "totalMs": 1910.0099999999998,
+            "messages": 1,
+            "blocks": 5501,
+            "codeBlocks": 220,
+            "mathCount": 440,
+            "tableCount": 220,
+            "heapDeltaMB": 63.286354064941406,
+            "renderCounts": {
+              "code": 220,
+              "math": 400
+            }
+          },
+          {
+            "format": "html",
+            "target": "1 MB",
+            "inputBytes": 1054313,
+            "inputChars": 510105,
+            "parseMs": 500.14,
+            "renderMs": 474.93,
+            "totalMs": 975.0699999999999,
+            "messages": 224,
+            "blocks": 2016,
+            "codeBlocks": 112,
+            "mathCount": 224,
+            "tableCount": 112,
+            "heapDeltaMB": 17.53394317626953,
+            "renderCounts": {
+              "code": 112,
+              "math": 224
+            }
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "env": {
+          "node": "v26.14.0",
+          "platform": "win32 x64",
+          "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+          "totalMemGB": 22.8,
+          "date": "2026-12-26T04:10:12.259Z"
+        },
+        "rows": [
+          {
+            "format": "markdown",
+            "target": "10 KB",
+            "inputBytes": 14320,
+            "inputChars": 6568,
+            "parseMs": 17.9,
+            "renderMs": 58.15,
+            "totalMs": 76.05,
+            "messages": 1,
+            "blocks": 76,
+            "codeBlocks": 3,
+            "mathCount": 6,
+            "tableCount": 3,
+            "heapDeltaMB": 1.1484909057617188,
+            "renderCounts": {
+              "code": 3,
+              "math": 6
+            }
+          },
+          {
+            "format": "html",
+            "target": "10 KB",
+            "inputBytes": 18843,
+            "inputChars": 9125,
+            "parseMs": 14.06,
+            "renderMs": 30.08,
+            "totalMs": 44.14,
+            "messages": 4,
+            "blocks": 36,
+            "codeBlocks": 2,
+            "mathCount": 4,
+            "tableCount": 2,
+            "heapDeltaMB": 0.8545074462890625,
+            "renderCounts": {
+              "code": 2,
+              "math": 4
+            }
+          },
+          {
+            "format": "markdown",
+            "target": "100 KB",
+            "inputBytes": 104887,
+            "inputChars": 48115,
+            "parseMs": 77.28,
+            "renderMs": 201.49,
+            "totalMs": 278.77,
+            "messages": 1,
+            "blocks": 551,
+            "codeBlocks": 22,
+            "mathCount": 44,
+            "tableCount": 22,
+            "heapDeltaMB": 2.666290283203125,
+            "renderCounts": {
+              "code": 22,
+              "math": 44
+            }
+          },
+          {
+            "format": "html",
+            "target": "100 KB",
+            "inputBytes": 103511,
+            "inputChars": 50062,
+            "parseMs": 55.44,
+            "renderMs": 121.2,
+            "totalMs": 176.64,
+            "messages": 22,
+            "blocks": 198,
+            "codeBlocks": 11,
+            "mathCount": 22,
+            "tableCount": 11,
+            "heapDeltaMB": 2.80810546875,
+            "renderCounts": {
+              "code": 11,
+              "math": 22
+            }
+          },
+          {
+            "format": "markdown",
+            "target": "1 MB",
+            "inputBytes": 1048874,
+            "inputChars": 481262,
+            "parseMs": 802.53,
+            "renderMs": 1588.75,
+            "totalMs": 2391.2799999999997,
+            "messages": 1,
+            "blocks": 5501,
+            "codeBlocks": 220,
+            "mathCount": 440,
+            "tableCount": 220,
+            "heapDeltaMB": 20.955711364746094,
+            "renderCounts": {
+              "code": 220,
+              "math": 400
+            }
+          },
+          {
+            "format": "html",
+            "target": "1 MB",
+            "inputBytes": 1054313,
+            "inputChars": 510105,
+            "parseMs": 212.2,
+            "renderMs": 490.2,
+            "totalMs": 702.4,
+            "messages": 224,
+            "blocks": 2016,
+            "codeBlocks": 112,
+            "mathCount": 224,
+            "tableCount": 112,
+            "heapDeltaMB": 23.443763732910156,
+            "renderCounts": {
+              "code": 112,
+              "math": 224
+            }
+          }
+        ]
+      },
+      {
+        "env": {
+          "node": "v26.14.0",
+          "platform": "win32 x64",
+          "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+          "totalMemGB": 22.8,
+          "date": "2026-12-26T04:10:20.944Z"
+        },
+        "rows": [
+          {
+            "format": "markdown",
+            "target": "10 KB",
+            "inputBytes": 14320,
+            "inputChars": 6568,
+            "parseMs": 14.84,
+            "renderMs": 40.69,
+            "totalMs": 55.53,
+            "messages": 1,
+            "blocks": 76,
+            "codeBlocks": 3,
+            "mathCount": 6,
+            "tableCount": 3,
+            "heapDeltaMB": 2.1626815795898438,
+            "renderCounts": {
+              "code": 3,
+              "math": 6
+            }
+          },
+          {
+            "format": "html",
+            "target": "10 KB",
+            "inputBytes": 18843,
+            "inputChars": 9125,
+            "parseMs": 10.7,
+            "renderMs": 19.29,
+            "totalMs": 29.99,
+            "messages": 4,
+            "blocks": 36,
+            "codeBlocks": 2,
+            "mathCount": 4,
+            "tableCount": 2,
+            "heapDeltaMB": 0.8380126953125,
+            "renderCounts": {
+              "code": 2,
+              "math": 4
+            }
+          },
+          {
+            "format": "markdown",
+            "target": "100 KB",
+            "inputBytes": 104887,
+            "inputChars": 48115,
+            "parseMs": 65.47,
+            "renderMs": 110.52,
+            "totalMs": 175.99,
+            "messages": 1,
+            "blocks": 551,
+            "codeBlocks": 22,
+            "mathCount": 44,
+            "tableCount": 22,
+            "heapDeltaMB": 1.06500244140625,
+            "renderCounts": {
+              "code": 22,
+              "math": 44
+            }
+          },
+          {
+            "format": "html",
+            "target": "100 KB",
+            "inputBytes": 103511,
+            "inputChars": 50062,
+            "parseMs": 22.85,
+            "renderMs": 34.65,
+            "totalMs": 57.5,
+            "messages": 22,
+            "blocks": 198,
+            "codeBlocks": 11,
+            "mathCount": 22,
+            "tableCount": 11,
+            "heapDeltaMB": 2.2071456909179688,
+            "renderCounts": {
+              "code": 11,
+              "math": 22
+            }
+          },
+          {
+            "format": "markdown",
+            "target": "1 MB",
+            "inputBytes": 1048874,
+            "inputChars": 481262,
+            "parseMs": 518.79,
+            "renderMs": 631.82,
+            "totalMs": 1150.6100000000001,
+            "messages": 1,
+            "blocks": 5501,
+            "codeBlocks": 220,
+            "mathCount": 440,
+            "tableCount": 220,
+            "heapDeltaMB": 63.27507781982422,
+            "renderCounts": {
+              "code": 220,
+              "math": 400
+            }
+          },
+          {
+            "format": "html",
+            "target": "1 MB",
+            "inputBytes": 1054313,
+            "inputChars": 510105,
+            "parseMs": 201.02,
+            "renderMs": 196.86,
+            "totalMs": 397.88,
+            "messages": 224,
+            "blocks": 2016,
+            "codeBlocks": 112,
+            "mathCount": 224,
+            "tableCount": 112,
+            "heapDeltaMB": 17.460304260253906,
+            "renderCounts": {
+              "code": 112,
+              "math": 224
+            }
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "env": {
+          "node": "v26.14.0",
+          "platform": "win32 x64",
+          "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+          "totalMemGB": 22.8,
+          "date": "2026-12-26T04:10:39.137Z"
+        },
+        "rows": [
+          {
+            "format": "markdown",
+            "target": "10 KB",
+            "inputBytes": 14320,
+            "inputChars": 6568,
+            "parseMs": 21.05,
+            "renderMs": 46.31,
+            "totalMs": 67.36,
+            "messages": 1,
+            "blocks": 76,
+            "codeBlocks": 3,
+            "mathCount": 6,
+            "tableCount": 3,
+            "heapDeltaMB": 1.3030242919921875,
+            "renderCounts": {
+              "code": 3,
+              "math": 6
+            }
+          },
+          {
+            "format": "html",
+            "target": "10 KB",
+            "inputBytes": 18843,
+            "inputChars": 9125,
+            "parseMs": 15.23,
+            "renderMs": 23,
+            "totalMs": 38.230000000000004,
+            "messages": 4,
+            "blocks": 36,
+            "codeBlocks": 2,
+            "mathCount": 4,
+            "tableCount": 2,
+            "heapDeltaMB": 0.939544677734375,
+            "renderCounts": {
+              "code": 2,
+              "math": 4
+            }
+          },
+          {
+            "format": "markdown",
+            "target": "100 KB",
+            "inputBytes": 104887,
+            "inputChars": 48115,
+            "parseMs": 70.68,
+            "renderMs": 169.53,
+            "totalMs": 240.21,
+            "messages": 1,
+            "blocks": 551,
+            "codeBlocks": 22,
+            "mathCount": 44,
+            "tableCount": 22,
+            "heapDeltaMB": 2.8385162353515625,
+            "renderCounts": {
+              "code": 22,
+              "math": 44
+            }
+          },
+          {
+            "format": "html",
+            "target": "100 KB",
+            "inputBytes": 103511,
+            "inputChars": 50062,
+            "parseMs": 23.52,
+            "renderMs": 49.16,
+            "totalMs": 72.67999999999999,
+            "messages": 22,
+            "blocks": 198,
+            "codeBlocks": 11,
+            "mathCount": 22,
+            "tableCount": 11,
+            "heapDeltaMB": 2.6020660400390625,
+            "renderCounts": {
+              "code": 11,
+              "math": 22
+            }
+          },
+          {
+            "format": "markdown",
+            "target": "1 MB",
+            "inputBytes": 1048874,
+            "inputChars": 481262,
+            "parseMs": 423.53,
+            "renderMs": 863.69,
+            "totalMs": 1287.22,
+            "messages": 1,
+            "blocks": 5501,
+            "codeBlocks": 220,
+            "mathCount": 440,
+            "tableCount": 220,
+            "heapDeltaMB": 21.12664794921875,
+            "renderCounts": {
+              "code": 220,
+              "math": 400
+            }
+          },
+          {
+            "format": "html",
+            "target": "1 MB",
+            "inputBytes": 1054313,
+            "inputChars": 510105,
+            "parseMs": 219.48,
+            "renderMs": 466.16,
+            "totalMs": 685.64,
+            "messages": 224,
+            "blocks": 2016,
+            "codeBlocks": 112,
+            "mathCount": 224,
+            "tableCount": 112,
+            "heapDeltaMB": 23.407196044921875,
+            "renderCounts": {
+              "code": 112,
+              "math": 224
+            }
+          }
+        ]
+      },
+      {
+        "env": {
+          "node": "v26.14.0",
+          "platform": "win32 x64",
+          "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+          "totalMemGB": 22.8,
+          "date": "2026-12-26T04:10:28.647Z"
+        },
+        "rows": [
+          {
+            "format": "markdown",
+            "target": "10 KB",
+            "inputBytes": 14320,
+            "inputChars": 6568,
+            "parseMs": 20.19,
+            "renderMs": 44.31,
+            "totalMs": 64.5,
+            "messages": 1,
+            "blocks": 76,
+            "codeBlocks": 3,
+            "mathCount": 6,
+            "tableCount": 3,
+            "heapDeltaMB": 2.0668411254882812,
+            "renderCounts": {
+              "code": 3,
+              "math": 6
+            }
+          },
+          {
+            "format": "html",
+            "target": "10 KB",
+            "inputBytes": 18843,
+            "inputChars": 9125,
+            "parseMs": 13.96,
+            "renderMs": 17.31,
+            "totalMs": 31.27,
+            "messages": 4,
+            "blocks": 36,
+            "codeBlocks": 2,
+            "mathCount": 4,
+            "tableCount": 2,
+            "heapDeltaMB": 0.926361083984375,
+            "renderCounts": {
+              "code": 2,
+              "math": 4
+            }
+          },
+          {
+            "format": "markdown",
+            "target": "100 KB",
+            "inputBytes": 104887,
+            "inputChars": 48115,
+            "parseMs": 52.39,
+            "renderMs": 103.45,
+            "totalMs": 155.84,
+            "messages": 1,
+            "blocks": 551,
+            "codeBlocks": 22,
+            "mathCount": 44,
+            "tableCount": 22,
+            "heapDeltaMB": 7.2364044189453125,
+            "renderCounts": {
+              "code": 22,
+              "math": 44
+            }
+          },
+          {
+            "format": "html",
+            "target": "100 KB",
+            "inputBytes": 103511,
+            "inputChars": 50062,
+            "parseMs": 24.76,
+            "renderMs": 31.17,
+            "totalMs": 55.93000000000001,
+            "messages": 22,
+            "blocks": 198,
+            "codeBlocks": 11,
+            "mathCount": 22,
+            "tableCount": 11,
+            "heapDeltaMB": 0,
+            "renderCounts": {
+              "code": 11,
+              "math": 22
+            }
+          },
+          {
+            "format": "markdown",
+            "target": "1 MB",
+            "inputBytes": 1048874,
+            "inputChars": 481262,
+            "parseMs": 413.39,
+            "renderMs": 496.43,
+            "totalMs": 909.8199999999999,
+            "messages": 1,
+            "blocks": 5501,
+            "codeBlocks": 220,
+            "mathCount": 440,
+            "tableCount": 220,
+            "heapDeltaMB": 63.27720642089844,
+            "renderCounts": {
+              "code": 220,
+              "math": 400
+            }
+          },
+          {
+            "format": "html",
+            "target": "1 MB",
+            "inputBytes": 1054313,
+            "inputChars": 510105,
+            "parseMs": 219.92,
+            "renderMs": 213.46,
+            "totalMs": 433.38,
+            "messages": 224,
+            "blocks": 2016,
+            "codeBlocks": 112,
+            "mathCount": 224,
+            "tableCount": 112,
+            "heapDeltaMB": 17.52722930908203,
+            "renderCounts": {
+              "code": 112,
+              "math": 224
+            }
+          }
+        ]
+      }
+    ]
+  ]
+}

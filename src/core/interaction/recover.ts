@@ -61,6 +61,7 @@ function lines(text: string) {
     .replace(/\\(?:begin|end)\{aligned\}/g, "")
     .replace(/\\\\\\? */g, "\n")
     .replace(/,\s*\\qquad/g, "\n")
+    .replace(/\\pi\b|π/g, "pi")
     .replace(/\\leq?|≤/g, "<=")
     .replace(/\\(?:times|cdot)/g, "*")
     .replace(
@@ -114,11 +115,38 @@ export function formulas(text: string): Model {
         value: +d[6],
       });
   }
+  const aliases = new Map<string, string>();
+  const alias = /^alias\s+([A-Za-z]\w*)\s*=\s*([A-Za-z]\w*)(?:\s+(\S+))?$/;
+  const defined = new Set([
+    ...m.controls.map((c) => c.id),
+    ...rows.map((r) => assignment.exec(r)?.[1]),
+  ]);
   for (const line of rows) {
-    if (declaration.test(line)) continue;
+    const match = alias.exec(line);
+    if (!match) continue;
+    const c = m.controls.find((c) => c.id === match[2]);
+    if (
+      !c ||
+      (match[3] && match[3] !== c.unit) ||
+      defined.has(match[1]) ||
+      aliases.has(match[1]) ||
+      match[1] in Object.prototype
+    )
+      throw Error("ambiguous alias or unit");
+    aliases.set(match[1], c.id);
+  }
+  function resolve(expr: Expr): Expr {
+    if (Array.isArray(expr)) return [expr[0], ...expr.slice(1).map(resolve)];
+    if (typeof expr !== "string") return expr;
+    if (aliases.has(expr)) return aliases.get(expr) as string;
+    if (expr === "pi" && !defined.has(expr)) return Math.PI;
+    return expr;
+  }
+  for (const line of rows) {
+    if (declaration.test(line) || alias.test(line)) continue;
     const range = bounds.exec(line);
     if (range) {
-      const c = m.controls.find((c) => c.id === range[2]);
+      const c = m.controls.find((c) => c.id === (aliases.get(range[2]) ?? range[2]));
       if (!c || c.min !== +range[1] || c.max !== +range[3])
         throw Error("incomplete or inconsistent range");
       continue;
@@ -135,8 +163,8 @@ export function formulas(text: string): Model {
     }
     const a = assignment.exec(line);
     if (!a) throw Error("unsupported formula");
-    if (a[2]) params.add(a[2]);
-    m.outputs.push({ id: a[1], expr: expression(a[3]) });
+    if (a[2]) params.add(aliases.get(a[2]) ?? a[2]);
+    m.outputs.push({ id: a[1], expr: resolve(expression(a[3])) });
   }
   if (!m.outputs.length || [...params].some((p) => !m.controls.some((c) => c.id === p)))
     throw Error("missing parameter");
@@ -152,7 +180,7 @@ export function formulas(text: string): Model {
     if (
       !Number.isFinite(n) ||
       !state.has(id) ||
-      Math.abs(state.get(id)! - n) > 1e-7 * Math.max(1, Math.abs(n))
+      Math.abs((state.get(id) ?? Infinity) - n) > 1e-7 * Math.max(1, Math.abs(n))
     )
       throw Error("output mismatch");
   return m;
@@ -250,7 +278,7 @@ export function recoverInteractions(blocks: Block[], diagnostics: DiagnosticsCol
     if (
       s &&
       s.length <= 2048 &&
-      (/^(?:range|number|curve|cell|rect|bars|stacked|check) /.test(s) ||
+      (/^(?:range|number|alias|curve|cell|rect|bars|stacked|check) /.test(s) ||
         /^(?:\\begin\{aligned\}|\w+(?:\(\w+\))?\s*&?=)/.test(s) ||
         bounds.test(s))
     )

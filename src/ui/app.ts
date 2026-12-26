@@ -1,5 +1,7 @@
+import { identity, restoreIdentity } from "../core/identity";
+import type { Patch } from "../core/incremental";
 import { corrections } from "./corrections";
-import { analyze, sections, sourceIndex } from "../core/evidence";
+import { analyze, sections, originalEvidence, attachEvidence } from "../core/evidence";
 import { createDraft, type DraftMode } from "../core/draft";
 import { buildConversation } from "../core/conversation";
 import { DiagnosticsCollector } from "../core/diagnostics";
@@ -54,6 +56,12 @@ function el<T extends HTMLElement = HTMLElement>(id: string): T {
   const node = document.getElementById(id);
   if (!node) throw new Error(`Missing element #${id}`);
   return node as T;
+}
+
+function required(parent: Element, selector: string) {
+  const element = parent.querySelector<HTMLElement>(selector);
+  if (!element) throw new Error("Missing control " + selector);
+  return element;
 }
 
 function setText(node: HTMLElement, text: string): void {
@@ -196,9 +204,73 @@ export function initApp(): void {
   let timer: number | undefined;
   let saved: string | undefined;
   let activeMode: DraftMode = "text";
-  type Change = { value: string; cursor: number };
+  let composing = false;
+  type Change = { value: string; cursor: number; doc?: Conversation };
+  let replay: Conversation | undefined;
+  let epoch = 0;
   let history: Change[] = [],
     future: Change[] = [];
+
+  // Only the native textarea is paged. The source, revisions, parser,
+  // preview and exports always span the entire document.
+  let left = "",
+    right = "",
+    allText = false;
+  const pages = el("edit-pages"),
+    prev = el<HTMLButtonElement>("edit-prev"),
+    nextPage = el<HTMLButtonElement>("edit-next"),
+    all = el<HTMLButtonElement>("edit-all");
+  function value() {
+    return left + input.value + right;
+  }
+  function long(source: string) {
+    return source.length > 100000 || (source.length > 8192 && source.split("\n", 801).length > 800);
+  }
+  function pageTo(source: string, offset: number, focus = false) {
+    const paged = !allText && long(source);
+    let start = 0,
+      end = source.length;
+    if (paged) {
+      // Chunks are delimited by blank lines whenever possible. Never split
+      // surrogate pairs. A single long line is editable across pages too.
+      while (start < source.length) {
+        end = Math.min(start + 24000, source.length);
+        const lineBreaks = source.slice(start, end).split("\n", 241);
+        if (lineBreaks.length === 241) end = start + lineBreaks.slice(0, 240).join("\n").length + 1;
+        if (end < source.length) {
+          const gap = source.lastIndexOf("\n\n", end - 2);
+          if (gap >= start + (end - start) / 2) end = gap + 2;
+          if (/[\uD800-\uDBFF]/.test(source[end - 1])) end--;
+        }
+        if (end > offset || end === source.length) break;
+        start = end;
+      }
+    }
+    left = source.slice(0, start);
+    right = source.slice(end);
+    input.value = source.slice(start, end);
+    pages.hidden = !long(source);
+    input.setSelectionRange(offset - start, offset - start);
+    input.scrollTop = 0;
+    if (focus) input.focus({ preventScroll: true });
+  }
+  function navigate(offset: number) {
+    if (!flushDraft()) return;
+    closeCorrection();
+    pageTo(value(), offset, true);
+    last.cursor = offset;
+    status();
+    const pane = dom.renderPane;
+    pane.scrollTop =
+      ((pane.scrollHeight - pane.clientHeight) * offset) / Math.max(1, last.value.length);
+  }
+  prev.onclick = () => navigate(Math.max(0, left.length - 1));
+  nextPage.onclick = () => navigate(left.length + input.value.length);
+  all.onclick = () => {
+    if (!flushDraft()) return;
+    allText = !allText;
+    navigate(left.length + input.selectionStart);
+  };
   let last: Change = { value: "", cursor: 0 };
   const discard = () => (locale === "zh" ? "放弃未保存的工作副本？" : "Discard unsaved changes?");
   const closeCorrection = corrections(
@@ -218,6 +290,9 @@ export function initApp(): void {
     closeCorrection();
     window.clearTimeout(timer);
     original = doc;
+    composing = false;
+    replay = undefined;
+    epoch++;
     draft = undefined;
     pending = dirty = invalid = false;
     readingY = 0;
@@ -226,6 +301,9 @@ export function initApp(): void {
     history = [];
     future = [];
     input.value = "";
+    left = right = "";
+    allText = false;
+    pages.hidden = true;
     last = { value: "", cursor: 0 };
     el("edit-before").textContent = "";
     el("edit-before").hidden = true;
@@ -236,6 +314,15 @@ export function initApp(): void {
     const zh = locale === "zh";
     el<HTMLButtonElement>("edit-undo").disabled = !history.length;
     el<HTMLButtonElement>("edit-redo").disabled = !future.length;
+    if (!pages.hidden) {
+      prev.disabled = !left;
+      nextPage.disabled = !right;
+      prev.textContent = zh ? "上一段" : "Previous";
+      nextPage.textContent = zh ? "下一段" : "Next";
+      all.textContent = allText ? (zh ? "分段" : "Paginate") : zh ? "编辑全文" : "Edit all";
+      el("edit-range").textContent =
+        left.length + 1 + "–" + (left.length + input.value.length) + " / " + last.value.length;
+    }
     const conflict = conversation?.diagnostics.some((d) => d.code === "edit-conflict");
     const hint = invalid
       ? zh
@@ -251,8 +338,8 @@ export function initApp(): void {
             : "Check citations, messages or interactions"
           : draft?.protectedBlocks.size && activeMode === "text"
             ? zh
-              ? "保留 ce-preserve 区块可维持原结构"
-              : "Keep ce-preserve blocks intact"
+              ? "保留区块编号，内容可修订"
+              : "Keep block IDs when editing"
             : activeMode === "html"
               ? zh
                 ? "高级源码 · 仅安全解析"
@@ -270,28 +357,48 @@ export function initApp(): void {
     activeMode = mode.value as DraftMode;
     closeCorrection();
     el("edit-revise").hidden = activeMode === "html";
-    input.value = draft.base[activeMode];
-    last = { value: input.value, cursor: 0 };
-    el("edit-before").textContent = input.value;
+    allText = false;
+    pageTo(draft.base[activeMode], 0);
+    last = { value: value(), cursor: 0, doc: original ?? undefined };
+    el("edit-before").textContent = last.value;
     status();
   }
   function flushDraft() {
+    if (composing) return false;
     if (!pending || !draft || !original || !conversation) return !invalid;
     window.clearTimeout(timer);
     pending = false;
     invalid = false;
     try {
       const layout = el<HTMLInputElement>("recover-layout").checked;
-      if (input.value === draft.base[activeMode] && layout) conversation = original;
-      else {
-        const result = draft.parse(activeMode, input.value, conversation, layout);
+      let patch: Patch | undefined;
+      const token = ++epoch;
+      const restore =
+        replay ?? (last.value === draft.base[activeMode] && layout ? original : undefined);
+      replay = undefined;
+      if (restore) {
+        const restored = structuredClone(restore);
+        const prior = identity(conversation),
+          data = identity(restore);
+        restoreIdentity(restored, {
+          ...data,
+          revision: prior.revision + 1,
+          next: Math.max(data.next, prior.next),
+        });
+        attachEvidence(restored, originalEvidence(original));
+        conversation = restored;
+      } else {
+        const result = draft.parse(activeMode, last.value, conversation, layout);
         parseTimings = result.timings;
+        if (!dom.article.hasAttribute("aria-busy")) patch = result.patch;
         conversation = result.conversation;
       }
+      last.doc = conversation;
+      dom.article.dataset.ceUpdate = patch ? "local" : "full";
       const previewY = dom.renderPane.scrollTop;
       updateDocumentMeta();
-      void renderCurrent().then(() => {
-        if (currentView === "edit") dom.renderPane.scrollTop = previewY;
+      void renderCurrent(patch).then(() => {
+        if (epoch === token && currentView === "edit") dom.renderPane.scrollTop = previewY;
       });
     } catch (error) {
       invalid = true;
@@ -302,12 +409,12 @@ export function initApp(): void {
   }
   function change() {
     if (!draft) return;
-    last = { value: input.value, cursor: input.selectionStart };
+    last = { value: value(), cursor: left.length + input.selectionStart };
     const base = draft.base[activeMode];
     dirty = last.value !== (saved ?? base);
     pending = true;
     window.clearTimeout(timer);
-    timer = window.setTimeout(flushDraft, input.value.length > 100000 ? 850 : 200);
+    timer = window.setTimeout(flushDraft, 24);
     status();
   }
   function remember() {
@@ -325,19 +432,32 @@ export function initApp(): void {
     future = [];
   }
   input.addEventListener("beforeinput", () => {
-    last.cursor = input.selectionStart;
+    last.cursor = left.length + input.selectionStart;
   });
-  input.addEventListener("input", () => {
-    if (input.value !== last.value) {
+  input.addEventListener("compositionstart", () => {
+    composing = true;
+    window.clearTimeout(timer);
+  });
+  input.addEventListener("compositionend", () => {
+    composing = false;
+    if (value() !== last.value) remember();
+    replay = undefined;
+    change();
+  });
+  input.addEventListener("input", (event) => {
+    if (composing || (event instanceof InputEvent && event.isComposing)) return;
+    replay = undefined;
+    if (value() !== last.value) {
       remember();
       change();
     }
   });
   function apply(item: Change) {
     closeCorrection();
-    input.value = item.value;
+    pageTo(item.value, item.cursor);
+    replay = item.doc;
     input.focus({ preventScroll: true });
-    input.setSelectionRange(item.cursor, item.cursor);
+
     change();
   }
   function undo(redo = false) {
@@ -434,7 +554,7 @@ export function initApp(): void {
     dom.skipLink.textContent = strings.skipLink;
     dom.btnToc.textContent = strings.toc;
     dom.tocList.setAttribute("aria-label", strings.toc);
-    dom.exportMenu.querySelector<HTMLElement>('[data-export="interactive"]')!.textContent =
+    required(dom.exportMenu, '[data-export="interactive"]').textContent =
       locale === "zh" ? "交互 HTML" : "Interactive HTML";
     dom.btnSearch.textContent = strings.search;
     dom.btnExport.textContent = strings.export;
@@ -778,11 +898,12 @@ export function initApp(): void {
         else if (["mermaid", "math", "table"].includes(b.type)) paths.push(m.id + " · " + b.type);
       });
     if (original && conversation) {
-      const index = sourceIndex(original.source.raw);
+      const index = originalEvidence(original);
       paths.push(
         JSON.stringify(
           {
             original: index.nodes,
+            identity: identity(conversation),
             truncated: index.truncated,
             working: analyze(conversation, index),
           },
@@ -939,7 +1060,7 @@ export function initApp(): void {
     dom.tabRendered.focus({ preventScroll: true });
   }
 
-  async function renderCurrent(): Promise<void> {
+  async function renderCurrent(patch?: Patch): Promise<void> {
     if (!conversation) return;
     const conv = conversation;
     renderSeq += 1;
@@ -954,6 +1075,7 @@ export function initApp(): void {
       result = await renderConversationInto(dom.article, conv, {
         mode: "app",
         signal: rendering.signal,
+        patch,
         locale,
       });
     } catch (error) {
@@ -1018,7 +1140,7 @@ export function initApp(): void {
   let tocSource = new Map<string, string>();
 
   const sidebar = el("toc-sidebar"),
-    card = dom.tocDialog.querySelector<HTMLElement>(".dialog-card")!;
+    card = required(dom.tocDialog, ".dialog-card");
   const wide = matchMedia("(min-width: 1000px)");
   let collapsed = false,
     headings: HTMLElement[] = [],
@@ -1037,7 +1159,7 @@ export function initApp(): void {
     active?.removeAttribute("aria-current");
     active = link;
     link.setAttribute("aria-current", "location");
-    const area = dom.tocList.parentElement!,
+    const area = dom.tocList.parentElement ?? sidebar,
       view = area.getBoundingClientRect(),
       pos = link.getBoundingClientRect();
     if (pos.top < view.top || pos.bottom > view.bottom)
@@ -1057,7 +1179,7 @@ export function initApp(): void {
   wide.addEventListener("change", syncSidebar);
   window.addEventListener("scroll", trackSection, { passive: true });
   dom.tocDialog.addEventListener("close", syncSidebar);
-  card.querySelector("[data-close-dialog]")!.addEventListener("click", () => {
+  required(card, "[data-close-dialog]").addEventListener("click", () => {
     if (wide.matches) {
       collapsed = true;
       syncSidebar();
@@ -1294,8 +1416,7 @@ export function initApp(): void {
       walkBlocks(message.blocks, (b) => {
         if (b.type === "semantic" && b.interaction) grades.push(grade(b.interaction));
       });
-    dom.exportMenu.querySelector<HTMLElement>('[data-export="interactive"]')!.hidden =
-      !grades.length;
+    required(dom.exportMenu, '[data-export="interactive"]').hidden = !grades.length;
     addRow(locale === "zh" ? "交互" : "Interactions", grades.join(" · ") || "I0");
     addRow(strings.diagSource, formatName(conv.source.format));
     addRow(strings.diagAdapter, conv.source.adapter);
@@ -1642,7 +1763,7 @@ export function initApp(): void {
     }
     updateSessionsCount();
     dirty = false;
-    if (draft) saved = input.value;
+    if (draft) saved = last.value;
     status();
     showToast(strings.toastSaved);
   }
