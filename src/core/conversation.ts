@@ -1,3 +1,4 @@
+import { perceive } from "./perception";
 import { plainFlows } from "./layout";
 import { restoreIdentity } from "./identity";
 import { parseChatGptHtml, parseGenericHtml, parseExplicitTurns } from "./adapters/chatgpt";
@@ -194,6 +195,7 @@ export function buildConversation(
   } else {
     parsed = parseTextContent(text, diagnostics);
   }
+  perceive(parsed, diagnostics);
   const source = html || text;
   const candidates =
     source.includes("ce-model") ||

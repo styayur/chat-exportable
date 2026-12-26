@@ -27,6 +27,7 @@ jobs:
       - run: npm run test:sdk
       - run: npm run cfb:v5
       - run: npm run cfb:v6
+      - run: npm run cfb:v7
       - name: Build release assets
         run: node scripts/build-release-assets.mjs
       - name: Publish GitHub Release
@@ -54,6 +55,14 @@ jobs:
             exit 1
           fi
           EXTRA=()
+          case "$TAG" in
+            v0.10.0-alpha.1) TITLE="chat-exportable $TAG — Perception" ;;
+            v0.10.0-alpha.2) TITLE="chat-exportable $TAG — Reconstruction" ;;
+            v0.10.0-beta.1) TITLE="chat-exportable $TAG — Adaptation" ;;
+          esac
+          if [[ "$TAG" == *-* ]]; then
+            EXTRA+=(--prerelease --latest=false)
+          fi
           if [ "$TAG" = "v0.9.1" ]; then
             EXTRA+=(--latest)
           fi

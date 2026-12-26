@@ -55,11 +55,12 @@ async function main() {
   console.log(`- Release name: ${release.name ?? release.tag_name}`);
   console.log(`- Published at: ${release.published_at}`);
   console.log(`- Draft: ${release.draft}, Prerelease: ${release.prerelease}`);
-  if (release.draft || release.prerelease) fail("release is draft or prerelease");
+  const preview = tag.includes("-");
+  if (release.draft || release.prerelease !== preview) fail("unexpected release status");
 
   const latest = JSON.parse((await fetchBuffer(`${API}/releases/latest`)).toString("utf8"));
   console.log(`- Latest release tag: ${latest.tag_name}`);
-  if (tag === "v0.9.1" && latest.tag_name !== tag)
+  if ((preview || tag === "v0.9.1") && latest.tag_name !== "v0.9.1")
     fail(`expected ${tag} to be Latest, got ${latest.tag_name}`);
 
   const assets = release.assets ?? [];
@@ -68,15 +69,16 @@ async function main() {
   for (const required of ["SHA256SUMS.txt"]) {
     if (!assetNames.includes(required)) fail(`missing asset ${required}`);
   }
-  if (["v0.8.0", "v0.9.0", "v0.9.1"].includes(tag)) {
+  if (preview || ["v0.8.0", "v0.9.0", "v0.9.1"].includes(tag)) {
     for (const suffix of [
       "dist.tar.gz",
       "editable-sample.md",
       "interactive-sample.html",
       "offline-sample.html",
       "sdk-cli.tar.gz",
-      ...(tag === "v0.9.1" ? ["fidelity.html", "cfb-v6.json"] : []),
-      ...(["v0.9.0", "v0.9.1"].includes(tag)
+      ...(preview ? ["cfb-v7.json"] : []),
+      ...(preview || tag === "v0.9.1" ? ["fidelity.html", "cfb-v6.json"] : []),
+      ...(preview || ["v0.9.0", "v0.9.1"].includes(tag)
         ? ["layout.json", "layout.html", "quiz.html", "cfb-v5.json", "performance.json"]
         : []),
     ])

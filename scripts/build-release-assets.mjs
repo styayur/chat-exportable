@@ -142,6 +142,7 @@ async function main() {
   );
   await asset("cfb-v6.json", await readFile("docs/cfb-v6.json"));
   await asset("performance.json", await readFile("docs/performance-v0.9.1.json"));
+  await asset("cfb-v7.json", await readFile("docs/cfb-v7.json"));
   const files = (await readdir(OUT_DIR)).filter((name) => name !== "SHA256SUMS.txt").sort();
   const lines = [];
   for (const name of files) {
