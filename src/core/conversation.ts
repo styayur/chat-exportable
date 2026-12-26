@@ -1,4 +1,4 @@
-import {reconstructBlocks, type Options} from "./reconstruction"
+import {reconstructBlocks,scheduler,publishLog, type Options} from "./reconstruction"
 import { perceive } from "./perception";
 import { plainFlows } from "./layout";
 import { restoreIdentity } from "./identity";
@@ -211,12 +211,13 @@ export function buildConversation(
     html &&
     detection.format.startsWith("html") &&
     (html.includes("\\") || html.includes("$") || text.includes("\\"));
-  for (const item of parsed) {
+  const session=scheduler(options.reconstruction||{})
+  for (const [message,item] of parsed.entries()) {
     if (mathCandidates)
       item.blocks = recoverMath(item.blocks, parsed.length === 1 ? text : "", diagnostics);
     if (candidates) item.blocks = recoverInteractions(item.blocks, diagnostics);
     if (options.recoverLayout !== false) {
-      if(options.reconstruction!==false) item.blocks=reconstructBlocks(item.blocks,diagnostics,options.reconstruction)
+      if(options.reconstruction!==false) item.blocks=reconstructBlocks(item.blocks,diagnostics,session,message)
       if (!html && /[↓↑←→↔↕⇣⇢⇒⇓]/.test(text)) item.blocks = plainFlows(item.blocks, diagnostics);
       item.blocks = recover(item.blocks, diagnostics);
     }
@@ -256,6 +257,7 @@ export function buildConversation(
     createdAt,
   };
 
+  publishLog(conversation,session);
   attachEvidence(conversation, evidence);
   return { conversation, timings };
 }

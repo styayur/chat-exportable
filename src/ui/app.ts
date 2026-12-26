@@ -1,3 +1,4 @@
+import { review } from "./review";
 import { editComponents } from "./components";
 import { identity, restoreIdentity } from "../core/identity";
 import type { Patch } from "../core/incremental";
@@ -178,6 +179,7 @@ export function initApp(): void {
   let locale: Locale = detectLocale();
   let strings: UiStrings = getUiStrings(locale);
   let conversation: Conversation | null = null;
+  let recoveryUndo: {before:Conversation;after:Conversation}|undefined;
   let parseTimings: ParseTimings | null = null;
   let renderTimings: RenderTimings | null = null;
   let renderIssues = new DiagnosticsCollector();
@@ -706,6 +708,7 @@ export function initApp(): void {
     setText(dom.guidePrivacyTitle, strings.guidePrivacyTitle);
     renderList(dom.guidePrivacy, strings.guidePrivacy, "li");
     setText(dom.diagnosticsEmpty, strings.diagNotAvailable);
+    setText(el("auto-label"),locale==="zh"?"自动重建异常段落（下次导入）":"Auto-reconstruct damaged paragraphs on import");
     setText(dom.diagParseTitle, strings.diagParseIssues);
     setText(dom.diagRenderTitle, strings.diagRenderIssues);
     setText(dom.btnCopyDiagnostics, strings.diagCopy);
@@ -1051,6 +1054,7 @@ export function initApp(): void {
     try {
       result = buildConversation(raw, {
         recoverLayout: el<HTMLInputElement>("recover-layout").checked,
+        reconstruction:el<HTMLInputElement>("auto-recovery").checked?{}:false,
       });
       if (el<HTMLInputElement>("clean-tracking").checked) {
         for (const message of result.conversation.messages)
@@ -1085,6 +1089,7 @@ export function initApp(): void {
   }
 
   async function setConversation(result: ParseResult): Promise<void> {
+    recoveryUndo=undefined;
     resetEditor(result.conversation);
     conversation = result.conversation;
     parseTimings = result.timings;
@@ -1146,6 +1151,8 @@ export function initApp(): void {
   }
 
   function clearConversation(): void {
+    recoveryUndo=undefined;
+    el("adaptive-review").replaceChildren();
     renderSeq += 1;
     closeSearch();
     rendering?.abort();
@@ -1491,6 +1498,32 @@ export function initApp(): void {
     ];
     addRow(strings.diagStats, statsParts.join(" · "));
     dom.diagGrid.replaceChildren(grid);
+    if(infoTab==="diagnostics"){
+      const change=(next:Conversation,revert=false)=>{
+        if(conversation!==conv||pending||invalid||dirty||composing){
+          showToast(locale==="zh"?"请先保存编辑":"Save your edits first")
+          return
+        }
+        recoveryUndo=revert?undefined:{before:conv,after:next}
+        resetEditor(next)
+        conversation=next
+        updateRawPane()
+        dom.infoDialog.close()
+        switchView("rendered")
+        void renderCurrent()
+      }
+      const prior=recoveryUndo?.after===conv?recoveryUndo.before:undefined
+      review(el("adaptive-review"),conv,locale==="zh",change,(message,index)=>{
+        dom.infoDialog.close()
+        switchView("rendered")
+        const target=document.getElementById("ce-msg-body-"+(message+1))?.children.item(index)
+        if(target instanceof HTMLElement){
+          target.tabIndex=-1
+          target.focus()
+          target.scrollIntoView({block:"center"})
+        }
+      },prior?()=>change(prior,true):undefined)
+    }
     renderDiagnosticList(
       dom.diagParseList,
       conv.diagnostics.filter((d) => !renderIssues.list().some((r) => r.code === d.code)),
