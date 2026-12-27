@@ -75,7 +75,7 @@ function richRoot(el: Element) {
   const markdown = el.querySelectorAll(".markdown");
   if (markdown.length !== 1 || !visibleRoot(markdown[0])) return el;
   const extra = el.querySelectorAll(
-    "p,h1,h2,h3,h4,h5,h6,ul,ol,dl,blockquote,pre,form,fieldset,[role=tablist],[role=radiogroup],input[type=radio],input[type=number],input[type=range],[role=slider],progress,meter,[role=progressbar],[data-layout],[data-d-component],[data-w-component],[data-card],figure,table,details,cite,.card,.grid,[style*=grid],[style*=flex],[style*=border]",
+    "p,h1,h2,h3,h4,h5,h6,ul,ol,dl,blockquote,pre,form,fieldset,[role=tablist],[role=radiogroup],input[type=radio],input[type=number],input[type=range],[role=slider],progress,meter,[role=progressbar],[data-layout],[data-d-component],[data-w-component],[data-card],figure,svg,img,table,details,cite,.card,.grid,[style*=grid],[style*=flex],[style*=border]",
   );
   return Array.from(extra).some((n) => !markdown[0].contains(n)) ? el : markdown[0];
 }

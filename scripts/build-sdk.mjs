@@ -54,5 +54,7 @@ for (const file of ["literature.mjs", "dom.mjs", "node.mjs", "cli.mjs", "example
   await copyFile("sdk/" + file, out + "/" + file);
 await copyFile("docs/conversation-v4.schema.json",out+"/conversation-v4.schema.json");
 await copyFile("sdk/reader.mjs",out+"/reader.mjs");
+await copyFile("docs/cea-v1.schema.json",out+"/cea-v1.schema.json");
+await copyFile("docs/cea.md",out+"/cea.md");
 await copyFile("LICENSE", out + "/LICENSE");
 await copyFile("docs/sdk.md", out + "/README.md");

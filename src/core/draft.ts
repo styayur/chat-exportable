@@ -157,11 +157,12 @@ export function createDraft(original: Conversation) {
           const copy = structuredClone(template);
           const content = b.code.slice(key.length + 1);
           const structured = template.layout || template.interaction?.version === 2;
+          const protectedContent = template.kind === "figure" || template.kind === "diagram";
           if (
             !old &&
             content !== blocksToMarkdown(structured ? [template] : template.blocks).trimEnd()
           ) {
-            if (structured)
+            if (structured || protectedContent)
               throw new InputLimitError(
                 "component-edit",
                 "Use the component editor / 请使用组件编辑器修改此区块",

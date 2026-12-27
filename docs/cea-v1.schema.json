@@ -1,20 +1,66 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "CEA 1 manifest",
-  "type": "object", "additionalProperties": false,
-  "required": ["format","version","original","assets"],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "version",
+    "original",
+    "assets"
+  ],
   "properties": {
-    "format":{"const":"chat-exportable/archive"},
-    "version":{"const":1},
-    "original":{"type":"boolean"},
-    "assets":{"type":"array","maxItems":48,"items":{
-      "type":"object","additionalProperties":false,
-      "required":["name","mime","path"],
-      "properties":{
-        "name":{"type":"string","minLength":1,"maxLength":250,"pattern":"^[^/\\\\\\u0000-\\u001f\\u007f]+$"},
-        "mime":{"enum":["image/jpeg","image/png","text/plain"]},
-        "path":{"type":"string","pattern":"^assets/(images/[0-9]+\\.(jpg|png)|attachments/[0-9]+\\.txt)$"}
+    "format": {
+      "const": "chat-exportable/archive"
+    },
+    "version": {
+      "const": 1
+    },
+    "original": {
+      "type": "boolean"
+    },
+    "assets": {
+      "type": "array",
+      "maxItems": 48,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "mime",
+          "path"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+          },
+          "mime": {
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "text/plain"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^assets/(images/[0-9]+\\.(jpg|png)|attachments/[0-9]+\\.txt)$"
+          }
+        }
       }
-    }}
+    },
+    "extensions": {
+      "type": "object",
+      "maxProperties": 32,
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]{0,31}\\.[a-z][a-z0-9-]{0,31}$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 1024
+      }
+    }
   }
 }

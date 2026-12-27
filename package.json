@@ -1,6 +1,6 @@
 {
   "name": "chat-exportable",
-  "version": "0.15.0",
+  "version": "0.20.0",
   "private": true,
   "type": "module",
   "description": "Local-first web renderer and exporter for AI conversations — paste, read, export.",
@@ -57,7 +57,9 @@
     "test:package": "node scripts/package-consumer.mjs",
     "cfb:v4": "node --import tsx scripts/cfb4.mjs",
     "bench:workstation": "node --expose-gc scripts/bench-workstation.mjs",
-    "bench:editor": "node scripts/bench-editor.mjs"
+    "bench:editor": "node scripts/bench-editor.mjs",
+    "bench:catalog": "node scripts/bench-catalog.mjs",
+    "bench:interop": "node scripts/bench-interop.mjs"
   },
   "dependencies": {
     "dompurify": "^3.5.2",

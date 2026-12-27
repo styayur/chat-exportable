@@ -1,0 +1,1322 @@
+{
+  "version": "0.20.0",
+  "provenance": "synthetic",
+  "capturedAt": null,
+  "baseline": "11686c32eec2053bab01fd8c7e5a4e7d42a59a3a",
+  "methodology": [
+    "Windows, same host and scripts for both builds. Results vary with load, no fixed speedup guarantee. Durations in ms, heap in bytes, OS peak process RSS in KiB.",
+    "npm run bench:browser and bench:editor on the built app. bench:interop uses the same relations.html and a 1450-turn text case. firstDomMs measures first message attachment. completeMs measures completion of the initial view.",
+    "npm run bench:catalog uses a fresh Chromium profile and the Vite source module. Incremental batches of 100. Time two searches after listing metadata. The query 海岸 matches exactly one latest document. Does not measure listing time or general keyword distribution.",
+    "bench:interop and bench:catalog use CE_ROOT to point to each tree. bench:workstation uses identical script including maxRSS instrumentation on both SDKs. Heap sampled after GC every 100 edits. First run without peak measurements kept separately."
+  ],
+  "visuals": {
+    "0.15.0": {
+      "version": "0.15.0",
+      "provenance": "synthetic",
+      "capturedAt": null,
+      "env": {
+        "browser": "161.0.8219.4",
+        "node": "v26.14.0",
+        "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+        "memory": 24445165568,
+        "os": "win32"
+      },
+      "rows": [
+        {
+          "width": 1180,
+          "colorScheme": "dark",
+          "firstDomMs": 44.80000001192093,
+          "completeMs": 87.19999998807907,
+          "bytes": 2323,
+          "dom": 52,
+          "heap": 8958105,
+          "overflow": 0,
+          "height": 693,
+          "rows": [],
+          "bars": 0,
+          "swatches": 0,
+          "unexpected": []
+        },
+        {
+          "width": 360,
+          "colorScheme": "light",
+          "firstDomMs": 27.30000001192093,
+          "completeMs": 48.5,
+          "bytes": 2323,
+          "dom": 52,
+          "heap": 8986966,
+          "overflow": 0,
+          "height": 794,
+          "rows": [],
+          "bars": 0,
+          "swatches": 0,
+          "unexpected": []
+        },
+        {
+          "width": 1180,
+          "colorScheme": "light",
+          "firstDomMs": 35.30000001192093,
+          "completeMs": 69.80000001192093,
+          "bytes": 2323,
+          "dom": 52,
+          "heap": 8977351,
+          "overflow": 0,
+          "height": 693,
+          "rows": [],
+          "bars": 0,
+          "swatches": 0,
+          "unexpected": []
+        },
+        {
+          "width": 360,
+          "colorScheme": "dark",
+          "firstDomMs": 27.600000023841858,
+          "completeMs": 50.10000002384186,
+          "bytes": 2323,
+          "dom": 52,
+          "heap": 9037087,
+          "overflow": 0,
+          "height": 794,
+          "rows": [],
+          "bars": 0,
+          "swatches": 0,
+          "unexpected": []
+        },
+        {
+          "width": 1180,
+          "colorScheme": "long",
+          "firstDomMs": 1661.300000011921,
+          "completeMs": 1803.199999988079,
+          "bytes": 1738514,
+          "dom": 11600,
+          "heap": 45438717,
+          "overflow": 0,
+          "height": 405061,
+          "rows": [],
+          "bars": 0,
+          "swatches": 0,
+          "unexpected": []
+        }
+      ]
+    },
+    "0.20.0": {
+      "version": "0.20.0",
+      "provenance": "synthetic",
+      "capturedAt": null,
+      "env": {
+        "browser": "161.0.8219.4",
+        "node": "v26.14.0",
+        "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+        "memory": 24445165568,
+        "os": "win32"
+      },
+      "rows": [
+        {
+          "width": 1180,
+          "colorScheme": "dark",
+          "firstDomMs": 42.80000001192093,
+          "completeMs": 69,
+          "bytes": 2323,
+          "dom": 89,
+          "heap": 9239542,
+          "overflow": 0,
+          "height": 823,
+          "rows": [
+            90,
+            90
+          ],
+          "bars": 6,
+          "swatches": 2,
+          "unexpected": []
+        },
+        {
+          "width": 360,
+          "colorScheme": "light",
+          "firstDomMs": 41.09999996423721,
+          "completeMs": 59.299999952316284,
+          "bytes": 2323,
+          "dom": 89,
+          "heap": 9267265,
+          "overflow": 0,
+          "height": 631,
+          "rows": [
+            112,
+            90
+          ],
+          "bars": 6,
+          "swatches": 2,
+          "unexpected": []
+        },
+        {
+          "width": 1180,
+          "colorScheme": "light",
+          "firstDomMs": 32.19999998807907,
+          "completeMs": 49.30000001192093,
+          "bytes": 2323,
+          "dom": 89,
+          "heap": 9206582,
+          "overflow": 0,
+          "height": 823,
+          "rows": [
+            90,
+            90
+          ],
+          "bars": 6,
+          "swatches": 2,
+          "unexpected": []
+        },
+        {
+          "width": 360,
+          "colorScheme": "dark",
+          "firstDomMs": 36.40000003576279,
+          "completeMs": 55.19999998807907,
+          "bytes": 2323,
+          "dom": 89,
+          "heap": 9265985,
+          "overflow": 0,
+          "height": 631,
+          "rows": [
+            112,
+            90
+          ],
+          "bars": 6,
+          "swatches": 2,
+          "unexpected": []
+        },
+        {
+          "width": 1180,
+          "colorScheme": "long",
+          "firstDomMs": 1627,
+          "completeMs": 1646.1000000238419,
+          "bytes": 1738514,
+          "dom": 800,
+          "heap": 34140869,
+          "overflow": 0,
+          "height": 27884,
+          "rows": [],
+          "bars": 0,
+          "swatches": 0,
+          "unexpected": []
+        }
+      ]
+    }
+  },
+  "catalog": {
+    "0.15.0": {
+      "version": "0.15.0",
+      "provenance": "synthetic",
+      "capturedAt": null,
+      "env": {
+        "browser": "161.0.8219.4",
+        "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+        "node": "v26.14.0",
+        "memory": 24445165568,
+        "platform": "win32"
+      },
+      "rows": [
+        {
+          "size": 100,
+          "added": 100,
+          "importMs": 210.5,
+          "runs": [
+            128.60000002384186,
+            129.19999998807907
+          ],
+          "usedHeap": 24301519
+        },
+        {
+          "size": 1000,
+          "added": 900,
+          "importMs": 945.2000000476837,
+          "runs": [
+            1326,
+            1231.8999999761581
+          ],
+          "usedHeap": 43920250
+        },
+        {
+          "size": 10000,
+          "added": 9000,
+          "importMs": 7432.199999988079,
+          "runs": [
+            12327.300000011921,
+            10863.800000011921
+          ],
+          "usedHeap": 56376518
+        }
+      ]
+    },
+    "0.20.0": {
+      "version": "0.20.0",
+      "provenance": "synthetic",
+      "capturedAt": null,
+      "env": {
+        "browser": "161.0.8219.4",
+        "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+        "node": "v26.14.0",
+        "memory": 24445165568,
+        "platform": "win32"
+      },
+      "rows": [
+        {
+          "size": 100,
+          "added": 100,
+          "importMs": 96.29999995231628,
+          "runs": [
+            9.100000023841858,
+            1.199999988079071
+          ],
+          "usedHeap": 23156387
+        },
+        {
+          "size": 1000,
+          "added": 900,
+          "importMs": 673.3999999761581,
+          "runs": [
+            61.19999998807907,
+            2.800000011920929
+          ],
+          "usedHeap": 37176391
+        },
+        {
+          "size": 10000,
+          "added": 9000,
+          "importMs": 5811.099999964237,
+          "runs": [
+            562.8999999761581,
+            14.5
+          ],
+          "usedHeap": 41681597
+        }
+      ]
+    }
+  },
+  "browser": {
+    "0.15.0": {
+      "version": "0.15.0",
+      "env": {
+        "date": "2026-12-27T11:55:34.537Z",
+        "browser": "Chromium 161.0.8219.4",
+        "platform": "win32 x64",
+        "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+        "totalMemGB": 22.8,
+        "node": "v26.14.0"
+      },
+      "rows": [
+        {
+          "target": "10 KB",
+          "inputBytes": 14322,
+          "parseMs": 12.2,
+          "renderMs": 8.3,
+          "totalMs": 20.5,
+          "codeHighlighted": 3,
+          "codePlain": 0,
+          "mathRendered": 6,
+          "heapDeltaMB": 0
+        },
+        {
+          "target": "100 KB",
+          "inputBytes": 104889,
+          "parseMs": 48.8,
+          "renderMs": 19.3,
+          "totalMs": 68.1,
+          "codeHighlighted": 22,
+          "codePlain": 0,
+          "mathRendered": 44,
+          "heapDeltaMB": 0
+        },
+        {
+          "target": "1 MB",
+          "inputBytes": 1048876,
+          "parseMs": 513.1,
+          "renderMs": 237.5,
+          "totalMs": 750.6,
+          "codeHighlighted": 220,
+          "codePlain": 0,
+          "mathRendered": 400,
+          "heapDeltaMB": 0
+        }
+      ]
+    },
+    "0.20.0": {
+      "version": "0.20.0",
+      "env": {
+        "date": "2026-12-27T12:05:37.912Z",
+        "browser": "Chromium 161.0.8219.4",
+        "platform": "win32 x64",
+        "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+        "totalMemGB": 22.8,
+        "node": "v26.14.0"
+      },
+      "rows": [
+        {
+          "target": "10 KB",
+          "inputBytes": 14322,
+          "parseMs": 7.7,
+          "renderMs": 5.3,
+          "totalMs": 13,
+          "codeHighlighted": 3,
+          "codePlain": 0,
+          "mathRendered": 6,
+          "heapDeltaMB": 0
+        },
+        {
+          "target": "100 KB",
+          "inputBytes": 104889,
+          "parseMs": 28.9,
+          "renderMs": 12.5,
+          "totalMs": 41.4,
+          "codeHighlighted": 22,
+          "codePlain": 0,
+          "mathRendered": 44,
+          "heapDeltaMB": 0
+        },
+        {
+          "target": "1 MB",
+          "inputBytes": 1048876,
+          "parseMs": 284.3,
+          "renderMs": 109,
+          "totalMs": 393.3,
+          "codeHighlighted": 220,
+          "codePlain": 0,
+          "mathRendered": 400,
+          "heapDeltaMB": 0
+        }
+      ]
+    }
+  },
+  "editor": {
+    "0.15.0": {
+      "browser": "161.0.8219.4",
+      "node": "v26.14.0",
+      "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+      "memory": 24445165568,
+      "platform": "win32",
+      "base": "http://127.0.0.1:4392/chat-exportable/",
+      "rows": [
+        {
+          "id": "desktop",
+          "width": 1380,
+          "bytes": 628,
+          "startup": 132.60000002384186,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 44.1,
+            "parseMs": 22,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 1,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 1
+          },
+          "updates": [
+            {
+              "events": 1.5999999642372131,
+              "settled": 41.09999996423721,
+              "paint": 57.299999952316284,
+              "count": 1,
+              "path": "full",
+              "compute": 7.400000035762787,
+              "render": 1.7
+            },
+            {
+              "events": 0.800000011920929,
+              "settled": 35.200000047683716,
+              "paint": 51.60000002384186,
+              "count": 1,
+              "path": "full",
+              "compute": 4,
+              "render": 1.2
+            },
+            {
+              "events": 0.699999988079071,
+              "settled": 36.30000001192093,
+              "paint": 49.39999997615814,
+              "count": 1,
+              "path": "full",
+              "compute": 5.199999988079071,
+              "render": 1.5
+            }
+          ],
+          "overflow": 0,
+          "version": "0.15.0",
+          "headings": 8,
+          "heap": 11997517,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "plain-7",
+          "width": 1300,
+          "bytes": 11310,
+          "startup": 115.19999998807907,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 0.9,
+            "parseMs": 19.1,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 0,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 0
+          },
+          "updates": [
+            {
+              "events": 0.699999988079071,
+              "settled": 38.69999998807907,
+              "paint": 55.39999997615814,
+              "count": 1,
+              "path": "local",
+              "compute": 3.100000023841858,
+              "render": 0.10000002384185791
+            },
+            {
+              "events": 0.6000000238418579,
+              "settled": 34.19999998807907,
+              "paint": 49.60000002384186,
+              "count": 1,
+              "path": "local",
+              "compute": 1.100000023841858,
+              "render": 0.19999998807907104
+            },
+            {
+              "events": 0.5,
+              "settled": 35.09999996423721,
+              "paint": 50.59999996423721,
+              "count": 1,
+              "path": "local",
+              "compute": 0.800000011920929,
+              "render": 0.19999998807907104
+            }
+          ],
+          "overflow": 0,
+          "version": "0.15.0",
+          "headings": 10,
+          "heap": 9751280,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "plain-64",
+          "width": 1300,
+          "bytes": 103476,
+          "startup": 95.60000002384186,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 1.5,
+            "parseMs": 59,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 0,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 0
+          },
+          "updates": [
+            {
+              "events": 1.4000000357627869,
+              "settled": 37.80000001192093,
+              "paint": 44.10000002384186,
+              "count": 1,
+              "path": "local",
+              "compute": 6,
+              "render": 0.19999998807907104
+            },
+            {
+              "events": 0.800000011920929,
+              "settled": 33.5,
+              "paint": 49.89999997615814,
+              "count": 1,
+              "path": "local",
+              "compute": 2.699999988079071,
+              "render": 0.19999998807907104
+            },
+            {
+              "events": 0.9000000357627869,
+              "settled": 34.19999998807907,
+              "paint": 49.30000001192093,
+              "count": 1,
+              "path": "local",
+              "compute": 2.199999988079071,
+              "render": 0.30000001192092896
+            }
+          ],
+          "overflow": 0,
+          "version": "0.15.0",
+          "headings": 67,
+          "heap": 14035610,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "mobile",
+          "width": 390,
+          "bytes": 628,
+          "startup": 105.19999998807907,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 18.6,
+            "parseMs": 14.6,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 1,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 1
+          },
+          "updates": [
+            {
+              "events": 0.6000000238418579,
+              "settled": 41.69999998807907,
+              "paint": 58,
+              "count": 1,
+              "path": "full",
+              "compute": 5.400000035762787,
+              "render": 0.9
+            },
+            {
+              "events": 0.5999999642372131,
+              "settled": 34,
+              "paint": 50.19999998807907,
+              "count": 1,
+              "path": "full",
+              "compute": 4.600000023841858,
+              "render": 1.3
+            },
+            {
+              "events": 0.30000001192092896,
+              "settled": 33.700000047683716,
+              "paint": 51,
+              "count": 1,
+              "path": "full",
+              "compute": 4.899999976158142,
+              "render": 1.3
+            }
+          ],
+          "overflow": 0,
+          "version": "0.15.0",
+          "headings": 8,
+          "heap": 12141099,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "compact",
+          "width": 320,
+          "bytes": 628,
+          "startup": 130,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 26.5,
+            "parseMs": 21.5,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 1,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 1
+          },
+          "updates": [
+            {
+              "events": 0.8999999761581421,
+              "settled": 42.19999998807907,
+              "paint": 59.10000002384186,
+              "count": 1,
+              "path": "full",
+              "compute": 5.5,
+              "render": 1.1
+            },
+            {
+              "events": 0.5,
+              "settled": 33.19999998807907,
+              "paint": 49.09999996423721,
+              "count": 1,
+              "path": "full",
+              "compute": 4.199999988079071,
+              "render": 0.9
+            },
+            {
+              "events": 0.699999988079071,
+              "settled": 34.09999996423721,
+              "paint": 51,
+              "count": 1,
+              "path": "full",
+              "compute": 4.5,
+              "render": 1.7
+            }
+          ],
+          "overflow": 0,
+          "version": "0.15.0",
+          "headings": 8,
+          "heap": 12146480,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "metrics",
+          "width": 1300,
+          "bytes": 20028,
+          "startup": 121.19999998807907,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 19.6,
+            "parseMs": 99.1,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 0,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 0
+          },
+          "updates": [
+            {
+              "events": 2.199999988079071,
+              "settled": 150.30000001192093,
+              "paint": 153,
+              "count": 1,
+              "path": "full",
+              "compute": 93.59999996423721,
+              "render": 7.7
+            },
+            {
+              "events": 1.5,
+              "settled": 155.20000004768372,
+              "paint": 158.4000000357628,
+              "count": 1,
+              "path": "full",
+              "compute": 104.89999997615814,
+              "render": 4.9
+            },
+            {
+              "events": 1.5999999642372131,
+              "settled": 130.39999997615814,
+              "paint": 133.89999997615814,
+              "count": 1,
+              "path": "full",
+              "compute": 84,
+              "render": 4.5
+            }
+          ],
+          "overflow": 0,
+          "version": "0.15.0",
+          "headings": 253,
+          "heap": 11428145,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "large",
+          "width": 1300,
+          "bytes": 1051588,
+          "startup": 109.40000003576279,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 16.1,
+            "parseMs": 428.5,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 0,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 0
+          },
+          "updates": [
+            {
+              "events": 1.4000000357627869,
+              "settled": 68.90000003576279,
+              "paint": 70.5,
+              "count": 1,
+              "path": "local",
+              "compute": 21,
+              "render": 1.5999999642372131
+            },
+            {
+              "events": 1,
+              "settled": 53.80000001192093,
+              "paint": 56.10000002384186,
+              "count": 1,
+              "path": "local",
+              "compute": 10.699999988079071,
+              "render": 1.0999999642372131
+            },
+            {
+              "events": 1.0999999642372131,
+              "settled": 62.299999952316284,
+              "paint": 63.799999952316284,
+              "count": 1,
+              "path": "local",
+              "compute": 10.5,
+              "render": 1.600000023841858
+            }
+          ],
+          "overflow": 0,
+          "version": "0.15.0",
+          "headings": 653,
+          "heap": 24728623,
+          "external": [],
+          "errors": []
+        }
+      ]
+    },
+    "0.20.0": {
+      "browser": "161.0.8219.4",
+      "node": "v26.14.0",
+      "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+      "memory": 24445165568,
+      "platform": "win32",
+      "base": "http://127.0.0.1:4392/chat-exportable/",
+      "rows": [
+        {
+          "id": "desktop",
+          "width": 1380,
+          "bytes": 628,
+          "startup": 130.60000002384186,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 26.5,
+            "parseMs": 15.4,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 1,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 1
+          },
+          "updates": [
+            {
+              "events": 1.0999999642372131,
+              "settled": 37.59999996423721,
+              "paint": 49,
+              "count": 1,
+              "path": "full",
+              "compute": 4.699999988079071,
+              "render": 1.2
+            },
+            {
+              "events": 0.5999999642372131,
+              "settled": 34.59999996423721,
+              "paint": 50,
+              "count": 1,
+              "path": "full",
+              "compute": 4.199999988079071,
+              "render": 1.3
+            },
+            {
+              "events": 0.3999999761581421,
+              "settled": 35.5,
+              "paint": 50.5,
+              "count": 1,
+              "path": "full",
+              "compute": 4.099999964237213,
+              "render": 1.7
+            }
+          ],
+          "overflow": 0,
+          "version": "0.20.0",
+          "headings": 8,
+          "heap": 12213031,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "plain-7",
+          "width": 1300,
+          "bytes": 11310,
+          "startup": 105,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 0.8,
+            "parseMs": 16.3,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 0,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 0
+          },
+          "updates": [
+            {
+              "events": 0.800000011920929,
+              "settled": 35.89999997615814,
+              "paint": 51.89999997615814,
+              "count": 1,
+              "path": "local",
+              "compute": 3.399999976158142,
+              "render": 0.19999998807907104
+            },
+            {
+              "events": 0.699999988079071,
+              "settled": 33.89999997615814,
+              "paint": 50.89999997615814,
+              "count": 1,
+              "path": "local",
+              "compute": 1.399999976158142,
+              "render": 0.09999996423721313
+            },
+            {
+              "events": 0.6000000238418579,
+              "settled": 32.700000047683716,
+              "paint": 49.60000002384186,
+              "count": 1,
+              "path": "local",
+              "compute": 1.0999999642372131,
+              "render": 0.10000002384185791
+            }
+          ],
+          "overflow": 0,
+          "version": "0.20.0",
+          "headings": 10,
+          "heap": 9830754,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "plain-64",
+          "width": 1300,
+          "bytes": 103476,
+          "startup": 96.40000003576279,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 1.5,
+            "parseMs": 61.4,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 0,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 0
+          },
+          "updates": [
+            {
+              "events": 1.399999976158142,
+              "settled": 38.10000002384186,
+              "paint": 45,
+              "count": 1,
+              "path": "local",
+              "compute": 6.800000011920929,
+              "render": 0.30000001192092896
+            },
+            {
+              "events": 1.199999988079071,
+              "settled": 32.69999998807907,
+              "paint": 48,
+              "count": 1,
+              "path": "local",
+              "compute": 1.899999976158142,
+              "render": 0.09999996423721313
+            },
+            {
+              "events": 1,
+              "settled": 34.09999996423721,
+              "paint": 50.09999996423721,
+              "count": 1,
+              "path": "local",
+              "compute": 2.5,
+              "render": 0.19999998807907104
+            }
+          ],
+          "overflow": 0,
+          "version": "0.20.0",
+          "headings": 67,
+          "heap": 14082866,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "mobile",
+          "width": 390,
+          "bytes": 628,
+          "startup": 94.5,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 23.4,
+            "parseMs": 14.3,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 1,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 1
+          },
+          "updates": [
+            {
+              "events": 0.6000000238418579,
+              "settled": 33.10000002384186,
+              "paint": 44.19999998807907,
+              "count": 1,
+              "path": "full",
+              "compute": 4.5,
+              "render": 1.1
+            },
+            {
+              "events": 0.800000011920929,
+              "settled": 33.60000002384186,
+              "paint": 50.700000047683716,
+              "count": 1,
+              "path": "full",
+              "compute": 3.5,
+              "render": 0.8
+            },
+            {
+              "events": 0.5,
+              "settled": 33.09999996423721,
+              "paint": 50.299999952316284,
+              "count": 1,
+              "path": "full",
+              "compute": 3.400000035762787,
+              "render": 0.9
+            }
+          ],
+          "overflow": 0,
+          "version": "0.20.0",
+          "headings": 8,
+          "heap": 12266824,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "compact",
+          "width": 320,
+          "bytes": 628,
+          "startup": 113.69999998807907,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 31.5,
+            "parseMs": 22.6,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 1,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 1
+          },
+          "updates": [
+            {
+              "events": 0.800000011920929,
+              "settled": 32.39999997615814,
+              "paint": 47.39999997615814,
+              "count": 1,
+              "path": "full",
+              "compute": 4.400000035762787,
+              "render": 0.9
+            },
+            {
+              "events": 0.699999988079071,
+              "settled": 33.69999998807907,
+              "paint": 50.30000001192093,
+              "count": 1,
+              "path": "full",
+              "compute": 2.700000047683716,
+              "render": 0.7
+            },
+            {
+              "events": 0.5999999642372131,
+              "settled": 33.19999998807907,
+              "paint": 50,
+              "count": 1,
+              "path": "full",
+              "compute": 3.200000047683716,
+              "render": 1.2
+            }
+          ],
+          "overflow": 0,
+          "version": "0.20.0",
+          "headings": 8,
+          "heap": 12266666,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "metrics",
+          "width": 1300,
+          "bytes": 20028,
+          "startup": 110.69999998807907,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 19.3,
+            "parseMs": 77.8,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 0,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 0
+          },
+          "updates": [
+            {
+              "events": 1.300000011920929,
+              "settled": 148.19999998807907,
+              "paint": 152,
+              "count": 1,
+              "path": "full",
+              "compute": 86.19999998807907,
+              "render": 7.5
+            },
+            {
+              "events": 1.2000000476837158,
+              "settled": 142.30000001192093,
+              "paint": 144.60000002384186,
+              "count": 1,
+              "path": "full",
+              "compute": 87.80000001192093,
+              "render": 5.6
+            },
+            {
+              "events": 1.5999999642372131,
+              "settled": 122.89999997615814,
+              "paint": 125.19999998807907,
+              "count": 1,
+              "path": "full",
+              "compute": 73.69999998807907,
+              "render": 5.6
+            }
+          ],
+          "overflow": 0,
+          "version": "0.20.0",
+          "headings": 253,
+          "heap": 11473979,
+          "external": [],
+          "errors": []
+        },
+        {
+          "id": "large",
+          "width": 1300,
+          "bytes": 1051588,
+          "startup": 113.89999997615814,
+          "initial": {
+            "hasConversation": true,
+            "format": "markdown",
+            "adapter": "markdown",
+            "renderMs": 12.8,
+            "parseMs": 320.9,
+            "codeBlocksHighlighted": 0,
+            "codeBlocksPlain": 0,
+            "mermaidRendered": 0,
+            "mermaidFailed": 0,
+            "mathRendered": 0
+          },
+          "updates": [
+            {
+              "events": 1.800000011920929,
+              "settled": 61.89999997615814,
+              "paint": 63.19999998807907,
+              "count": 1,
+              "path": "local",
+              "compute": 14.799999952316284,
+              "render": 1.699999988079071
+            },
+            {
+              "events": 1,
+              "settled": 53.39999997615814,
+              "paint": 54.30000001192093,
+              "count": 1,
+              "path": "local",
+              "compute": 9.899999976158142,
+              "render": 1.300000011920929
+            },
+            {
+              "events": 0.699999988079071,
+              "settled": 58.19999998807907,
+              "paint": 62.10000002384186,
+              "count": 1,
+              "path": "local",
+              "compute": 10.799999952316284,
+              "render": 1.600000023841858
+            }
+          ],
+          "overflow": 0,
+          "version": "0.20.0",
+          "headings": 653,
+          "heap": 24754492,
+          "external": [],
+          "errors": []
+        }
+      ]
+    }
+  },
+  "workstation": {
+    "0.15.0": {
+      "env": {
+        "node": "v26.14.0",
+        "os": "win32",
+        "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+        "memory": 24445165568
+      },
+      "peakRssKiB": 241928,
+      "version": "0.15.0",
+      "provenance": "synthetic",
+      "capturedAt": null,
+      "large": {
+        "turns": 1250,
+        "sourceBytes": 650934,
+        "nodes": 3750,
+        "parseMs": 735.5179999999999,
+        "writeMs": 317.0373000000002,
+        "readMs": 146.5229999999999,
+        "zipBytes": 2620590
+      },
+      "batch": {
+        "inputs": 100,
+        "bytes": 15771,
+        "durationMs": 91.35050000000001
+      },
+      "commands": {
+        "rounds": 1000,
+        "durationMs": 554.7325000000003,
+        "heap": [
+          48365152,
+          48098032,
+          48103584,
+          48009816,
+          48016264,
+          48033880,
+          48033296,
+          48030480,
+          48031624,
+          48031856
+        ]
+      }
+    },
+    "0.20.0": {
+      "env": {
+        "node": "v26.14.0",
+        "os": "win32",
+        "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+        "memory": 24445165568
+      },
+      "peakRssKiB": 241276,
+      "version": "0.20.0",
+      "provenance": "synthetic",
+      "capturedAt": null,
+      "large": {
+        "turns": 1250,
+        "sourceBytes": 650934,
+        "nodes": 3750,
+        "parseMs": 643.6469000000001,
+        "writeMs": 275.13509999999997,
+        "readMs": 145.83199999999988,
+        "zipBytes": 2623008
+      },
+      "batch": {
+        "inputs": 100,
+        "bytes": 15771,
+        "durationMs": 82.57830000000013
+      },
+      "commands": {
+        "rounds": 1000,
+        "durationMs": 433.2071000000001,
+        "heap": [
+          48384248,
+          48122184,
+          48013424,
+          48019160,
+          48072376,
+          48057720,
+          48060944,
+          48057488,
+          48058776,
+          48055712
+        ]
+      }
+    }
+  },
+  "initialWorkstation": {
+    "0.15.0": {
+      "env": {
+        "node": "v26.14.0",
+        "os": "win32",
+        "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+        "memory": 24445165568
+      },
+      "version": "0.15.0",
+      "provenance": "synthetic",
+      "capturedAt": null,
+      "large": {
+        "turns": 1250,
+        "sourceBytes": 650934,
+        "nodes": 3750,
+        "parseMs": 1485.1607,
+        "writeMs": 761.7530000000002,
+        "readMs": 388.1354000000001,
+        "zipBytes": 2620590
+      },
+      "batch": {
+        "inputs": 100,
+        "bytes": 15771,
+        "durationMs": 369.28409999999985
+      },
+      "commands": {
+        "rounds": 1000,
+        "durationMs": 1778.1491999999998,
+        "heap": [
+          48247584,
+          48018184,
+          47863280,
+          47912552,
+          47927992,
+          47945576,
+          47940680,
+          47965168,
+          47926584,
+          47927600
+        ]
+      }
+    },
+    "0.20.0": {
+      "env": {
+        "node": "v26.14.0",
+        "os": "win32",
+        "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+        "memory": 24445165568
+      },
+      "version": "0.20.0",
+      "provenance": "synthetic",
+      "capturedAt": null,
+      "large": {
+        "turns": 1250,
+        "sourceBytes": 650934,
+        "nodes": 3750,
+        "parseMs": 917.9058,
+        "writeMs": 353.97320000000013,
+        "readMs": 156.0726999999997,
+        "zipBytes": 2622608
+      },
+      "batch": {
+        "inputs": 100,
+        "bytes": 15771,
+        "durationMs": 107.0293999999999
+      },
+      "commands": {
+        "rounds": 1000,
+        "durationMs": 497.5703999999996,
+        "heap": [
+          48372632,
+          48099440,
+          48000512,
+          48025984,
+          48044168,
+          48064712,
+          48061240,
+          48046432,
+          48045136,
+          48047064
+        ]
+      }
+    }
+  }
+}

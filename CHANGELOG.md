@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.20.0 — Interoperability Stable
+
+- 关联图例、图形和图文条目，按节点编辑，增加可重建的资料库索引及长文本分页。
+- DOCX、打印和实验性 EPUB 共用文档模型。CEA 1 增加可选压缩、扩展和校验迁移。
+- [Release notes](docs/releases/v0.20.0.md) · [Compatibility, measurements and limits](docs/interoperability.md)
+
 ## v0.15.0 — Workstation Stable
 
 - 资料库迁至 IndexedDB，保留旧记录。新增可选草稿、修订、回收站、校验和备份，JSON 读写统一容量上限。

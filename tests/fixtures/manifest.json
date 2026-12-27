@@ -5,7 +5,9 @@
     {"path":"tests/cfb/freeze-inputs.json","reference":"tests/cfb/freeze-truth.json","provenance":"synthetic","capturedAt":null},
     {"path":"tests/cfb/confirm-inputs.json","reference":"tests/cfb/confirm-truth.json","provenance":"synthetic","capturedAt":null}
   ],
+  "tiers": ["synthetic","authorized-real","redacted-real","public-licensed"],
   "fixtures": [
+    {"id":"relations","path":"tests/fixtures/relations.html","provenance":"synthetic","capturedAt":null,"source":"hand-authored from reported symptoms","description":"Grouped marks, adjacent legend, caption and two linked media rows","expectations":{"format":"html-chatgpt","mustDiagnose":["legend-recovered","media-grouped"]}},
     {
       "id": "fidelity",
       "path": "tests/fixtures/fidelity.html",

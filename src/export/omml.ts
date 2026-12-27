@@ -19,6 +19,12 @@ export function equation(tex: string, xmlEscape: (v: string) => string) {
     let budget = 4000;
     function convert(node: Element, depth = 0): string {
       if (--budget < 0 || depth > 48) throw Error("Math limit");
+      // A zero bar fraction (binomial) must never become a quotient.
+      if (node.localName === "mfrac" && node.hasAttribute("linethickness"))
+        throw Error("Nonstandard fraction");
+      const variant = node.getAttribute("mathvariant");
+      if (variant && !["normal", "italic"].includes(variant))
+        throw Error("Significant math alphabet");
       const kids = Array.from(node.children, (c) => convert(c, depth + 1));
       const wrap = (name: string, fields: string[]) => {
         if (kids.length !== fields.length) throw Error("Unknown arity");

@@ -26,7 +26,8 @@ export function outputSettings(
   let range = "",
     index = -1,
     assets: Asset[] = [];
-  let original = false;
+  let original = false,
+    compress = false;
   let discardAssets = false;
   let paper = "A4",
     margin = 18,
@@ -47,6 +48,7 @@ export function outputSettings(
     discardAssets = false;
     picker.value = "";
     field("original-material").checked = original;
+    field("deflate-cea").checked = compress;
     remove.textContent = lang() === "zh" ? "清除附件" : "Remove files";
     remove.hidden = assets.length === 0;
     field("paper").value = paper;
@@ -87,6 +89,7 @@ export function outputSettings(
       if (get() !== current || !dialog.open) return;
       if (files.length || discardAssets) assets = pending;
       original = field("original-material").checked;
+      compress = field("deflate-cea").checked;
       range = spec;
       index = selected;
       paper =
@@ -118,7 +121,8 @@ export function outputSettings(
       out.textContent = [
         String(doc.messages.length) + (lang() === "zh" ? " 条消息" : " messages"),
         ...(doc !== get() && assets.length && format !== "json"
-          ? [lang() === "zh" ? "另附所选文件" : "Includes selected files"] : []),
+          ? [lang() === "zh" ? "另附所选文件" : "Includes selected files"]
+          : []),
         ...(format === "cea"
           ? [
               original
@@ -156,10 +160,28 @@ export function outputSettings(
       (numbers ? "@bottom-center {content:counter(page)}" : "") +
       "}";
     const article = document.createElement("article");
-    if (doc !== get()) {
+    {
       article.id = "print-copy";
-      article.className = "ce-article";
+      article.className = "ce-doc ce-article";
       await renderConversationInto(article, doc, { mode: "export", locale: lang() });
+      const headings = article.querySelectorAll<HTMLElement>(".ce-heading");
+      if (headings.length >= 4) {
+        const toc = document.createElement("nav"),
+          list = document.createElement("ol");
+        toc.setAttribute("aria-label", lang() === "zh" ? "目录" : "Contents");
+        for (const heading of headings) {
+          const item = document.createElement("li"),
+            link = document.createElement("a");
+          link.href = "#print-" + heading.id;
+          link.textContent = heading.textContent;
+          item.append(link);
+          list.append(item);
+        }
+        toc.append(list);
+        article.prepend(toc);
+      }
+      for (const node of article.querySelectorAll(".ce-heading[id]")) node.id = "print-" + node.id;
+
       document.body.append(article);
     }
     document.head.append(style);
@@ -184,12 +206,24 @@ export function outputSettings(
       locale = lang();
     const stem = safeFileStem(selected.title, "conversation");
     const doc = withImages(selected, assets);
-    if (action === "cea") {
+    if (action === "epub") {
+      const { exportEPUB } = await import("../export/epub");
+      downloadFile({
+        filename: stem + ".epub",
+        mime: "application/epub+zip",
+        content: await exportEPUB(doc, locale),
+      });
+    } else if (action === "cea") {
       const { exportCEA } = await import("../export/cea");
       const includeOriginal = original;
       if (includeOriginal && selected !== get())
         throw Error("Cannot include originals with a selection / 部分导出不能包含原件");
-      const content = await exportCEA(selected, { assets, locale, includeOriginal });
+      const content = await exportCEA(selected, {
+        assets,
+        locale,
+        includeOriginal,
+        compression: compress ? "deflate" : "store",
+      });
       downloadFile({ filename: stem + ".cea", mime: "application/zip", content });
     } else if (action === "html" || action === "interactive")
       downloadFile(
@@ -221,6 +255,7 @@ export function outputSettings(
     scope,
     reset(files: Asset[] = []) {
       original = false;
+      compress = false;
       field("original-material").checked = false;
       assets = files;
       range = "";

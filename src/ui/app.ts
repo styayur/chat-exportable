@@ -1,3 +1,4 @@
+import {nodeEntries} from "../core/identity";
 import {libraryTools,organize,saveSplit} from "./organize";
 import {outputSettings} from "./output";
 import {componentGraph} from "../core/graph";
@@ -919,6 +920,7 @@ export function initApp(): void {
 
   function switchView(view: ViewMode): void {
     if (!conversation) return;
+    if(view==="edit")showEntireDocument();
     if (view !== "rendered") closeSearch();
     if (currentView === "rendered" && view !== "rendered") readingY = window.scrollY;
     if (view !== "edit" && !flushDraft() && view === "rendered") return;
@@ -1118,8 +1120,31 @@ export function initApp(): void {
     return true;
   }
 
+  // Only text-only threads are paged. Full rendering here contains no asynchronous
+  // highlighter or diagram work and commits synchronously for native print/select.
+  const pageSize=100, readingPages=el("reading-pages");
+  let pageStart:number|null=null;
+  function showEntireDocument(){
+    if(pageStart===null)return;
+    pageStart=null;
+    void renderCurrent(undefined,true);
+  }
+  window.addEventListener("beforeprint",showEntireDocument);
+  el("read-all").onclick=showEntireDocument;
+  function pageBy(delta:number){
+    if(pageStart===null||!conversation)return;
+    const next=pageStart+pageSize*delta;
+    if(next<0||next>=conversation.messages.length)return;
+    pageStart=next;
+    void renderCurrent();
+    window.scrollTo(0,0);
+  }
+  el("read-next").onclick=()=>pageBy(1);
+  el("read-prev").onclick=()=>pageBy(-1);
   async function setConversation(result: ParseResult,files:Asset[]=[],recordId?:string): Promise<void> {
     activeRecord=recordId;related=[];
+    const messages=result.conversation.messages;
+    pageStart=messages.length>600 && messages.every(m=>m.blocks.every(b=>b.type==="paragraph"&&b.children.every(n=>n.type==="text"||n.type==="break")))?0:null;
     output.reset(files);
     recoveryUndo.length=0;
     resetEditor(result.conversation);
@@ -1143,7 +1168,7 @@ export function initApp(): void {
     dom.tabRendered.focus({ preventScroll: true });
   }
 
-  async function renderCurrent(patch?: Patch): Promise<void> {
+  async function renderCurrent(patch?: Patch,synchronous=false): Promise<void> {
     if (!conversation) return;
     const conv = conversation;
     renderSeq += 1;
@@ -1155,11 +1180,18 @@ export function initApp(): void {
     dom.article.setAttribute("lang", locale === "zh" ? "zh-CN" : "en");
     let result: Awaited<ReturnType<typeof renderConversationInto>>;
     try {
-      result = await renderConversationInto(dom.article, conv, {
+      const start=pageStart??0;
+      readingPages.hidden=pageStart===null;
+      el<HTMLButtonElement>("read-prev").disabled=start===0;
+      el<HTMLButtonElement>("read-next").disabled=start+pageSize>=conv.messages.length;
+      el("read-range").textContent=(start+1)+"–"+Math.min(start+pageSize,conv.messages.length)+" / "+conv.messages.length;
+      const displayed=pageStart===null?conv:{...conv,messages:conv.messages.slice(start,start+pageSize)};
+      result = await renderConversationInto(dom.article, displayed, {
+        messageOffset:start,
         mode: "app",
         signal: rendering.signal,
         // Editor previews must commit atomically so the cursor stays in sync.
-        progressive: currentView !== "edit",
+        progressive: !synchronous && currentView !== "edit",
         patch,
         locale,
       });
@@ -1186,6 +1218,7 @@ export function initApp(): void {
 
   function clearConversation(): void {
     activeRecord=undefined;
+    pageStart=null;
     output.reset();
     recoveryUndo.length=0;
     el("adaptive-review").replaceChildren();
@@ -1276,7 +1309,12 @@ export function initApp(): void {
     if(!id||currentView!=="rendered"||dom.article.hasAttribute("aria-busy"))return;
     clearTimeout(progressTimer);
     const progress=Math.max(0,Math.min(1,scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)));
-    progressTimer=window.setTimeout(()=>{void editRecords([id],{progress}).catch(()=>showToast(strings.toastSaveFailed))},450);
+    progressTimer=window.setTimeout(()=>{
+      if(!conversation||activeRecord!==id||dirty)return;
+      const current=document.elementFromPoint(innerWidth/2,Math.min(130,innerHeight/2))?.closest<HTMLElement>(".ce-message");
+      const message=conversation.messages[Number(current?.dataset.ceMessage)-1];
+      const anchor=message?nodeEntries(conversation).find(e=>e.node===message)?.id:undefined;
+      void editRecords([id],{progress,anchor}).catch(()=>showToast(strings.toastSaveFailed))},450);
   },{passive:true});
   dom.tocDialog.addEventListener("close", syncSidebar);
   required(card, "[data-close-dialog]").addEventListener("click", () => {
@@ -1421,6 +1459,7 @@ export function initApp(): void {
 
   function openSearch(): void {
     if (!conversation) return;
+    showEntireDocument();
     closeMenus();
     if (currentView !== "rendered") switchView("rendered");
     expandCollapsedForSearch();
@@ -1797,14 +1836,7 @@ export function initApp(): void {
     toggle.textContent=trash?(locale==="zh"?"返回资料库":"Library"):(locale==="zh"?"回收站":"Trash");
     toggle.onclick=()=>{trash=!trash;renderSessionsDialog()};
     tools.replaceChildren(toggle);
-    const controls=trash?undefined:libraryTools(tools,visible,updateSessionsCount,async (doc,parents,files)=>{
-      if(dirty&&!await askConfirm(discard()))return;
-      await setConversation({conversation:doc,timings:{detectMs:0,normalizeMs:0,parseMs:0,totalMs:0}},files);
-      related=parents;
-      dirty=true;
-    });
-    const fragment = document.createDocumentFragment();
-    for (const session of visible) {
+    function renderRow(session:RecordInfo){
       const item = document.createElement("div");
       item.className = "session-item";
       const main = document.createElement("div");
@@ -1848,10 +1880,20 @@ export function initApp(): void {
         main.append(versions);
       }
       item.append(main, actions);
-      controls?.(session,item,main);
-      fragment.appendChild(item);
+      return {item,main};
     }
-    dom.sessionsList.replaceChildren(fragment);
+    if(trash){
+      dom.sessionsList.replaceChildren();
+      for(const session of visible)dom.sessionsList.append(renderRow(session).item);
+      return;
+    }
+    libraryTools(tools,visible,updateSessionsCount,renderRow,dom.sessionsList,async (doc,parents,files)=>{
+      if(dirty&&!await askConfirm(discard()))return;
+      await setConversation({conversation:doc,timings:{detectMs:0,normalizeMs:0,parseMs:0,totalMs:0}},files);
+      related=parents;
+      dirty=true;
+    });
+
   }
 
   function openSessionsDialog(): void {
@@ -1861,14 +1903,19 @@ export function initApp(): void {
     openDialog(dom.sessionsDialog);
   }
 
-  async function openSavedSession(id:string,revision?:number){
+  async function openSavedSession(id:string,revision?:number,term?:string){
     const session=sessions.find(item=>item.id===id);
     if(!session||dirty&&!(await askConfirm(discard())))return;
     try{
       const {result,assets,raw}=await loadRecord(session,revision);
       formats.clear();inspectionError="";dom.irPre.textContent="";
       await setConversation(result,assets,id);
-      if(session.progress)window.scrollTo(0,Math.max(0,document.documentElement.scrollHeight-innerHeight)*session.progress);
+      const anchor=session.anchor&&session.versions.at(-1)?.doc===session.versions[revision??session.versions.length-1].doc
+        ? nodeEntries(result.conversation).find(e=>e.id===session.anchor&&e.kind.startsWith("message:")):undefined;
+      if(anchor||session.progress)showEntireDocument();
+      if(term){dom.searchInput.value=term;openSearch()}
+      else if(anchor)dom.article.querySelectorAll<HTMLElement>(".ce-message")[result.conversation.messages.indexOf(anchor.node as typeof result.conversation.messages[number])]?.scrollIntoView();
+      else if(session.progress)window.scrollTo(0,Math.max(0,document.documentElement.scrollHeight-innerHeight)*session.progress);
       refreshInspector();
       showToast(raw?strings.toastLoaded:strings.toastRestoredNoHtml);
     }catch(error){showToast((error as Error).message)}
@@ -2057,6 +2104,7 @@ export function initApp(): void {
 
   document.addEventListener("keydown", (event) => {
     const mod = event.ctrlKey || event.metaKey;
+    if(mod&&event.key.toLowerCase()==="a"&&currentView==="rendered"&&!isEditableTarget(event.target))showEntireDocument();
     if (mod && !event.altKey && event.key.toLowerCase() === "f" && conversation) {
       event.preventDefault();
       openSearch();
@@ -2141,12 +2189,20 @@ export function initApp(): void {
     else if(action)sendOutput(action);
   });
 
-  dom.moreMenu.addEventListener("click", (event) => {
+  dom.moreMenu.addEventListener("click", async (event) => {
     const item = (event.target as Element | null)?.closest<HTMLButtonElement>("[data-more]");
     if (!item) return;
     const action = item.dataset.more;
     if (action !== "clear" && action !== "sessions" && !flushDraft()) return;
-    if(action==="organize"&&conversation){
+    if(action==="organize")showEntireDocument();
+    if(action==="load-media"&&conversation){
+      closeMenus();
+      const current=conversation;
+      const buttons=Array.from(dom.article.querySelectorAll<HTMLButtonElement>("[data-ce-image-load]:enabled"));
+      if(!buttons.length)return;
+      if(await askConfirm(locale==="zh"?"向外部站点请求本文档的 "+buttons.length+" 张图片，会暴露 IP 地址。继续？":"Request "+buttons.length+" remote images in this document? This shares your IP address.")&&current===conversation)
+        for(const button of buttons)if(button.isConnected)button.click();
+    }else if(action==="organize"&&conversation){
       closeMenus();
       const current=conversation;
       organize(current,(next,independent)=>{
@@ -2158,7 +2214,7 @@ export function initApp(): void {
         resetEditor(next);conversation=next;dirty=true;
         el<HTMLDialogElement>("organize").close();
         switchView("rendered");updateDocumentMeta();updateRawPane();void renderCurrent();
-      },async(a,b)=>{await saveSplit(a,b,activeRecord);await updateSessionsCount();showToast(strings.toastSaved)});
+      },async(a,b)=>{await saveSplit(a,b,activeRecord,output.files());await updateSessionsCount();showToast(strings.toastSaved)});
     }else if (action === "ir") {
       closeMenus();
       openIrDialog();
@@ -2374,7 +2430,7 @@ export function initApp(): void {
     const data=(event.target as Element)?.closest<HTMLButtonElement>("[data-session-action]")?.dataset;
     const id=data?.sessionId;
     if(!id)return;
-    if(data.sessionAction==="open")return openSavedSession(id,data.revision===undefined?undefined:Number(data.revision));
+    if(data.sessionAction==="open")return openSavedSession(id,data.revision===undefined?undefined:Number(data.revision),data.term);
     try{
       if(data.sessionAction==="purge"){
         if(!await askConfirm("永久删除该记录及历史？ / Permanently erase all revisions?"))return;

@@ -1,12 +1,12 @@
 # chat-exportable
 
-[ZeroVer · 0.x.y · ROADMAP](ROADMAP.md) · [工作台与迁移说明](docs/workstation.md)
+[ZeroVer · 0.x.y · ROADMAP](ROADMAP.md) · [CEA 与迁移](docs/cea.md)
 
-## v0.15.0 — Workstation Stable
+## v0.20.0 — Interoperability Stable
 
-[发行说明](docs/releases/v0.15.0.md) · [技术调研](docs/technology-v0.15.md)
+[发行说明](docs/releases/v0.20.0.md) · [技术调研](docs/interoperability.md)
 
-粘贴即可阅读。信息面板提供导入、恢复草稿和资料库备份。“更多 → 整理对话”可修正角色和拆分对话。“导出 → 范围与附件”可指定章节和本地资源。长期保存请用 [CEA](docs/cea.md)，外部程序集成参见 [SDK 和 CLI](docs/sdk.md)。采用 ZeroVer，长期保持 0.x.y。详见[迁移、验收及限制](docs/workstation.md)。
+粘贴即可阅读。信息面板提供导入、恢复草稿和资料库备份。“更多 → 整理对话”可修正角色和拆分对话。“导出 → 范围与附件”可指定章节和本地资源。长期保存请用 [CEA](docs/cea.md)，外部程序集成参见 [SDK 和 CLI](docs/sdk.md)。采用 ZeroVer，长期保持 0.x.y。详见[迁移、验收及限制](docs/interoperability.md)。
 
 ## v0.10.1 — Fidelity Stable
 

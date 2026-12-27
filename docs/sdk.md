@@ -1,4 +1,4 @@
-# chat-exportable SDK & CLI · 0.8.0
+# chat-exportable SDK & CLI · 0.20.0
 
 Run `npm run build:sdk` in the repository. In the extracted SDK directory install Node dependencies with `npm install --omit=dev --ignore-scripts`. Conversion runs locally after installation. Node 22.12 or newer is required. See `example.mjs` and `types/sdk.d.ts`.
 
@@ -16,6 +16,28 @@ Each output is created exclusively. A collision or invalid file sets a failing e
 The ESM browser entry `index.js` uses the ambient browser DOM. The Node entry `node.mjs` installs a process-wide inert jsdom if no document is present. Use a separate process for headless batches. No scripts or subresources from input are enabled. Use the browser for full diagram rendering. Headless diagram fallback preserves code and reports loss.
 
 `parse(string | {html,text})` detects, normalizes and recovers a document. `recover({html,text})` explicitly enables layout recovery. `originalEvidence(doc)` accesses local source nodes. `analyze(doc)` returns references, metrics, sections and edges. `nodeEntries(doc)` joins document-scoped IDs and evidence to IR nodes. `applyTransaction(doc, step)` returns a revision with before and after documents. `createHistory(doc)` manages undo, redo and reset. `serialize(doc)` returns the transport object. `exportJSON(doc)` and `exportMarkdown(doc)` return strings. `validate(json)` returns a normalized document or throws. `await exportHTML(doc, {interactive:true})` returns HTML plus diagnostics. `evaluateInteraction(model, values)` evaluates only validated expressions. `parseQuantity`, `formulas` and `evaluateInteraction` require no DOM.
+
+## Interoperability 0.20
+
+The CLI supports archive, interactive, markdown, json, docx, cea, bundle, report, graph, validate, migrate and experimental epub. Pass several local files for a batch. Validation accepts native conversation JSON and CEA. Migration accepts complete CEA files only and keeps the original payload, including any private source. Use a runtime supporting deflate-raw for compression. See [CEA migration](cea.md).
+
+```sh
+node cli.mjs --format validate --out checked old.cea saved.json
+node cli.mjs --format graph --out relations old.cea
+node cli.mjs --format migrate --deflate --out compressed old.cea
+node cli.mjs --format epub --out books saved.json
+```
+
+```js
+import { readFile, writeFile } from "node:fs/promises"
+import { importCEA, migrateCEA, componentGraph } from "chat-exportable"
+const original = await readFile("old.cea")
+const { result, extensions } = await importCEA(original)
+console.log(componentGraph(result.conversation), Object.keys(extensions ?? {}))
+await writeFile("copy.cea", await migrateCEA(original, "deflate"), { flag: "wx" })
+```
+
+The package ships declarations and schemas. The browser UI is optional. For a Node batch, install dependencies before disconnecting. Do not render previews from unknown archives. PDF uses browser printing.
 
 ## Literature experiment
 

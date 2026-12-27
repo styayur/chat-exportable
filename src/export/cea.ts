@@ -1,4 +1,4 @@
-import { readZip, storeZip } from "./zip";
+import { readArchive, deflateZip, storeZip } from "./zip";
 import { withImages, checkAssets, type Asset } from "./material";
 import { conversationToJson } from "../core/serialize/toJson";
 import { buildOfflineHtml } from "./exportHtml";
@@ -30,7 +30,23 @@ function assetPath(type: string, i: number) {
     ? "assets/attachments/" + i + ".txt"
     : "assets/images/" + i + (type === "image/png" ? ".png" : ".jpg");
 }
+function extensions(value: unknown) {
+  if (value === undefined) return;
+  if (!value || typeof value !== "object" || Array.isArray(value) || Object.keys(value).length > 32)
+    throw Error("Invalid extensions");
+  for (const [key, data] of Object.entries(value)) {
+    if (
+      !/^[a-z][a-z0-9-]{0,31}\.[a-z][a-z0-9-]{0,31}$/.test(key) ||
+      typeof data !== "string" ||
+      data.length > 1024
+    )
+      throw Error("Invalid extension");
+  }
+  return { ...value } as Record<string, string>;
+}
 export interface ArchiveOptions {
+  compression?: "store" | "deflate";
+  extensions?: Record<string, string>;
   includeOriginal?: boolean;
   assets?: Asset[];
   locale?: "zh" | "en";
@@ -45,6 +61,7 @@ export async function exportCEA(doc: Conversation, options: ArchiveOptions = {})
     format: "chat-exportable/archive",
     version: 1,
     original: !!raw,
+    ...(options.extensions ? { extensions: extensions(options.extensions) } : {}),
     assets: assets.map((asset, i) => {
       const path = assetPath(asset.mime, i);
       parts[path] = asset.bytes;
@@ -52,6 +69,7 @@ export async function exportCEA(doc: Conversation, options: ArchiveOptions = {})
     }),
   };
   parts["manifest.json"] = encode(JSON.stringify(manifest));
+  if (parts["manifest.json"].length > 65536) throw Error("Manifest limit");
   parts[documentPath] = encode(conversationToJson(doc, false));
   if (raw) {
     if (/[\uD800-\uDFFF]/u.test(raw.html + raw.text)) throw Error("Invalid Unicode in source");
@@ -70,7 +88,7 @@ export async function exportCEA(doc: Conversation, options: ArchiveOptions = {})
     (await buildOfflineHtml(withImages(doc, assets), { assets, locale: options.locale })).html,
   );
   parts.SHA256SUMS = encode(await sums(parts));
-  return storeZip(parts);
+  return options.compression === "deflate" ? deflateZip(parts) : storeZip(parts);
 }
 export function restoreCapture(doc: Conversation, raw: RawInput | null) {
   doc.source.raw = Object.freeze(raw ?? { html: "", text: "" });
@@ -81,7 +99,9 @@ export function restoreCapture(doc: Conversation, raw: RawInput | null) {
   } else restoredSession(doc);
 }
 export async function importCEA(input: Uint8Array) {
-  const parts = readZip(input);
+  return verifyArchive(await readArchive(input));
+}
+async function verifyArchive(parts: Record<string, Uint8Array>) {
   const required = ["manifest.json", documentPath, "preview.html", "provenance.json", "SHA256SUMS"];
   if (
     required.some((k) => !parts[k]) ||
@@ -98,9 +118,12 @@ export async function importCEA(input: Uint8Array) {
     typeof m.original !== "boolean" ||
     !Array.isArray(m.assets) ||
     m.assets.length > 48 ||
-    Object.keys(m).some((k) => !["format", "version", "original", "assets"].includes(k))
+    Object.keys(m).some(
+      (k) => !["format", "version", "original", "assets", "extensions"].includes(k),
+    )
   )
     throw Error("Unknown CEA manifest / 不支持的档案版本");
+  const extra = extensions(m.extensions);
   const assets: Asset[] = m.assets.map((a: Record<string, unknown>, i: number) => {
     if (
       !a ||
@@ -133,10 +156,13 @@ export async function importCEA(input: Uint8Array) {
     "cea-verified",
     "Checksums match, origin unverified / 文件校验通过，来源未经认证",
   );
-  result.conversation.diagnostics = result.conversation.diagnostics.filter(d => d.code !== "cea-verified");
+  result.conversation.diagnostics = result.conversation.diagnostics.filter(
+    (d) => d.code !== "cea-verified",
+  );
   result.conversation.diagnostics.push(...diagnostic.list());
   return {
     result,
+    extensions: extra,
     assets,
     raw,
     reparse: () => {
@@ -144,4 +170,13 @@ export async function importCEA(input: Uint8Array) {
       return acquire(raw);
     },
   };
+}
+
+// Profile migration never re-renders, reinterprets, or drops original entries.
+export async function migrateCEA(input: Uint8Array, compression: "store" | "deflate" = "store") {
+  const parts = await readArchive(input);
+  await verifyArchive(parts);
+  const output = compression === "deflate" ? await deflateZip(parts) : storeZip(parts);
+  await importCEA(output);
+  return output;
 }

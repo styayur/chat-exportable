@@ -7,7 +7,7 @@ import { chromium } from "@playwright/test";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = process.env.CE_SITE_URL || "https://styayur.github.io/chat-exportable/";
-const EXPECTED_VERSION = process.env.CE_EXPECTED_VERSION || "0.15.0";
+const EXPECTED_VERSION = process.env.CE_EXPECTED_VERSION || "0.20.0";
 const FIXTURES = path.join(ROOT, "tests", "fixtures");
 
 const results = [];
@@ -329,7 +329,7 @@ async function main() {
       return `scope=${ready.scope}, offline reload OK`;
     });
 
-    if(["0.10.1","0.15.0"].includes(EXPECTED_VERSION)) await check("Fidelity reading, sources and Word export",async()=>{
+    if(["0.10.1","0.15.0","0.20.0"].includes(EXPECTED_VERSION)) await check("Fidelity reading, sources and Word export",async()=>{
       const html='<div data-d-component="box" data-d-direction="col" data-d-has-border><div data-d-component="row"><div data-d-component="box" data-d-direction="col"><h3>River</h3><p>Trout</p></div><div data-d-component="box" data-d-direction="col"><h3>Forest</h3><p>Birch</p></div></div></div><cite>Field News+2</cite><cite><a href="https://example.org/a">Journal</a></cite>';
       await page.evaluate(html=>{
         const e=new Event("paste",{bubbles:true,cancelable:true});
@@ -356,7 +356,7 @@ async function main() {
       return "2 groups, 1 real link, 3 missing, valid Word package signature";
     });
 
-    if (EXPECTED_VERSION === "0.15.0") await check("Workstation offline CEA and local library", async () => {
+    if (["0.15.0","0.20.0"].includes(EXPECTED_VERSION)) await check("Workstation offline CEA and local library", async () => {
       await context.setOffline(true);
       try {
         await page.click("#btn-export");
@@ -383,6 +383,20 @@ async function main() {
       }
     });
 
+    if(EXPECTED_VERSION==="0.20.0")await check("Interoperability legend, compact media and stable field edit",async()=>{
+      await page.reload({waitUntil:"domcontentloaded"});
+      await page.waitForFunction(()=>window.__chatExportable);
+      await paste(page,{html:await readFile(path.join(FIXTURES,"relations.html"),"utf8")});
+      await page.waitForSelector(".ce-legend .ce-swatch");
+      assert(await page.locator(".ce-chart-frame svg g rect").count()===6,"chart marks");
+      assert(await page.locator(".ce-media-entry").count()===2,"media rows");
+      await page.click("#btn-more");await page.click("[data-more=organize]");
+      const option=page.locator("#work-node option").filter({hasText:"v0.10.1"});
+      await page.selectOption("#work-node",{label:await option.innerText()});
+      await page.fill("#work-text","First series");await page.click("#work-apply");
+      await page.locator(".ce-legend").filter({hasText:"First series"}).waitFor();
+      return "six marks, two compact entries, edited legend";
+    });
     await check("no unexpected browser console errors or external requests", async () => {
       assert(consoleProblems.length === 0, consoleProblems.join(" | "));
       assert(externalRequests.length === 0, externalRequests.join(", "));

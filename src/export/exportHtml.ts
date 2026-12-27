@@ -79,7 +79,7 @@ function sourceName(format: string, locale: "zh" | "en"): string {
   return SOURCE_NAMES[format]?.[locale] ?? format;
 }
 
-function assertSafeExportTree(root: Element): void {
+export function assertSafeExportTree(root: Element): void {
   const forbiddenTags = new Set([
     "script",
     "iframe",

@@ -4,6 +4,10 @@ import { basename, extname, join, resolve } from "node:path";
 import {
   acquire,
   exportCEA,
+  exportEPUB,
+  componentGraph,
+  migrateCEA,
+  validate,
   importCEA,
   directoryArchive,
   selectDocument,
@@ -19,6 +23,10 @@ import {
 } from "./node.mjs";
 const formats = new Map([
   ["cea", "cea"],
+  ["migrate", "cea"],
+  ["graph", "json"],
+  ["validate", "json"],
+  ["epub", "epub"],
   ["bundle", "zip"],
   ["archive", "html"],
   ["interactive", "html"],
@@ -32,11 +40,13 @@ let out = "ce-output",
   format = "report";
 let range = "",
   mask = false,
-  original = false;
+  original = false,
+  compression = "store";
 const inputs = [];
 while (args.length) {
   const arg = args.shift();
   if (arg === "--out") out = args.shift();
+  else if (arg === "--deflate") compression = "deflate";
   else if (arg === "--format") format = args.shift();
   else if (arg === "--range") {
     range = args.shift();
@@ -51,7 +61,7 @@ while (args.length) {
 }
 if (!inputs.length || !formats.has(format) || !out)
   throw Error(
-    "Usage: chat-exportable --format archive|interactive|markdown|docx|json|cea|bundle|report [--range 1-3] [--redact] [--include-original] --out DIR FILE...",
+    "Usage: chat-exportable --format archive|interactive|markdown|docx|json|cea|bundle|report|graph|validate|migrate|epub [--deflate] [--range 1-3] [--redact] [--include-original] --out DIR FILE...",
   );
 function local(p) {
   if (/^(?:[\\/]{2}|[a-z]+:\/\/)/i.test(p) || /:/.test(p.replace(/^[a-z]:[\\/]/i, "")))
@@ -76,8 +86,13 @@ for (const input of inputs) {
       throw Error("File type or size limit");
     if (original && (mask || range)) throw Error("Original requires full document");
     const bytes = new Uint8Array(await readFile(file));
+    if (format === "migrate" && (ext !== ".cea" || range || mask || original))
+      throw Error("Migration requires a complete CEA and preserves all originals");
+    if (format === "validate" && (![".cea", ".json"].includes(ext) || range || mask))
+      throw Error("Expected native JSON or CEA");
     const archive = ext === ".cea" ? await importCEA(bytes) : undefined;
     const data = archive ? "" : new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    if (format === "validate" && !archive) validate(data);
     const inputs =
       ext === ".json"
         ? splitExport(data)
@@ -90,18 +105,23 @@ for (const input of inputs) {
       const assets = mask ? [] : (archive?.assets ?? []);
       const doc = mask
         ? redact(selected)
-        : ["markdown", "docx", "archive", "interactive"].includes(format)
+        : ["markdown", "docx", "archive", "interactive", "epub"].includes(format)
           ? withImages(selected, assets)
           : selected;
       const analysis = analyze(doc);
       const issues = doc.diagnostics.slice();
       let content;
-      if (format === "archive" || format === "interactive") {
+      if (format === "migrate") content = await migrateCEA(bytes, compression);
+      else if (format === "validate")
+        content = JSON.stringify({ valid: true, format: ext, issues });
+      else if (format === "graph") content = JSON.stringify(componentGraph(doc));
+      else if (format === "epub") content = await exportEPUB(doc);
+      else if (format === "archive" || format === "interactive") {
         const result = await exportHTML(doc, { assets, interactive: format === "interactive" });
         content = result.html;
         issues.push(...result.issues);
       } else if (format === "cea")
-        content = await exportCEA(doc, { assets, includeOriginal: original });
+        content = await exportCEA(doc, { assets, includeOriginal: original, compression });
       else if (format === "bundle") content = await directoryArchive(doc, assets, "en");
       else if (format === "json") content = exportJSON(doc);
       else if (format === "markdown") content = exportMarkdown(doc);

@@ -1,12 +1,12 @@
 # chat-exportable
 
-[ZeroVer · 0.x.y · ROADMAP](ROADMAP.md) · [工作台与迁移说明](docs/workstation.md)
+[ZeroVer · 0.x.y · ROADMAP](ROADMAP.md) · [CEA and migration](docs/cea.md)
 
-## v0.15.0 — Workstation Stable
+## v0.20.0 — Interoperability Stable
 
-[Release notes](docs/releases/v0.15.0.md) · [Technical decisions](docs/technology-v0.15.md)
+[Release notes](docs/releases/v0.20.0.md) · [Technical decisions](docs/interoperability.md)
 
-Paste to read immediately. Open Info to import files, restore a draft or back up the library. Use More → Organize to edit roles and split a conversation. Export → Range & files lets you choose sections and local media. Use [CEA](docs/cea.md) for portable archives. The [SDK and CLI](docs/sdk.md) also work offline. ZeroVer keeps published versions on 0.x.y. Review [migration, evidence and limits](docs/workstation.md).
+Paste to read immediately. Open Info to import files, restore a draft or back up the library. Use More → Organize to edit roles and split a conversation. Export → Range & files lets you choose sections and local media. Use [CEA](docs/cea.md) for portable archives. The [SDK and CLI](docs/sdk.md) also work offline. ZeroVer keeps published versions on 0.x.y. Review [migration, evidence and limits](docs/interoperability.md).
 
 ## v0.10.1 — Fidelity Stable
 
