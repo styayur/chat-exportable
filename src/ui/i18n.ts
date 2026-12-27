@@ -293,7 +293,7 @@ const ZH: UiStrings = {
   ],
   aboutLanguage: "界面语言",
   aboutLocalData: "本地数据",
-  aboutLocalDataNote: "“保存到本地”会把当前解析结果写入浏览器 localStorage，仅用于当前浏览器与站点地址。",
+  aboutLocalDataNote: "“保存到本地”会把当前解析结果写入浏览器 IndexedDB，仅用于当前浏览器与站点地址。",
   aboutDeleteLocal: "删除全部本地记录",
   aboutDeletedLocal: "本地记录已删除",
   aboutRepo: "GitHub 仓库与反馈",
@@ -311,7 +311,7 @@ const ZH: UiStrings = {
   confirmTitle: "请确认",
   confirmClear: "清除当前内容？",
   confirmDeleteSession: "删除这条本地记录？",
-  confirmDeleteAll: "删除全部本地记录？",
+  confirmDeleteAll: "将全部本地记录移入回收站？",
   confirmOk: "确认",
   confirmCancel: "取消",
 
@@ -322,7 +322,7 @@ const ZH: UiStrings = {
   sessionsDeleteAll: "删除全部",
   sessionsSavedAt: "保存于",
   sessionsMeta: (format: string, count: number, time: string) => `${format} · ${count} 条消息 · ${time}`,
-  sessionsLocalNote: "记录仅保存在当前浏览器的 localStorage 中，不会同步到任何服务器。",
+  sessionsLocalNote: "记录仅保存在当前浏览器的 IndexedDB 中，不会同步到任何服务器。",
   sessionsRestoreNote: "从本地记录恢复时只包含解析后的对话内容；原始剪贴板 HTML 不再保留。",
   sessionsQuota: "本地存储空间不足，请先删除部分记录。",
 
@@ -483,7 +483,7 @@ const EN: UiStrings = {
   ],
   aboutLanguage: "Interface language",
   aboutLocalData: "Local data",
-  aboutLocalDataNote: "“Save to this browser” writes the parsed conversation to localStorage, scoped to this browser and site address.",
+  aboutLocalDataNote: "“Save to this browser” writes the parsed conversation to IndexedDB, scoped to this browser and site address.",
   aboutDeleteLocal: "Delete all local records",
   aboutDeletedLocal: "Local records deleted",
   aboutRepo: "GitHub repository and feedback",
@@ -501,7 +501,7 @@ const EN: UiStrings = {
   confirmTitle: "Please confirm",
   confirmClear: "Clear the current content?",
   confirmDeleteSession: "Delete this local record?",
-  confirmDeleteAll: "Delete all local records?",
+  confirmDeleteAll: "Move all local records to Trash?",
   confirmOk: "Confirm",
   confirmCancel: "Cancel",
 
@@ -512,7 +512,7 @@ const EN: UiStrings = {
   sessionsDeleteAll: "Delete all",
   sessionsSavedAt: "Saved",
   sessionsMeta: (format: string, count: number, time: string) => `${format} · ${count} ${count === 1 ? "message" : "messages"} · ${time}`,
-  sessionsLocalNote: "Records live only in this browser’s localStorage and are never synced to a server.",
+  sessionsLocalNote: "Records live only in this browser’s IndexedDB and are never synced to a server.",
   sessionsRestoreNote: "Restoring from a local record includes the parsed conversation only; the original clipboard HTML is not kept.",
   sessionsQuota: "Local storage is full. Delete some records first.",
 

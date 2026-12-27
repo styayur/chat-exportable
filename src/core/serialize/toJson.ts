@@ -101,8 +101,8 @@ export function buildConversationExport(
   };
 }
 
-export function conversationToJson(conversation: Conversation, pretty = true): string {
-  const payload = buildConversationExport(conversation);
+export function conversationToJson(conversation: Conversation, pretty = true, exportedAt?:string): string {
+  const payload = buildConversationExport(conversation,exportedAt);
   let json = JSON.stringify(payload, null, pretty ? 2 : 0).replace(/</g, "\\u003c");
   if (pretty && json.length >= LIMITS.maxTextChars)
     json = JSON.stringify(payload).replace(/</g, "\\u003c");

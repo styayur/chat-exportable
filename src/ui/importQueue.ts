@@ -2,8 +2,9 @@ import {acquire,platforms,splitExport,type AcquisitionOptions,type InputKind,typ
 import {LIMITS} from "../core/limits";
 import type {ParseResult,RawInput} from "../core/types";
 
-interface Job {name:string; raw:RawInput;kind:InputKind}
-export function importQueue(element:HTMLElement,options:()=>AcquisitionOptions,open:(r:ParseResult)=>Promise<boolean>,save:(r:ParseResult)=>Promise<boolean>,failure:(s:string)=>void){
+import type {Asset} from "../export/material";
+interface Job {name:string; raw:RawInput;kind:InputKind;archive?:File}
+export function importQueue(element:HTMLElement,options:()=>AcquisitionOptions,open:(r:ParseResult,assets?:Asset[])=>Promise<boolean>,save:(r:ParseResult,assets?:Asset[])=>Promise<boolean>,failure:(s:string)=>void){
   const picker=document.querySelector<HTMLInputElement>("#local-file")!;
   const platform=document.querySelector<HTMLSelectElement>("#platform")!;
   const kind=document.querySelector<HTMLSelectElement>("#input-kind")!;
@@ -27,6 +28,10 @@ export function importQueue(element:HTMLElement,options:()=>AcquisitionOptions,o
     const inputKind=settings().kind;
     for(const file of files){
       try{
+        if(/\.cea$/i.test(file.name)){
+          if(file.size>LIMITS.maxArchiveBytes)throw Error("CEA limit");
+          jobs.push({name:file.name,raw:{html:"",text:""},kind:"auto",archive:file});continue;
+        }
         if(file.size>LIMITS.maxFileBytes)throw Error("File too large / 文件过大");
         const content=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
         if(epoch!==token)return;
@@ -45,6 +50,12 @@ export function importQueue(element:HTMLElement,options:()=>AcquisitionOptions,o
     }
     if(token!==epoch)return;
     async function run(job:Job,store:boolean){
+      if(job.archive){
+        const {importCEA}=await import("../export/cea");
+        const {result,assets}=await importCEA(new Uint8Array(await job.archive.arrayBuffer()));
+        if(token!==epoch)return false;
+        return store?save(result,assets):open(result,assets);
+      }
       const result=acquire(job.raw,{...options(),platform:settings().platform,kind:job.kind});
       return store?save(result):open(result);
     }

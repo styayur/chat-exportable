@@ -5,6 +5,7 @@ import type { RawInput } from "./core/types";
 export {acquire,splitExport,sourceAdapters,type SourceAdapter,type AcquisitionOptions} from "./core/acquisition";
 export {componentGraph} from "./core/graph";
 export {selectDocument,directoryArchive,withImages,fidelity,type Asset} from "./export/material";
+export {importCEA,exportCEA,type ArchiveOptions} from "./export/cea";
 export type * from "./core/types";
 export type { Model, Control, Expr } from "./core/interaction/runtime";
 import { originalEvidence as evidenceIndex } from "./core/evidence";

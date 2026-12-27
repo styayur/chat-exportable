@@ -24,7 +24,8 @@ export function outputSettings(get:()=>Conversation|null,lang:()=>"zh"|"en",feed
     dialog.showModal();
   }
   const apply=byId("apply-export") as HTMLButtonElement;
-  apply.onclick=async()=>{
+  apply.onclick=async event=>{
+    event.stopPropagation();
     const current=get();
     if(!current)return;
     apply.disabled=true;
@@ -84,7 +85,14 @@ export function outputSettings(get:()=>Conversation|null,lang:()=>"zh"|"en",feed
     const selected=scope(),locale=lang();
     const stem=safeFileStem(selected.title,"conversation");
     const doc=withImages(selected,assets);
-    if(action==="html"||action==="interactive")downloadFile((await buildHtmlFile(doc,locale,{interactive:action==="interactive",assets})).file);
+    if(action==="cea"){
+      const {exportCEA}=await import("../export/cea");
+      const includeOriginal=field("original-material").checked;
+      if(includeOriginal&&selected!==get())throw Error("Cannot include originals with a selection / 部分导出不能包含原件");
+      const content=await exportCEA(selected,{assets,locale,includeOriginal});
+      downloadFile({filename:stem+".cea",mime:"application/zip",content});
+    }
+    else if(action==="html"||action==="interactive")downloadFile((await buildHtmlFile(doc,locale,{interactive:action==="interactive",assets})).file);
     else if(action==="bundle")downloadFile({filename:stem+".zip",mime:"application/zip",content:await directoryArchive(selected,assets,locale)});
     else if(action==="json")downloadFile(buildJsonFile(selected));
     else if(action==="markdown")downloadFile(buildMarkdownFile(doc,locale));
@@ -95,5 +103,5 @@ export function outputSettings(get:()=>Conversation|null,lang:()=>"zh"|"en",feed
     else throw Error("Unknown format");
     feedback(locale==="zh"?"已导出 "+action:"Exported "+action);
   }
-  return {send,scope,reset(files:Asset[]=[]){assets=files;range="";index=-1;picker.value=""},files:()=>assets};
+  return {send,scope,reset(files:Asset[]=[]){field("original-material").checked=false;assets=files;range="";index=-1;picker.value=""},files:()=>assets};
 }

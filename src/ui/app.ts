@@ -43,14 +43,8 @@ import {
   type UiStrings,
 } from "./i18n";
 import { createSearchHighlighter, type SearchHighlighter, type SearchState } from "./search";
-import {
-  deleteAllSessions,
-  deleteSession,
-  loadSessions,
-  restoreSession,
-  saveSession,
-  type SavedSession,
-} from "./sessions";
+import {commit,prepare,migrate,records,editRecords,loadRecord,purge,type RecordInfo} from "./library";
+import type {Asset} from "../export/material";
 
 type InfoTab = "guide" | "diagnostics" | "about";
 type ViewMode = "rendered" | "edit" | "raw";
@@ -201,7 +195,11 @@ export function initApp(): void {
   let rendering: AbortController | undefined;
   let toastTimer: ReturnType<typeof setTimeout> | undefined;
   let offlineReady = false;
-  let sessions: SavedSession[] = loadSessions();
+  let sessions: RecordInfo[] = [];
+  let activeRecord:string|undefined;
+  let trash=false;
+  let libraryReady:Promise<void>|undefined;
+  let libraryEpoch=0;
   let confirmResolve: ((ok: boolean) => void) | null = null;
   let infoTab: InfoTab = "guide";
 
@@ -1062,18 +1060,18 @@ export function initApp(): void {
     productTrial:el<HTMLInputElement>("product-trial").checked,
     reconstruction:el<HTMLInputElement>("auto-recovery").checked?{}:false as const,
   });
-  const sourceSettings=importQueue(el("import-queue"),parseSettings,async result=>{
+  const sourceSettings=importQueue(el("import-queue"),parseSettings,async (result,files)=>{
     if(dirty && !(await askConfirm(discard())))return false;
     formats.clear();
     if(el<HTMLInputElement>("clean-tracking").checked)removeTracking(result.conversation);
-    await setConversation(result);
+    await setConversation(result,files);
     return true;
-  },async result=>{
+  },async (result,files)=>{
     if(el<HTMLInputElement>("clean-tracking").checked)removeTracking(result.conversation);
-    const saved=saveSession(result.conversation);
-    if(!saved.ok)showToast(strings.toastSaveFailed);
-    updateSessionsCount();
-    return saved.ok;
+    try{
+      await commit([await prepare(result.conversation,files)]);
+      await updateSessionsCount();return true;
+    }catch(e){showToast(strings.toastSaveFailed+" · "+(e as Error).message);return false}
   },showToast);
   async function handleInput(
     raw: RawClipboardInput,
@@ -1114,8 +1112,9 @@ export function initApp(): void {
     return true;
   }
 
-  async function setConversation(result: ParseResult): Promise<void> {
-    output.reset();
+  async function setConversation(result: ParseResult,files:Asset[]=[],recordId?:string): Promise<void> {
+    activeRecord=recordId;
+    output.reset(files);
     recoveryUndo.length=0;
     resetEditor(result.conversation);
     conversation = result.conversation;
@@ -1178,6 +1177,7 @@ export function initApp(): void {
   }
 
   function clearConversation(): void {
+    activeRecord=undefined;
     output.reset();
     recoveryUndo.length=0;
     el("adaptive-review").replaceChildren();
@@ -1728,15 +1728,44 @@ export function initApp(): void {
   }
 
   // ---------- Sessions ----------
+  el("backup-local").onclick=async()=>{
+    const out=el("backup-state");
+    try{
+      const all=await records();
+      if(!all.length)throw Error(strings.sessionsEmpty);
+      const {backup}=await import("./backup");
+      downloadFile({filename:"workstation.cebackup",mime:"application/zip",content:await backup(all)});
+      out.textContent=String(all.length)+" OK";
+    }catch(e){out.textContent=(e as Error).message}
+  };
+  const restoreFile=el<HTMLInputElement>("restore-local");
+  restoreFile.onchange=async()=>{
+    const file=restoreFile.files?.[0],out=el("backup-state");restoreFile.value="";
+    if(!file)return;
+    try{
+      if(file.size>LIMITS.maxArchiveBytes)throw Error("Backup limit");
+      const {restoreBackup}=await import("./backup");
+      const count=await restoreBackup(new Uint8Array(await file.arrayBuffer()));
+      await updateSessionsCount();out.textContent=String(count)+" OK";
+    }catch(e){out.textContent=(e as Error).message}
+  };
 
-  function updateSessionsCount(): void {
-    sessions = loadSessions();
-    const count = sessions.length;
+  async function updateSessionsCount(){
+    const token=++libraryEpoch;
+    try{
+      libraryReady??=migrate().catch(error=>{libraryReady=undefined;showToast(strings.toastSaveFailed+" · "+error.message)});
+      await libraryReady;
+      const next=await records();
+      if(token!==libraryEpoch)return;
+      sessions=next;
+    }catch{showToast(strings.toastSaveFailed);return}
+    const count=sessions.filter(s=>!s.removed).length;
     dom.sessionsCount.hidden = count === 0;
     dom.sessionsCount.textContent = String(count);
-    dom.btnEmptySessions.hidden = count === 0;
+    dom.btnEmptySessions.hidden = sessions.length===0;
     dom.btnEmptySessions.textContent =
       count > 0 ? `${strings.emptySessions} (${count})` : strings.emptySessions;
+    if(sessionsDialogIsOpen())renderSessionsDialog();
   }
 
   function sessionsDialogIsOpen(): boolean {
@@ -1744,11 +1773,16 @@ export function initApp(): void {
   }
 
   function renderSessionsDialog(): void {
-    sessions = loadSessions();
-    dom.sessionsEmpty.hidden = sessions.length > 0;
-    dom.sessionsDeleteAll.hidden = sessions.length === 0;
+    const visible=sessions.filter(s=>s.removed===trash);
+    dom.sessionsEmpty.hidden=visible.length>0;
+    dom.sessionsDeleteAll.hidden=!visible.length||trash;
+    const tools=el("library-tools");
+    const toggle=document.createElement("button");
+    toggle.textContent=trash?"返回资料库 / Library":"回收站 / Trash";
+    toggle.onclick=()=>{trash=!trash;renderSessionsDialog()};
+    tools.replaceChildren(toggle);
     const fragment = document.createDocumentFragment();
-    for (const session of sessions) {
+    for (const session of visible) {
       const item = document.createElement("div");
       item.className = "session-item";
       const main = document.createElement("div");
@@ -1759,9 +1793,9 @@ export function initApp(): void {
       const meta = document.createElement("p");
       meta.className = "session-meta";
       meta.textContent = strings.sessionsMeta(
-        formatName(session.format),
-        session.messageCount,
-        `${strings.sessionsSavedAt} ${formatTime(session.savedAt, locale)}`,
+        session.source,
+        session.count,
+        `${strings.sessionsSavedAt} ${formatTime(session.date, locale)}`,
       );
       main.append(title, meta);
       const actions = document.createElement("div");
@@ -1778,7 +1812,19 @@ export function initApp(): void {
       remove.dataset.sessionAction = "delete";
       remove.dataset.sessionId = session.id;
       remove.textContent = strings.sessionsDelete;
+      if(trash){
+        open.textContent="恢复 / Restore";open.dataset.sessionAction="restore";
+        remove.textContent="永久删除 / Purge";remove.dataset.sessionAction="purge";
+      }
       actions.append(open, remove);
+      if(!trash&&session.versions.length>1){
+        const versions=document.createElement("select");
+        versions.setAttribute("aria-label","历史 / History");
+        session.versions.forEach((v,i)=>versions.add(new Option((i+1)+" · "+v.time,String(i))));
+        versions.selectedIndex=session.versions.length-1;
+        versions.onchange=()=>{open.dataset.revision=versions.value};
+        main.append(versions);
+      }
       item.append(main, actions);
       fragment.appendChild(item);
     }
@@ -1786,26 +1832,22 @@ export function initApp(): void {
   }
 
   function openSessionsDialog(): void {
+    trash=false;
+    void updateSessionsCount();
     renderSessionsDialog();
     openDialog(dom.sessionsDialog);
   }
 
-  async function openSavedSession(id: string): Promise<void> {
-    const session = sessions.find((item) => item.id === id);
-    if (!session) return;
-    if (dirty && !(await askConfirm(discard()))) return;
-    const restored = restoreSession(session);
-    if (!restored.ok) {
-      showToast(strings.errorGeneric);
-      return;
-    }
-    dom.sessionsDialog.close();
-    formats.clear();
-    inspectionError = "";
-    dom.irPre.textContent = "";
-    await setConversation(restored.result);
-    refreshInspector();
-    showToast(restored.rawHtmlMissing ? strings.toastRestoredNoHtml : strings.toastLoaded);
+  async function openSavedSession(id:string,revision?:number){
+    const session=sessions.find(item=>item.id===id);
+    if(!session||dirty&&!(await askConfirm(discard())))return;
+    try{
+      const {result,assets,raw}=await loadRecord(session,revision);
+      formats.clear();inspectionError="";dom.irPre.textContent="";
+      await setConversation(result,assets,id);
+      refreshInspector();
+      showToast(raw?strings.toastLoaded:strings.toastRestoredNoHtml);
+    }catch(error){showToast((error as Error).message)}
   }
 
   // ---------- Menus ----------
@@ -1856,20 +1898,24 @@ export function initApp(): void {
     showToast(ok ? strings.toastCopied : strings.toastExportFailed);
   }
 
-  function saveToLocal(): void {
-    if (!conversation) return;
+  let saving=false;
+  async function saveToLocal(){
+    if(!conversation||saving)return;
     closeMenus();
-    const result = saveSession(conversation);
-    if (!result.ok) {
-      showToast(result.reason === "quota" ? strings.sessionsQuota : strings.toastSaveFailed);
-      return;
-    }
-    updateSessionsCount();
-    dirty = false;
-    recovery.clear();
-    if (draft) saved = last.value;
-    status();
-    showToast(strings.toastSaved);
+    saving=true;
+    const current=conversation,source=last.value;
+    try{
+      const item=await prepare(current,output.files(),el<HTMLInputElement>("original-material").checked,activeRecord);
+      await commit([item]);
+      await updateSessionsCount();
+      if(current===conversation&&source===last.value){
+        activeRecord=item.info.id;dirty=false;recovery.clear();
+        if(draft)saved=source;
+        status();
+      }
+      showToast(strings.toastSaved);
+    }catch(error){showToast(strings.toastSaveFailed+" · "+(error as Error).message)}
+    finally{saving=false}
   }
 
   async function clearWithConfirm(): Promise<void> {
@@ -2268,14 +2314,15 @@ export function initApp(): void {
     });
   }
 
-  dom.btnDeleteAllLocal.addEventListener("click", async () => {
-    const ok = await askConfirm(strings.confirmDeleteAll);
-    if (!ok) return;
-    try {deleteAllSessions()} catch {showToast(strings.toastSaveFailed);return}
-    updateSessionsCount();
-    renderSessionsDialog();
-    showToast(strings.toastAllDeleted);
-  });
+  async function moveToTrash(){
+    if(!await askConfirm(strings.confirmDeleteAll))return;
+    try{
+      await editRecords(sessions.map(s=>s.id),{removed:true});
+      activeRecord=undefined;
+      await updateSessionsCount();showToast(strings.toastAllDeleted);
+    }catch{showToast(strings.toastSaveFailed)}
+  }
+  dom.btnDeleteAllLocal.addEventListener("click",moveToTrash);
 
   // IR dialog copy
   dom.irCopy.addEventListener("click", async () => {
@@ -2283,36 +2330,25 @@ export function initApp(): void {
     showToast(ok ? strings.toastCopied : strings.toastExportFailed);
   });
 
-  // Sessions dialog
-  dom.sessionsList.addEventListener("click", (event) => {
-    const button = (event.target as Element | null)?.closest<HTMLButtonElement>(
-      "[data-session-action]",
-    );
-    if (!button) return;
-    const id = button.dataset.sessionId;
-    if (!id) return;
-    const action = button.dataset.sessionAction;
-    if (action === "open") {
-      void openSavedSession(id);
-    } else if (action === "delete") {
-      void askConfirm(strings.confirmDeleteSession).then((ok) => {
-        if (!ok) return;
-        try {deleteSession(id)} catch {showToast(strings.toastSaveFailed);return}
-        updateSessionsCount();
-        renderSessionsDialog();
-        showToast(strings.toastDeleted);
-      });
-    }
+  dom.sessionsList.addEventListener("click",async event=>{
+    const data=(event.target as Element)?.closest<HTMLButtonElement>("[data-session-action]")?.dataset;
+    const id=data?.sessionId;
+    if(!id)return;
+    if(data.sessionAction==="open")return openSavedSession(id,data.revision===undefined?undefined:Number(data.revision));
+    try{
+      if(data.sessionAction==="purge"){
+        if(!await askConfirm("永久删除该记录及历史？ / Permanently erase all revisions?"))return;
+        await purge(new Set([id]));
+      }else{
+        const remove=data.sessionAction==="delete";
+        if(remove&&!await askConfirm(strings.confirmDeleteSession))return;
+        await editRecords([id],{removed:remove});
+      }
+      if(id===activeRecord)activeRecord=undefined;
+      await updateSessionsCount();
+    }catch{showToast(strings.toastSaveFailed)}
   });
-  dom.sessionsDeleteAll.addEventListener("click", async () => {
-    if (!sessions.length) return;
-    const ok = await askConfirm(strings.confirmDeleteAll);
-    if (!ok) return;
-    try {deleteAllSessions()} catch {showToast(strings.toastSaveFailed);return}
-    updateSessionsCount();
-    renderSessionsDialog();
-    showToast(strings.toastAllDeleted);
-  });
+  dom.sessionsDeleteAll.addEventListener("click",moveToTrash);
 
   // Confirm dialog
   dom.confirmOk.addEventListener("click", () => settleConfirm(true));

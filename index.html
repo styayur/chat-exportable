@@ -63,6 +63,7 @@
               <span class="menu-item-title" data-i18n="exportPdf">PDF（浏览器打印）</span>
               <span class="menu-item-hint" data-i18n="exportPdfHint">针对纸张优化分页与代码换行，在打印对话框中选择“另存为 PDF”</span>
             </button>
+            <button type="button" class="menu-item menu-item--compact" role="menuitem" data-export="cea">CEA · 档案 / Archive (.cea)</button>
             <button type="button" class="menu-item menu-item--compact" role="menuitem" data-export="bundle">HTML + Markdown + assets (.zip)</button>
             <div class="menu-divider" role="separator"></div>
             <button type="button" class="menu-item menu-item--compact" role="menuitem" data-export="copy-md">
@@ -204,18 +205,19 @@
     <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
     <dialog class="dialog" id="export-settings" aria-labelledby="settings-heading">
-      <div class="dialog-body work-options">
+      <div class="dialog-card"><div class="dialog-body work-options">
         <h2 id="settings-heading" class="dialog-title">导出设置 / Export</h2>
         <p><label>消息 / Messages <input id="export-range" placeholder="1, 3-5" maxlength="300"></label></p>
         <p><label>章节 / Section <select id="export-section"><option value="-1">按消息 / Messages</option></select></label></p>
         <p><label>追加文件 / Append PNG, JPEG, TXT, MD <input type="file" multiple id="export-assets" accept=".png,.jpg,.jpeg,.txt,.md"></label></p>
+        <p><label><input type="checkbox" id="original-material">CEA 与本地保存包含敏感原件 / Include sensitive original in CEA and local saves</label></p>
         <p id="asset-summary"></p>
         <label>PDF <select id="paper"><option>A4</option><option>Letter</option><option>A3</option></select></label>
         <label>边距 / Margin (mm)<input type="number" id="margin" value="18" min="5" max="50"></label>
         <label><input type="checkbox" id="page-number">页码 / Page numbers</label>
         <p><button id="apply-export">应用 / Apply</button></p>
         <output id="settings-error"></output>
-      </div>
+      </div></div>
     </dialog>
     <dialog class="dialog" id="info-dialog" aria-labelledby="info-dialog-title">
       <div class="dialog-card dialog-card--wide">
@@ -234,13 +236,19 @@
               <button type="button" class="button button--quiet" id="btn-empty-manual"></button>
               <button type="button" class="button button--quiet" id="btn-empty-sessions" hidden></button>
               <button type="button" class="button button--quiet" id="btn-file"></button>
-              <input type="file" id="local-file" multiple accept=".md,.markdown,.txt,.html,.htm,.json" hidden />
+              <input type="file" id="local-file" multiple accept=".md,.markdown,.txt,.html,.htm,.json,.cea" hidden />
             </div>
             <details class="work-options"><summary>导入设置 / Import</summary>
               <select id="platform" aria-label="来源 / Source"><option value="">自动来源 / Auto</option></select>
               <select id="input-kind" aria-label="格式 / Format"><option value="auto">自动格式 / Auto</option><option value="html">HTML</option><option value="plain">Text</option><option value="markdown">Markdown</option><option value="json">JSON</option></select>
             </details>
             <div id="import-queue" class="work-options"></div>
+            <details class="work-options"><summary>本地备份 / Backup</summary>
+              <p>含历史、回收站及已保存的原件。恢复会新增记录。/ Includes saved originals, revisions and trash. Restores as new records.</p>
+              <button type="button" id="backup-local">备份资料库 / Back up library</button>
+              <label>恢复 / Restore <input id="restore-local" type="file" accept=".cebackup"></label>
+              <output id="backup-state"></output>
+            </details>
             <div id="recover-drafts"></div>
             <p class="info-lead" id="guide-lead"></p>
             <ol class="guide-steps" id="guide-steps"></ol>
@@ -362,6 +370,7 @@
         </header>
         <div class="dialog-body">
           <p class="info-text" id="sessions-note"></p>
+          <div id="library-tools" class="work-options"></div>
           <div class="sessions-list" id="sessions-list"></div>
           <p class="info-empty" id="sessions-empty">还没有保存的记录。</p>
         </div>

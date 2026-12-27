@@ -71,3 +71,30 @@ it("preserves notes, Word math, merged cells, local media and selection",async()
  const zip=await directoryArchive(a,[img],"en");
  expect(new TextDecoder().decode(zip).includes("](assets/images/1.png)")).toBe(true);
 });
+
+import {importCEA,exportCEA} from "../../src/export/cea";
+import {readZip,storeZip} from "../../src/export/zip";
+import {webcrypto} from "node:crypto";
+import {vi} from "vitest";
+it("validates every archive entry before restoring and never trusts a replacement preview",async()=>{
+ vi.stubGlobal("crypto",webcrypto);
+ try{
+ const doc=acquire({html:"<p>Visible</p><!--private42-->",text:"Visible"}).conversation;
+ const bytes=await exportCEA(doc);
+ expect(new TextDecoder().decode(bytes)).not.toContain("private42");
+ expect((await importCEA(bytes)).raw).toBeNull();
+ const full=await exportCEA(doc,{includeOriginal:true,assets:[{name:"text",bytes:new TextEncoder().encode("本地"),mime:"text/plain"}]});
+ const restored=await importCEA(full);
+ expect(restored.reparse().conversation.messages).toEqual(doc.messages);
+ expect(restored.raw).toEqual(doc.source.raw);
+ expect(restored.assets[0].name).toBe("text");
+ const parts=readZip(full);
+ parts["preview.html"]=new TextEncoder().encode("<script>throw 1</script>");
+ await expect(importCEA(storeZip(parts))).rejects.toThrow(/integrity/);
+ for(const i of [8,18,38,bytes.length-5]){
+   const bad=bytes.slice();bad[i]^=1;
+   await expect(importCEA(bad)).rejects.toThrow();
+ }
+ expect(()=>storeZip({"../path":"unsafe"})).toThrow();
+ }finally{vi.unstubAllGlobals()}
+});
