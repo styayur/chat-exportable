@@ -34,7 +34,7 @@ export const adapters: AdapterContract[] = [
     boundaries: "one document",
     limits: "no inferred roles",
   },
-  ...["Claude", "Gemini", "DeepSeek"].map((name) => ({
+  ...["Claude", "Gemini", "DeepSeek", "Perplexity"].map((name) => ({
     ...structured,
     name,
     evidence: "explicit data-role, data-author or query/response tags",

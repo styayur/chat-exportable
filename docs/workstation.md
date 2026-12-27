@@ -3,3 +3,18 @@
 ## P0 数据保护
 
 旧存储在容量不足、旧数据损坏或写入失败时拒绝保存，保留原记录。JSON 双向执行相同字符和结构预算，超限拒绝下载。文本和 HTML 上限保持不变。编辑栏可选择将草稿和原始材料保留在 IndexedDB，重新打开信息面板可恢复或删除。输入合并写入间隔 250 ms，异常断电可能丢失最后的变更。取消勾选暂停写入，已有草稿保留。
+
+## v0.11 Acquisition
+
+信息面板可选平台和格式，支持多选文件与拖放，按顺序导入并逐条确认写入。只在 HTML 可见正文与文本前缀唯一且完全对齐时，将空行后的额外文本作为未知角色保留。差异和缺失部分见 dual-source-difference、dual-source-tail、source-omitted、alternate-branches。使用 [可选采集器](../capture/README.md) 时需手动授权、核对可见内容。未调用平台 API。
+
+| 来源 | 已识别的证据 | 边界 |
+|---|---|---|
+| [ChatGPT](https://github.com/eamonma/chatgpt-etl/blob/main/spec.md) | 作者标记、mapping 与 current_node | 只显示当前路径，其他分支需保留原件 |
+| [Claude](https://carry.md/claude-exporter/) | chat_messages、sender、text 和文本段 | 无附件二进制，数组顺序保留 |
+| Gemini | user-query、model-response | 保存的页面片段，未承诺 Takeout 全量 |
+| [DeepSeek](https://ballpure.com/ai-models/en/deepseek-conversations-json-spec) | mapping 中的 REQUEST / RESPONSE fragments | 缺少明确当前路径的多叶树拒绝导入 |
+| [Perplexity](https://service.tamu.edu/TDClient/36/Portal/KB/Article/2019/Perplexity-Exporting-Work-from-Perplexity) | 保存页域名、Markdown、可见链接 | 缺失网址不补写 |
+| Qwen、Kimi、豆包、本地客户端 | 域名提示、手动来源、通用 messages 和 role/content | 未认证专有导出协议 |
+
+使用解包后的 UTF-8 文件，单次最多 100 项。原始 JSON 数组按选中项隔离，按项重序列化，整份文件请另存。平台名仅为提示，结构测试使用合成材料。

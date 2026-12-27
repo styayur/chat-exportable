@@ -217,8 +217,13 @@
               <button type="button" class="button button--quiet" id="btn-empty-manual"></button>
               <button type="button" class="button button--quiet" id="btn-empty-sessions" hidden></button>
               <button type="button" class="button button--quiet" id="btn-file"></button>
-              <input type="file" id="local-file" accept=".md,.txt,.html,.json" hidden />
+              <input type="file" id="local-file" multiple accept=".md,.markdown,.txt,.html,.htm,.json" hidden />
             </div>
+            <details class="work-options"><summary>导入设置 / Import</summary>
+              <select id="platform" aria-label="来源 / Source"><option value="">自动来源 / Auto</option></select>
+              <select id="input-kind" aria-label="格式 / Format"><option value="auto">自动格式 / Auto</option><option value="html">HTML</option><option value="plain">Text</option><option value="markdown">Markdown</option><option value="json">JSON</option></select>
+            </details>
+            <div id="import-queue" class="work-options"></div>
             <div id="recover-drafts"></div>
             <p class="info-lead" id="guide-lead"></p>
             <ol class="guide-steps" id="guide-steps"></ol>

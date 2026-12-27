@@ -18,3 +18,15 @@ test("opt-in recovery restores an interrupted edit and retains capture",async({p
  await page.locator("#tab-raw").click();
  await expect(page.locator("#raw-text")).toHaveText("first evidence");
 });
+
+test("selects only requested items in a local batch",async({page})=>{
+ await page.goto("/");
+ await page.locator("#btn-info").click();
+ await page.locator("#local-file").setInputFiles({name:"conversations.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(["alpha","beta"].map(name=>({name,chat_messages:[{sender:"human",text:name}]}))))});
+ await page.locator("#import-queue input").first().uncheck();
+ await page.locator("#import-queue button").last().click();
+ await expect(page.locator("#import-queue output")).toContainText("1 saved");
+ await page.locator("#btn-empty-sessions").click();
+ await expect(page.locator(".session-item")).toHaveCount(1);
+ await expect(page.locator(".session-item")).toContainText("beta");
+});

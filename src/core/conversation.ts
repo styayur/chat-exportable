@@ -7,11 +7,11 @@ import { attachEvidence, sourceIndex } from "./evidence";
 import { explicitTurns } from "./adapters/contract";
 import { createHtmlState, parseHtmlDocument } from "./adapters/html";
 import { createMarkdownContext, markdownToBlocks } from "./adapters/markdown";
-import { hasPlainRoleMarkers, parsePlainDialogue } from "./adapters/plain";
+import { plainTextToBlocks, hasPlainRoleMarkers, parsePlainDialogue } from "./adapters/plain";
 import type { ParsedMessage } from "./adapters/types";
 import { detectFormat, hasMarkdownSignals } from "./detect";
 import { DiagnosticsCollector } from "./diagnostics";
-import { computeStats, deriveTitle } from "./ir";
+import { blocksToPlainText, computeStats, deriveTitle } from "./ir";
 import { InputLimitError, LIMITS } from "./limits";
 import { recoverInteractions } from "./interaction/recover";
 import { recoverMath } from "./mathRecovery";
@@ -74,7 +74,7 @@ function tryParseJsonImport(text: string): ConversationExport | null {
 
 export function buildConversation(
   input: RawClipboardInput,
-  options: { recoverLayout?: boolean; productTrial?: boolean; reconstruction?:Options|false } = {},
+  options: { sourceDoc?:import("./acquisition").SourceDocument; kind?:import("./acquisition").InputKind; recoverLayout?: boolean; productTrial?: boolean; reconstruction?:Options|false } = {},
 ): ParseResult {
   const html = typeof input.html === "string" ? input.html : "";
   const text = typeof input.text === "string" ? input.text : "";
@@ -90,7 +90,8 @@ export function buildConversation(
     );
   }
   if (text.length > LIMITS.maxJsonChars) throw new InputLimitError("input-too-large","JSON character limit");
-  const jsonImport = !html.trim() ? tryParseJsonImport(text) : null;
+  const forced=options.kind;
+  const jsonImport = !options.sourceDoc && (!forced||forced==="auto"||forced==="json") && !html.trim() ? tryParseJsonImport(text) : null;
   if (!jsonImport && text.length > LIMITS.maxTextChars) {
     throw new InputLimitError(
       "input-too-large",
@@ -118,6 +119,7 @@ export function buildConversation(
     const conversation: Conversation = {
       irVersion: 1,
       title,
+      ...(jsonImport.conversation.lineage?{lineage:jsonImport.conversation.lineage}:{}),
       source: {
         format: "conversation-json",
         adapter: "conversation-json",
@@ -153,7 +155,9 @@ export function buildConversation(
     };
   }
 
-  const detection = detectFormat({ html, text });
+  const detection = options.sourceDoc ? {format:"conversation-json" as const,adapter:"platform-json"} :
+    forced==="plain"||forced==="markdown"? {format:forced,adapter:forced} :
+    forced==="html"?{format:"html-generic" as const,adapter:"generic-html"}:detectFormat({ html, text });
   const dom = html ? parseHtmlDocument(html) : undefined;
   const elements = new Map<number, Element>();
   const evidence = sourceIndex({ html, text }, dom, elements);
@@ -169,7 +173,11 @@ export function buildConversation(
   }
   let parsed: ParsedMessage[] = [];
 
-  if (detection.format === "html-chatgpt") {
+  if(options.sourceDoc){
+    parsed=options.sourceDoc.turns.map(turn=>({role:turn.role,blocks:parseMarkdownMessage(turn.text,diagnostics).flatMap(m=>m.blocks)}));
+  }else if(forced==="plain"){
+    parsed=[{role:"unknown",blocks:plainTextToBlocks(text)}];
+  }else if (detection.format === "html-chatgpt") {
     parsed = parseChatGptHtml(html, diagnostics, dom);
     if (!parsed.length && text.trim()) {
       diagnostics.warn(
@@ -198,6 +206,17 @@ export function buildConversation(
     parsed = parseMarkdownMessage(text, diagnostics);
   } else {
     parsed = parseTextContent(text, diagnostics);
+  }
+  if(html && text.trim() && detection.format.startsWith("html") && parsed.length){
+    const visible=parsed.map(m=>blocksToPlainText(m.blocks)).join("\n").trim();
+    const plain=text.replace(/\r\n?/g,"\n").trim();
+    if(visible.replace(/\s+/g," ")!==plain.replace(/\s+/g," ")){
+      diagnostics.info("dual-source-difference","HTML and text differ / 两种来源有差异，请核对原文");
+      if(visible.length>=8 && plain.startsWith(visible+"\n\n") && plain.lastIndexOf(visible)===0){
+        parsed.push({role:"unknown",blocks:plainTextToBlocks(plain.slice(visible.length))});
+        diagnostics.warn("dual-source-tail","Unattributed text after matching HTML / 保留匹配正文后的纯文本，归属未知");
+      }
+    }
   }
   perceive(parsed, diagnostics);
   const source = html || text;
@@ -242,7 +261,7 @@ export function buildConversation(
 
   const messages = normalizeMessages(parsed, diagnostics);
   const stats = computeStats(messages);
-  const title = deriveTitle(messages);
+  const title = options.sourceDoc?.title.trim() || deriveTitle(messages);
   const createdAt = new Date().toISOString();
   const t3 = now();
 

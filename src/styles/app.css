@@ -1416,3 +1416,12 @@ dialog.dialog::backdrop {
 #citation-review { margin-block:1rem;overflow-wrap:anywhere }
 #citation-review summary { cursor:pointer }
 #citation-review li { margin-block:.55rem }
+
+.work-options {margin: 10px 0; font-size:.9rem;overflow-wrap:anywhere}
+.work-options:empty {display:none}
+.work-options summary {cursor:pointer}
+.work-options :is(button,select,input:not([type=checkbox])) {font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);padding:6px 9px;border-radius:6px;margin:4px;max-width:95%}
+.work-options button:hover {background:var(--line)}
+.work-options output {display:block;white-space:pre-wrap}
+#import-queue>div {display:flex;align-items:center;justify-content:space-between;gap:8px}
+#import-queue button {flex-shrink:0}

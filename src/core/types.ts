@@ -255,6 +255,7 @@ export interface ConversationStats {
 }
 
 export interface Conversation {
+  lineage?: import("./acquisition").SourceDocument["links"];
   irVersion: 1;
   title: string;
   source: SourceInfo;

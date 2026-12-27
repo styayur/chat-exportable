@@ -32,6 +32,7 @@ export interface ExportedSource {
 
 export interface ExportedConversation {
   identity?: Identity;
+  lineage?: Conversation["lineage"];
   analysis?: ReturnType<typeof analyze>;
   irVersion: 1;
   title: string;
@@ -81,6 +82,7 @@ export function buildConversationExport(
       irVersion: 1,
       title: conversation.title,
       analysis: analyze(conversation),
+      ...(conversation.lineage?{lineage:conversation.lineage}:{}),
       identity: identity(conversation),
       source: {
         format: conversation.source.format,
@@ -487,6 +489,10 @@ export function parseConversationJson(text: string): ConversationExport {
     exportedAt,
     conversation: {
       irVersion: 1,
+      ...(conv.lineage!==undefined?{lineage:expectArray(conv.lineage,"lineage").map((l,i)=>{
+        if(i>=LIMITS.maxMessages*4||!isRecord(l)) fail("lineage","link");
+        return {id:expectString(l.id,"id"),parent:expectOptionalString(l.parent,"parent"),...(l.active!==undefined?{active:expectBoolean(l.active,"active")}:{})};
+      })}:{}),
       ...(mapped ? { identity: mapped } : {}),
       title: expectString(conv.title, "$.conversation.title"),
       source: {

@@ -2,6 +2,7 @@ import { buildConversation } from "./core/conversation";
 import { compile, validateModel, type Model } from "./core/interaction/runtime";
 import { parseConversationJson } from "./core/serialize/toJson";
 import type { RawInput } from "./core/types";
+export {acquire,splitExport,sourceAdapters,type SourceAdapter,type AcquisitionOptions} from "./core/acquisition";
 export type * from "./core/types";
 export type { Model, Control, Expr } from "./core/interaction/runtime";
 import { originalEvidence as evidenceIndex } from "./core/evidence";

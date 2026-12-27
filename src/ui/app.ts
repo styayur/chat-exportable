@@ -7,7 +7,8 @@ import type { Patch } from "../core/incremental";
 import { corrections } from "./corrections";
 import { readingEvidence, analyze, sections, originalEvidence, attachEvidence, capturedInput, captureSHA256 } from "../core/evidence";
 import { createDraft, type DraftMode } from "../core/draft";
-import { buildConversation } from "../core/conversation";
+import { acquire } from "../core/acquisition";
+import { importQueue } from "./importQueue";
 import { DiagnosticsCollector } from "../core/diagnostics";
 import { safeFileStem, conversationToPlainText, walkBlocks } from "../core/ir";
 import { InputLimitError, LIMITS } from "../core/limits";
@@ -1056,21 +1057,24 @@ export function initApp(): void {
     const raw = conversation?.source.raw;
     if (raw && (raw.html || raw.text)) void handleInput(raw, formats);
   });
-  const picker = el<HTMLInputElement>("local-file");
-  el("btn-file").addEventListener("click", () => picker.click());
-  picker.addEventListener("change", async () => {
-    const file = picker.files?.[0];
-    picker.value = "";
-    if (!file) return;
-    if (file.size > 4 * LIMITS.maxHtmlChars) {
-      showToast(strings.errorGeneric);
-      return;
-    }
-    const content = await file.text();
-    await handleInput(
-      /\.html?$/i.test(file.name) ? { html: content, text: "" } : { html: "", text: content },
-    );
+  const parseSettings=()=>({
+    recoverLayout:el<HTMLInputElement>("recover-layout").checked,
+    productTrial:el<HTMLInputElement>("product-trial").checked,
+    reconstruction:el<HTMLInputElement>("auto-recovery").checked?{}:false as const,
   });
+  const sourceSettings=importQueue(el("import-queue"),parseSettings,async result=>{
+    if(dirty && !(await askConfirm(discard())))return false;
+    formats.clear();
+    if(el<HTMLInputElement>("clean-tracking").checked)removeTracking(result.conversation);
+    await setConversation(result);
+    return true;
+  },async result=>{
+    if(el<HTMLInputElement>("clean-tracking").checked)removeTracking(result.conversation);
+    const saved=saveSession(result.conversation);
+    if(!saved.ok)showToast(strings.toastSaveFailed);
+    updateSessionsCount();
+    return saved.ok;
+  },showToast);
   async function handleInput(
     raw: RawClipboardInput,
     types = new Map<string, string>(),
@@ -1090,11 +1094,9 @@ export function initApp(): void {
     }
     let result: ParseResult;
     try {
-      result = buildConversation(raw, {
-        recoverLayout: el<HTMLInputElement>("recover-layout").checked,
-        productTrial:el<HTMLInputElement>("product-trial").checked,
-        reconstruction:el<HTMLInputElement>("auto-recovery").checked?{}:false,
-      });
+      const settings=sourceSettings();
+      if(settings.kind==="html"&&!raw.html)raw={html:raw.text,text:""};
+      result = acquire(raw,{...parseSettings(),...settings});
       if (el<HTMLInputElement>("clean-tracking").checked) {
         removeTracking(result.conversation);
       }
