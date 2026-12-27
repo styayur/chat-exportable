@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-If you find a security or privacy issue, please report it privately using GitHub's **Security → Report a vulnerability** (private vulnerability reporting) for `styayur/chat-exportable`, or contact the maintainer through the GitHub profile. Do not open a public issue containing exploit payloads or steps that could put users at risk.
+[Report a vulnerability privately](https://github.com/styayur/chat-exportable/security/advisories/new). Do not open a public issue containing exploit payloads or steps that could put users at risk.
 
 Please include:
 
@@ -15,7 +15,7 @@ We aim to acknowledge reports within a few days and will credit reporters unless
 
 ## Supported versions
 
-Security fixes are applied to the latest released version. `v0.6.0` is the current supported release.
+Security fixes target the [latest stable release](https://github.com/styayur/chat-exportable/releases/latest). Include the affected version or commit and a minimal, redacted example.
 
 ## Security model in brief
 
