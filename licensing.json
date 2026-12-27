@@ -1,0 +1,32 @@
+{
+  "baseline": "eb1d77567403855068af606bd5b8430f4288d8b1",
+  "application": "AGPL-3.0-only",
+  "applicationFiles": [
+    "index.html",
+    "src/main.ts",
+    "src/ui/**",
+    "src/styles/**"
+  ],
+  "retainedMIT": [
+    "sdk/**",
+    "src/sdk.ts",
+    "src/core/**",
+    "src/export/**",
+    "src/render/**",
+    "docs/**",
+    "tests/**",
+    "scripts/**",
+    "capture/**"
+  ],
+  "excludedFromDefaults": [
+    "src/generated/**",
+    "tests/fixtures/**"
+  ],
+  "precedence": [
+    "third-party and explicit grants",
+    "excludedFromDefaults",
+    "retainedMIT",
+    "applicationFiles"
+  ],
+  "unmatched": "review original grant"
+}

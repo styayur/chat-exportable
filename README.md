@@ -162,4 +162,4 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) and [docs/testing.md](./docs/testing.md
 
 ## License
 
-[MIT](./LICENSE) © 2026 styayur
+[AGPL-3.0-only](./LICENSE) · [SDK / CEA — MIT](./LICENSING.md)

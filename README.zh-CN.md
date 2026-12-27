@@ -162,4 +162,4 @@ npm run test:e2e   # Playwright 端到端测试（针对生产构建）
 
 ## 许可证
 
-[MIT](./LICENSE) © 2026 styayur
+[AGPL-3.0-only](./LICENSE) · [SDK / CEA — MIT](./LICENSING.md)

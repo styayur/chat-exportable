@@ -297,7 +297,7 @@ const ZH: UiStrings = {
   aboutDeleteLocal: "删除全部本地记录",
   aboutDeletedLocal: "本地记录已删除",
   aboutRepo: "GitHub 仓库与反馈",
-  aboutLicense: "MIT License",
+  aboutLicense: "AGPL-3.0-only",
   aboutOfflineReady: "基础离线就绪",
   aboutOfflinePending: "离线缓存：准备中（首次访问联网加载后可用）",
 
@@ -487,7 +487,7 @@ const EN: UiStrings = {
   aboutDeleteLocal: "Delete all local records",
   aboutDeletedLocal: "Local records deleted",
   aboutRepo: "GitHub repository and feedback",
-  aboutLicense: "MIT License",
+  aboutLicense: "AGPL-3.0-only",
   aboutOfflineReady: "Basic offline ready",
   aboutOfflinePending: "Offline cache: preparing (available after first online visit)",
 
