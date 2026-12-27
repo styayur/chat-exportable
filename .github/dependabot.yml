@@ -1,0 +1,22 @@
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "cron"
+      cronjob: "0 9 1,15 * *"
+      timezone: "Asia/Singapore"
+    open-pull-requests-limit: 3
+    groups:
+      compatible-github-actions:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "cron"
+      cronjob: "0 9 1,15 * *"
+      timezone: "Asia/Singapore"
+    open-pull-requests-limit: 3
+    groups:
+      compatible-npm:
+        update-types: ["minor", "patch"]
