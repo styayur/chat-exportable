@@ -738,7 +738,12 @@ function renderImage(doc: Document, node: ImageInline, ctx: RenderContext, block
       head.appendChild(make(doc, "span", "ce-media-title", ctx.locale==="zh"?"图片":"Image"));
       media.appendChild(head);
       media.appendChild(make(doc, "code", "ce-media-url", displayUrl(safe)));
-      if (node.alt) media.appendChild(make(doc, "span", "ce-media-alt", node.alt));
+      if(ctx.mode==="export"){
+        const link=make(doc,"a","ce-media-alt",node.alt||(ctx.locale==="zh"?"图片":"Image"));
+        link.href=safe;
+        link.rel="noopener noreferrer";
+        media.append(link);
+      }else if (node.alt) media.appendChild(make(doc, "span", "ce-media-alt", node.alt));
       if (ctx.mode === "app") {
         const button = make(doc, "button", "ce-media-button", ctx.labels.loadImage);
         button.type = "button";

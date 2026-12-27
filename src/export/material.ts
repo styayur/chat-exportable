@@ -93,8 +93,9 @@ export function fidelity(doc: Conversation, format: string, assets: Asset[] = []
   if (format === "docx" && doc.stats.mathCount)
     warnings.push("不支持的公式保留 TeX / TeX fallback");
   if (assets.length && format === "json") warnings.push("不含文件 / no files");
-  if (assets.some((a) => a.mime === "text/plain") && ["pdf", "markdown", "docx"].includes(format))
+  if (assets.some((a) => a.mime === "text/plain") && ["pdf", "markdown", "docx","epub"].includes(format))
     warnings.push("不含文本附件 / text files omitted");
+  if(format==="epub")warnings.push("实验性 · 布局简化，仅内嵌 PNG/JPEG/GIF / experimental reflow · PNG/JPEG/GIF only");
   if (format !== "cea") warnings.push("无原始材料 / no raw source");
   return warnings;
 }

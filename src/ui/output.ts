@@ -118,7 +118,8 @@ export function outputSettings(
       out.textContent = [
         String(doc.messages.length) + (lang() === "zh" ? " 条消息" : " messages"),
         ...(doc !== get() && assets.length && format !== "json"
-          ? [lang() === "zh" ? "另附所选文件" : "Includes selected files"] : []),
+          ? [lang() === "zh" ? "另附所选文件" : "Includes selected files"]
+          : []),
         ...(format === "cea"
           ? [
               original
@@ -156,10 +157,28 @@ export function outputSettings(
       (numbers ? "@bottom-center {content:counter(page)}" : "") +
       "}";
     const article = document.createElement("article");
-    if (doc !== get()) {
+    {
       article.id = "print-copy";
-      article.className = "ce-article";
+      article.className = "ce-doc ce-article";
       await renderConversationInto(article, doc, { mode: "export", locale: lang() });
+      const headings = article.querySelectorAll<HTMLElement>(".ce-heading");
+      if (headings.length >= 4) {
+        const toc = document.createElement("nav"),
+          list = document.createElement("ol");
+        toc.setAttribute("aria-label", lang() === "zh" ? "目录" : "Contents");
+        for (const heading of headings) {
+          const item = document.createElement("li"),
+            link = document.createElement("a");
+          link.href = "#print-" + heading.id;
+          link.textContent = heading.textContent;
+          item.append(link);
+          list.append(item);
+        }
+        toc.append(list);
+        article.prepend(toc);
+      }
+      for (const node of article.querySelectorAll(".ce-heading[id]")) node.id = "print-" + node.id;
+
       document.body.append(article);
     }
     document.head.append(style);
@@ -184,7 +203,14 @@ export function outputSettings(
       locale = lang();
     const stem = safeFileStem(selected.title, "conversation");
     const doc = withImages(selected, assets);
-    if (action === "cea") {
+    if (action === "epub") {
+      const { exportEPUB } = await import("../export/epub");
+      downloadFile({
+        filename: stem + ".epub",
+        mime: "application/epub+zip",
+        content: await exportEPUB(doc, locale),
+      });
+    } else if (action === "cea") {
       const { exportCEA } = await import("../export/cea");
       const includeOriginal = original;
       if (includeOriginal && selected !== get())

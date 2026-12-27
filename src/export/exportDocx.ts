@@ -1,3 +1,4 @@
+import { seriesMarks } from "../core/geometry";
 import { roleLabel } from "../core/ir";
 import { readingSnapshot } from "../core/interaction/runtime";
 import { sanitizeHref } from "../core/sanitize";
@@ -6,7 +7,7 @@ import type { Block, Conversation, Inline } from "../core/types";
 import { storeZip } from "./zip";
 import { equation } from "./omml";
 import { tableGrid } from "../core/tableGrid";
-import { walkBlocks } from "../core/ir";
+import { blocksToPlainText, walkBlocks } from "../core/ir";
 
 function packageXml(parts: Record<string, string>, media: Record<string, Uint8Array>) {
   return storeZip({
@@ -169,6 +170,7 @@ export function exportDOCX(doc: Conversation, options: { locale?: "zh" | "en" } 
     return (
       "<w:p><w:pPr>" +
       title +
+      "<w:widowControl/>" +
       numbering +
       '<w:spacing w:after="' +
       (depth ? 70 : 130) +
@@ -235,8 +237,9 @@ export function exportDOCX(doc: Conversation, options: { locale?: "zh" | "en" } 
               rows
                 .map(
                   (r) =>
-                    "<w:tr>" +
-                    (r.header ? "<w:trPr><w:tblHeader/></w:trPr>" : "") +
+                    "<w:tr><w:trPr><w:cantSplit/>" +
+                    (r.header ? "<w:tblHeader/>" : "") +
+                    "</w:trPr>" +
                     r.cells
                       .map((c) => {
                         const body = blocks(c.blocks);
@@ -259,6 +262,42 @@ export function exportDOCX(doc: Conversation, options: { locale?: "zh" | "en" } 
             );
           }
           case "semantic": {
+            if (b.rule === "chart-frame@1") {
+              const chart = b.blocks.find((c) => c.type === "semantic" && c.geometry);
+              const legend = b.blocks.find((c) => c.type === "semantic" && c.rule === "legend@1");
+              if (chart?.type === "semantic" && chart.geometry && legend?.type === "semantic") {
+                const marks = seriesMarks(chart.geometry);
+                const keys = legend.blocks.map((n) =>
+                  n.type === "semantic" ? n.layout?.swatch?.toLowerCase() : undefined,
+                );
+                const grouped = keys.map((k) => (k ? marks.get(k) : undefined));
+                if (
+                  new Set(keys).size === keys.length &&
+                  grouped.every((group) => group?.length && group.every(Boolean))
+                ) {
+                  return b.blocks
+                    .map((child) =>
+                      child !== legend
+                        ? blocks([child], depth)
+                        : legend.blocks
+                            .map((entry, i) => {
+                              const key = keys[i]!;
+                              const style = /^#[0-9a-f]{6}$/.test(key)
+                                ? '<w:color w:val="' + key.slice(1) + '"/>'
+                                : "";
+                              return paragraph(
+                                run("■ ", style) +
+                                  run(blocksToPlainText([entry]), "<w:b/>") +
+                                  run("   " + grouped[i]!.join("   /   ")),
+                                depth,
+                              );
+                            })
+                            .join(""),
+                    )
+                    .join("");
+                }
+              }
+            }
             const l = b.layout;
             const header = [
               l?.label,

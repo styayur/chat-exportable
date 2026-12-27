@@ -1459,3 +1459,11 @@ dialog.dialog::backdrop {
 #work-node {max-width:100%}
 .session-meta {overflow-wrap:anywhere}
 @media print { #reading-pages {display:none!important} }
+
+@media print{
+  #print-copy {font-family:system-ui,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:#181818;background:white}
+  #print-copy nav {break-after:page}
+  #print-copy .ce-heading {break-after:avoid}
+  #print-copy :is(.ce-math-display,.katex-display,.katex,.katex-html){white-space:normal;overflow:visible;max-width:100%;overflow-wrap:anywhere}
+  #print-copy .ce-chart-labels {display:none}
+}

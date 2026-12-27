@@ -23,6 +23,7 @@ export {
   buildConversationExport as serialize,
 } from "./core/serialize/toJson";
 export { conversationToMarkdown as exportMarkdown } from "./core/serialize/toMarkdown";
+export {exportEPUB} from "./export/epub";
 export { exportDOCX } from "./export/exportDocx";
 export { buildOfflineHtml as exportHTML } from "./export/exportHtml";
 export { spaces, arrows, connections, validateLayout, type Layout } from "./core/layout";
