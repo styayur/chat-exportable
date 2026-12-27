@@ -57,7 +57,8 @@
     "test:package": "node scripts/package-consumer.mjs",
     "cfb:v4": "node --import tsx scripts/cfb4.mjs",
     "bench:workstation": "node --expose-gc scripts/bench-workstation.mjs",
-    "bench:editor": "node scripts/bench-editor.mjs"
+    "bench:editor": "node scripts/bench-editor.mjs",
+    "bench:interop": "node scripts/bench-interop.mjs"
   },
   "dependencies": {
     "dompurify": "^3.5.2",

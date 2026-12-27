@@ -1,4 +1,5 @@
 import type { Block, SemanticBlock, Conversation } from "./types";
+import { safePaint } from "./geometry";
 import { group } from "./recovery";
 import { inlineToPlainText } from "./ir";
 import { nodeEntries } from "./identity";
@@ -28,6 +29,7 @@ export interface Segment {
   tone: Tone;
 }
 export interface Layout {
+  swatch?: string;
   segments?: Segment[];
   tone?: Tone;
   spread?: boolean;
@@ -47,6 +49,7 @@ export function validateLayout(value: unknown) {
   if (
     !l ||
     l.version !== 1 ||
+    (l.swatch !== undefined && (typeof l.swatch !== "string" || !safePaint(l.swatch))) ||
     !spaces.includes(l.kind) ||
     (l.tone !== undefined && !tones.includes(l.tone)) ||
     (l.spread !== undefined && typeof l.spread !== "boolean") ||
@@ -85,6 +88,7 @@ export function validateLayout(value: unknown) {
           "note",
           "arrow",
           "segments",
+          "swatch",
           "tone",
           "spread",
         ].includes(k),

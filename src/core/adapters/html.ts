@@ -5,7 +5,7 @@ import { recoverControls } from "../interaction/controls";
 import { validateModel } from "../interaction/runtime";
 import type { DiagnosticsCollector } from "../diagnostics";
 import { group, chartRows } from "../recovery";
-import { readGeometry } from "../geometry";
+import { safePaint, readGeometry } from "../geometry";
 import { InputLimitError, LIMITS } from "../limits";
 import {
   sanitizedInputDocument,
@@ -140,6 +140,28 @@ const CONTAINER_TAGS = new Set([
   "p",
   "section",
 ]);
+
+// Accept only repeated, plain, individually labelled swatches next to a drawing.
+// Unknown children fall through the normal adapter intact.
+function legend(el: Element,state:HtmlConvertState) {
+  if (!el.matches("div,ul,section,header") || el.childElementCount<2 || el.childElementCount>16 ||
+      !el.parentElement?.querySelector(":scope > svg") ||
+      Array.from(el.childNodes).some(n=>n.nodeType===3 && n.textContent?.trim())) return;
+  const entries: Block[]=[];
+  for (const item of el.children){
+    if(hasHiddenMarker(item)||item.querySelector("a,img,button,input,code,math")||
+       Array.from(item.querySelectorAll("*")).some(n=>!n.matches("span,i,b,div,small,strong"))) return;
+    const markers=Array.from(item.querySelectorAll<HTMLElement>("i,span,b,div")).filter(n=>!n.childNodes.length&&n.style.backgroundColor);
+    if(markers.length!==1)return;
+    const marker=markers[0];
+    const color=marker.getAttribute("style")?.match(/(?:^|;)\s*background(?:-color)?\s*:\s*([^;]+)/i)?.[1].trim();
+    const name=deepText(item);
+    if(!color||!safePaint(color)||!name||name.length>128)return;
+    entries.push(layout("container",[makeParagraph([{type:"text",value:name}])],"series-label",{swatch:color}));
+  }
+  state.diagnostics.info("legend-recovered","保留可见色标和系列名称 / Paired legend labels");
+  return group("figure",entries,"legend","swatches",undefined,true);
+}
 
 function tagOf(el: Element): string {
   return el.localName.toLowerCase();
@@ -788,6 +810,8 @@ function flowFromChildren(parent: Node, state: HtmlConvertState, depth: number):
       continue;
     }
 
+    const key=legend(el,state);
+    if(key){flush();out.push(key);continue;}
     if (!SKIP_TAGS.has(tag) && tag !== "svg") {
       const bar = visualBar(el, state.diagnostics);
       if (bar) {
@@ -1167,10 +1191,21 @@ function flowFromChildren(parent: Node, state: HtmlConvertState, depth: number):
   }
   if (
     container?.matches(
-      "body,div,section,aside,main,article,figure,form,fieldset,[data-layout],[data-d-component=box],[data-d-component=row],[data-d-component=grid],[data-d-component=grid-item],[role=group]",
+      "body,li,div,section,aside,main,article,figure,form,fieldset,[data-layout],[data-d-component=box],[data-d-component=row],[data-d-component=grid],[data-d-component=grid-item],[role=group]",
     )
-  )
+  ) {
+    if(out.some(b=>b.type==="semantic"&&b.rule==="legend@1")&&out.some(b=>b.type==="semantic"&&b.kind==="diagram"))
+      return [group("figure",out,"chart-frame",container.localName,undefined,true)];
+    if(out.length>=2 && out.length<=16 && container.matches("section,article,div,figure,li") &&
+        container.matches(".flex,[style*=flex],[data-layout=row],[data-d-direction=row],.card,[data-card],article,figure,li") &&
+        out[0].type==="paragraph" && out[0].children.length===1 &&
+        (out[0].children[0].type==="image" || (out[0].children[0].type==="link" && out[0].children[0].children[0]?.type==="image")) &&
+        container.querySelector("h2,h3,h4,h5,h6,[data-d-component=title],strong")){
+      state.diagnostics.info("media-grouped","保留图文条目 / Grouped media and text");
+      return [group("figure",[out[0],layout("container",out.slice(1),"media-body")],"media-entry",container.localName)];
+    }
     return recoverSpace(container, out, state.diagnostics);
+  }
   return out;
 }
 

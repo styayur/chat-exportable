@@ -1,3 +1,4 @@
+import { seriesMarks } from "./geometry";
 import { nodeEntries } from "./identity";
 import { connections } from "./layout";
 import type { Conversation } from "./types";
@@ -50,6 +51,38 @@ export function componentGraph(doc: Conversation) {
             ? "explicit"
             : "unknown";
     nodes.push({ id, kind, sources, evidence });
+    if (sem?.rule === "chart-frame@1") {
+      const drawings = sem.blocks.filter((b) => b.type === "semantic" && b.geometry);
+      const legends = sem.blocks.filter((b) => b.type === "semantic" && b.rule === "legend@1");
+      const chart = drawings[0],
+        key = legends[0];
+      if (
+        drawings.length === 1 &&
+        legends.length === 1 &&
+        chart?.type === "semantic" &&
+        chart.geometry &&
+        key?.type === "semantic"
+      ) {
+        const colors = seriesMarks(chart.geometry);
+        const keys = key.blocks.map((b) =>
+          b.type === "semantic" ? b.layout?.swatch?.toLowerCase() : undefined,
+        );
+        keys.forEach((color, i) => {
+          if (!color || keys.indexOf(color) !== keys.lastIndexOf(color)) return;
+          const labels = colors.get(color);
+          if (!labels) return;
+          const series = primary.get(key.blocks[i])!;
+          labels.forEach((value, j) => {
+            const mark = series + ":mark:" + j;
+            nodes.push({ id: mark, kind: "mark", sources, evidence, value });
+            edges.push(
+              { type: "contains", from: primary.get(chart)!, to: mark },
+              { type: "visual", from: series, to: mark, label: color },
+            );
+          });
+        });
+      }
+    }
     if ("type" in node && node.type === "link") {
       let target = targets.get(node.href);
       if (!target) {

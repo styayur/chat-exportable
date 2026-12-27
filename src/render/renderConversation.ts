@@ -418,6 +418,12 @@ function renderBlock(
         box.style.setProperty("--ce-span", String(l.span));
         box.style.textAlign = l.arrow ? "center" : l.align === "stretch" ? "inherit" : l.align;
         if (l.label) box.append(make(doc, "strong", "ce-space-title", l.label));
+        if(l.swatch){
+          const marker=make(doc,"span","ce-swatch");
+          marker.style.backgroundColor=l.swatch;
+          box.classList.add("ce-series");
+          box.append(marker);
+        }
         if (l.segments) {
           const track = make(doc, "div", "ce-share");
           track.setAttribute("role", "img");
@@ -447,9 +453,22 @@ function renderBlock(
         if (ctx.mode === "export") root.dataset.ceWidget = "";
         box.append(root);
       }
+      if(block.rule==="legend@1") box.classList.add("ce-legend");
+      if(block.rule==="chart-frame@1") box.classList.add("ce-chart-frame");
+      if(block.rule==="media-entry@1") box.classList.add("ce-media-entry");
       if (block.geometry) {
         const svg = createDiagram(doc, block.geometry);
-        if (svg) box.append(svg);
+        if (svg) {
+          svg.setAttribute("role","img");
+          if(!svg.hasAttribute("aria-label"))svg.setAttribute("aria-label",svg.querySelector("title")?.textContent|| (ctx.locale==="zh"?"图示":"Diagram"));
+          box.append(svg);
+          if(block.rule==="svg-primitives@1"&&block.blocks.length===1&&block.blocks[0].type==="paragraph"&&block.blocks[0].children.every(n=>n.type==="text")){
+            const labels=make(doc,"details","ce-chart-labels");
+            labels.append(make(doc,"summary",undefined,ctx.locale==="zh"?"图中标注":"Chart labels"),renderBlocks(doc,block.blocks,ctx,mermaidTasks));
+            box.append(labels);
+            return box;
+          }
+        }
         else ctx.issues.warn("svg-ignored", "无法安全显示图示。");
       }
       const table = block.blocks[0];
