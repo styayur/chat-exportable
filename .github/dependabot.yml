@@ -7,6 +7,11 @@ updates:
       cronjob: "0 9 1,15 * *"
       timezone: "Asia/Singapore"
     open-pull-requests-limit: 3
+    allow:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-minor
+          - version-update:semver-patch
     groups:
       compatible-github-actions:
         update-types: ["minor", "patch"]
@@ -17,6 +22,11 @@ updates:
       cronjob: "0 9 1,15 * *"
       timezone: "Asia/Singapore"
     open-pull-requests-limit: 3
+    allow:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-minor
+          - version-update:semver-patch
     groups:
       compatible-npm:
         update-types: ["minor", "patch"]
