@@ -1,3 +1,4 @@
+import {componentGraph} from "../core/graph";
 import { removeTracking } from "../core/cleanTracking";
 import { recoveryDraft } from "./recoveryDraft";
 import { review } from "./review";
@@ -994,6 +995,7 @@ export function initApp(): void {
             identity: identity(conversation),
             truncated: index.truncated,
             working: analyze(conversation, index),
+            graph:componentGraph(conversation),
           },
           null,
           2,

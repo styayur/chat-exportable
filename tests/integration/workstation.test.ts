@@ -32,3 +32,25 @@ it("recognizes explicit vendor and local records, preserves unknown roles",()=>{
  expect(acquire({html:'<p>Context here</p>',text:"Context here\n\nextra"}).conversation.messages).toHaveLength(2);
  expect(acquire({html:"",text:"# header"},{platform:"Perplexity",kind:"plain"}).conversation.messages[0].blocks[0].type).toBe("paragraph");
 });
+
+import {componentGraph} from "../../src/core/graph";
+import {renderConversationInto} from "../../src/render/renderConversation";
+it("maps source identities and reuses reference targets across turns",()=>{
+ const c=acquire({text:"User: [a](https://example.org)\nAssistant: [b](https://example.org)",html:""}).conversation;
+ const graph=componentGraph(c);
+ const refs=graph.edges.filter(e=>e.type==="references");
+ expect(refs).toHaveLength(2);
+ expect(refs[0].to).toBe(refs[1].to);
+ const ids=new Set(graph.nodes.map(n=>n.id));
+ expect(graph.edges.every(e=>ids.has(e.from)&&ids.has(e.to))).toBe(true);
+});
+it("can cancel between DOM batches without later writing stale messages",async()=>{
+ const c=acquire({text:Array.from({length:110},(_,i)=>"User: hello "+i).join("\n"),html:""}).conversation;
+ const container=document.createElement("article"),controller=new AbortController();
+ const job=renderConversationInto(container,c,{mode:"app",locale:"en",signal:controller.signal});
+ expect(container.children.length).toBeGreaterThan(0);
+ expect(container.children.length).toBeLessThan(110);
+ controller.abort();container.replaceChildren();
+ await expect(job).rejects.toThrow();
+ expect(container.children).toHaveLength(0);
+});

@@ -1302,3 +1302,7 @@ h6.ce-heading {
   .ce-space-column,.ce-figure-group {break-inside:avoid}
 }
 .ce-inline-source {color:var(--muted);font-size:.92em;font-style:normal;overflow-wrap:anywhere}
+
+@media screen {
+  #doc-article:has(> :nth-child(81)) > .ce-message {content-visibility:auto;contain-intrinsic-block-size:auto 14rem}
+}

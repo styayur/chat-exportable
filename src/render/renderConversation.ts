@@ -171,12 +171,32 @@ export async function renderConversationInto(
   const mermaidTasks: MermaidTask[] = [];
   const multi = conversation.messages.length > 1;
 
-  conversation.messages.forEach((message, index) => {
-    fragment.appendChild(renderMessage(doc, message, index, multi, ctx, mermaidTasks));
-  });
-
-  options.signal?.throwIfAborted();
-  container.replaceChildren(fragment);
+  const progressive=options.mode==="app"&&(conversation.messages.length>80||conversation.stats.blockCount>400);
+  let first=true, units=0;
+  function commit(){
+    options.signal?.throwIfAborted();
+    if(first)container.replaceChildren(fragment);
+    else container.append(fragment);
+    first=false;
+    units=0;
+  }
+  async function yieldBatch(){
+    commit();
+    await new Promise(resolve=>setTimeout(resolve,0));
+    options.signal?.throwIfAborted();
+  }
+  for(const [index,message] of conversation.messages.entries()){
+    const chunk=progressive?80:Infinity;
+    const section=renderMessage(doc,message.blocks.length>chunk?{...message,blocks:message.blocks.slice(0,chunk)}:message,index,multi,ctx,mermaidTasks);
+    fragment.append(section);
+    units+=1+Math.min(chunk,message.blocks.length);
+    for(let at=chunk;at<message.blocks.length;at+=chunk){
+      await yieldBatch();
+      section.querySelector(".ce-message-body")!.append(renderBlocks(doc,message.blocks.slice(at,at+chunk),ctx,mermaidTasks));
+    }
+    if(progressive&&units>=80)await yieldBatch();
+  }
+  commit();
 
   const mermaidRenderer = options.mermaidRenderer ?? renderMermaidSvg;
   let mermaidRendered = 0;

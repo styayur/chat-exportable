@@ -53,6 +53,7 @@ function inspect(doc: Conversation) {
   return rows;
 }
 
+const running=new WeakMap<HTMLElement,Worker>();
 export function review(
   host: HTMLElement,
   doc: Conversation,
@@ -62,6 +63,8 @@ export function review(
   undo?: () => void,
 ) {
   const t = (cn: string, en: string) => (zh ? cn : en);
+  running.get(host)?.terminate();
+  running.delete(host);
   const rows = inspect(doc),
     log = recoveryLog(doc);
   host.replaceChildren();
@@ -99,7 +102,30 @@ export function review(
   host.append(picker, panel);
   function show() {
     const row = rows[picker.selectedIndex];
-    const r = reconstruct(row.text);
+    const cancel=()=>{
+      running.get(host)?.terminate();
+      running.delete(host);
+      panel.replaceChildren(node("p",t("已取消，原文未变","Cancelled. Original preserved.")),button(t("重新计算","Retry"),show));
+    };
+    cancel();
+    if(typeof Worker==="undefined")return display(reconstruct(row.text));
+    try{
+      const worker=new Worker(new URL("./proposal.worker.ts",import.meta.url),{type:"module"});
+      running.set(host,worker);
+      panel.replaceChildren(button(t("取消计算","Cancel analysis"),cancel));
+      const finish=(data?:ReturnType<typeof reconstruct>)=>{
+        if(running.get(host)!==worker)return;
+        worker.terminate();
+        running.delete(host);
+        display(data??reconstruct(row.text));
+      };
+      worker.onmessage=event=>finish(event.data);
+      worker.onerror=()=>finish();
+      worker.postMessage(row.text);
+    }catch{display(reconstruct(row.text))}
+  }
+  function display(r:ReturnType<typeof reconstruct>){
+    const row=rows[picker.selectedIndex];
     const actions = node("div");
     actions.className = "info-actions";
     const original = node("pre", row.text);
