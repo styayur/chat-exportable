@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { defineConfig, type Plugin } from "vite";
@@ -39,6 +40,18 @@ export default defineConfig({
   base: process.env.CE_BETA_PREVIEW === "1" ? "/chat-exportable-beta/" : "/chat-exportable/",
   plugins: [
     {name:"version", transformIndexHtml:html=>html.replace("%CE_VERSION%",version)},
+    {
+      name: "application-license",
+      transformIndexHtml(html) {
+        const revision = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+        return html.replace("__SOURCE_REVISION__", revision);
+      },
+      generateBundle() {
+        for (const fileName of ["LICENSE", "LICENSES/MIT.txt", "LICENSING.md", "licensing.json"]) {
+          this.emitFile({ type: "asset", fileName, source: readFileSync(fileName) });
+        }
+      },
+    },
     cspPlugin(),
     VitePWA({
       registerType: "autoUpdate",
@@ -146,6 +159,7 @@ export default defineConfig({
     port: 4173,
   },
   build: {
+    license: { fileName: "THIRD-PARTY.md" },
     target: "es2022",
     sourcemap: false,
     cssCodeSplit: true,

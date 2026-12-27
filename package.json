@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Local-first web renderer and exporter for AI conversations — paste, read, export.",
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "repository": {
     "type": "git",
     "url": "https://github.com/styayur/chat-exportable.git"

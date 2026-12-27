@@ -10,6 +10,7 @@ await build({
   base: "./",
   publicDir: false,
   build: {
+    license: { fileName: "THIRD-PARTY.md" },
     target: "es2022",
     outDir: out,
     emptyOutDir: true,
@@ -56,5 +57,5 @@ await copyFile("docs/conversation-v4.schema.json",out+"/conversation-v4.schema.j
 await copyFile("sdk/reader.mjs",out+"/reader.mjs");
 await copyFile("docs/cea-v1.schema.json",out+"/cea-v1.schema.json");
 await copyFile("docs/cea.md",out+"/cea.md");
-await copyFile("LICENSE", out + "/LICENSE");
+await copyFile("LICENSES/MIT.txt", out + "/LICENSE");
 await copyFile("docs/sdk.md", out + "/README.md");
