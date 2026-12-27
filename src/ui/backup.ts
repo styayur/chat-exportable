@@ -31,6 +31,7 @@ export async function backup(items: RecordInfo[], history = true) {
       tags: info.tags,
       removed: info.removed,
       progress: history ? info.progress : undefined,
+      anchor: history ? info.anchor : undefined,
       versions,
       related: info.related.map((id) => items.findIndex((x) => x.id === id)).filter((n) => n >= 0),
     });
@@ -69,7 +70,10 @@ export async function restoreBackup(bytes: Uint8Array) {
       typeof item.title !== "string" ||
       typeof item.source !== "string" ||
       typeof item.tags !== "string" ||
-      (item.progress !== undefined && (!Number.isFinite(item.progress) || item.progress < 0 || item.progress > 1)) ||
+      (item.progress !== undefined &&
+        (!Number.isFinite(item.progress) || item.progress < 0 || item.progress > 1)) ||
+      (item.anchor !== undefined &&
+        (typeof item.anchor !== "string" || !/^n[1-9]\d{0,14}$/.test(item.anchor))) ||
       !Array.isArray(item.related) ||
       item.related.length > entries.length
     )
@@ -97,6 +101,7 @@ export async function restoreBackup(bytes: Uint8Array) {
         star: item.star === true,
         removed: item.removed === true,
         progress: item.progress,
+        anchor: item.anchor,
         related: item.related.map((k: number) => {
           if (!Number.isInteger(k) || !ids[k]) throw Error("Missing relation");
           return ids[k];

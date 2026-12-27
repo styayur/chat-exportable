@@ -1,3 +1,4 @@
+import { buildFilter, candidate, usable, type Filter } from "../core/catalog";
 import { transact } from "./database";
 import { legacySessions, restoreSession } from "./sessions";
 import { capturedInput } from "../core/evidence";
@@ -26,6 +27,7 @@ export interface RecordInfo {
   versions: Revision[];
   related: string[];
   progress?: number;
+  anchor?: string;
 }
 type Payload = string | Uint8Array;
 function get<T>(store: string, key: string) {
@@ -69,7 +71,10 @@ export async function prepare(
     removed: false,
     related: [],
   };
-  return { info, objects };
+  const projection = searchable(doc, assets);
+  const index =
+    projection.length > 50000 ? await backgroundFilter(projection) : buildFilter(projection);
+  return { info, objects, index };
 }
 export async function commit(items: Awaited<ReturnType<typeof prepare>>[], migration = false) {
   await transact(["records", "objects", "meta"], "readwrite", (tx) => {
@@ -91,8 +96,13 @@ export async function commit(items: Awaited<ReturnType<typeof prepare>>[], migra
           info.tags = old.tags;
           info.related = old.related;
           info.progress = old.progress;
+          info.anchor = old.anchor;
         }
         records.put(info, info.id);
+        tx.objectStore("meta").put(
+          { id: info.id, key: versionKey(info), filter: item.index },
+          prefix + info.id,
+        );
         for (const [hash, body] of item.objects) {
           const has = objects.getKey(hash);
           has.onsuccess = () => {
@@ -158,7 +168,7 @@ export async function loadRecord(info: RecordInfo, revision = info.versions.leng
 export async function editRecords(
   ids: string[],
   changes: Partial<
-    Pick<RecordInfo, "title" | "star" | "tags" | "removed" | "progress" | "related">
+    Pick<RecordInfo, "anchor" | "title" | "star" | "tags" | "removed" | "progress" | "related">
   >,
 ) {
   await transact(["records"], "readwrite", (tx) => {
@@ -175,17 +185,129 @@ export async function editRecords(
     }
   });
 }
-export async function matches(info: RecordInfo, query: string) {
-  const words = query.toLowerCase().trim().split(/\s+/);
-  const title = [info.title, info.tags, info.source, info.date].join(" ").toLowerCase();
-  const rest = words.filter((w) => !title.includes(w));
-  if (!rest.length) return true;
-  const body = conversationToPlainText((await loadRecord(info)).result.conversation).toLowerCase();
-  return rest.every((w) => body.includes(w));
+const prefix = "search:1:";
+function versionKey(info: RecordInfo) {
+  const v = info.versions.at(-1)!;
+  return JSON.stringify([v.doc, v.assets]);
+}
+function searchable(doc: Conversation, assets: Asset[]) {
+  return [
+    conversationToPlainText(doc),
+    ...assets.flatMap((a) => [
+      a.name,
+      a.mime === "text/plain" ? new TextDecoder().decode(a.bytes) : "",
+    ]),
+  ].join("\n");
+}
+async function backgroundFilter(value: string) {
+  let worker: Worker | undefined, timer: number | undefined;
+  try {
+    worker = new Worker(new URL("./catalog.worker.ts", import.meta.url), { type: "module" });
+    const current = worker;
+    return await new Promise<Filter>((resolve, reject) => {
+      timer = window.setTimeout(reject, 8000);
+      current.onmessage = (e) => resolve(e.data);
+      current.onerror = reject;
+      current.postMessage(value);
+    });
+  } catch {
+    return buildFilter(value);
+  } finally {
+    clearTimeout(timer);
+    worker?.terminate();
+  }
+}
+type Cached = { id: string; key: string; filter: Filter };
+export type Hit = { info: RecordInfo; score: number; term?: string; snippet?: string };
+export function createCatalog(items: RecordInfo[]) {
+  let cached: Promise<Map<string, Cached>> | undefined;
+  const cache = () =>
+    (cached ??= transact<Cached[]>(["meta"], "readonly", (tx, done) => {
+      const request = tx.objectStore("meta").getAll(IDBKeyRange.bound(prefix, prefix + "\uffff"));
+      request.onsuccess = () => done(request.result);
+    })
+      .then(
+        (rows) =>
+          new Map(
+            rows
+              .filter((row) => row && typeof row.id === "string" && usable(row.filter))
+              .map((row) => [row.id, row]),
+          ),
+      )
+      .catch((e) => {
+        cached = undefined;
+        throw e;
+      }));
+  return async function search(query: string, cancelled = () => false, rebuild = false) {
+    const words = [...new Set(query.toLowerCase().trim().split(/\s+/).filter(Boolean))];
+    if (query.length > 1024 || words.length > 32) throw Error("Search limit / 查询过长");
+    if (!words.length && !rebuild) return items.map((info) => ({ info, score: 0 }) as Hit);
+    const table = await cache();
+    const hits: Hit[] = [];
+    let pending: Cached[] = [];
+    async function flush() {
+      if (!pending.length) return;
+      const batch = pending;
+      pending = [];
+      await transact(["records", "meta"], "readwrite", (tx) => {
+        for (const entry of batch) {
+          const request = tx.objectStore("records").get(entry.id);
+          request.onsuccess = () => {
+            if (request.result && versionKey(request.result) === entry.key)
+              tx.objectStore("meta").put(entry, prefix + entry.id);
+          };
+        }
+      });
+    }
+    for (const info of items) {
+      if (cancelled()) return [];
+      let score = 0;
+      const title = info.title.toLowerCase(),
+        tags = info.tags.toLowerCase(),
+        source = (info.source + " " + info.date).toLowerCase();
+      const rest = words.filter((w) => {
+        if (title.includes(w)) score += 8;
+        else if (tags.includes(w)) score += 5;
+        else if (source.includes(w)) score += 3;
+        else return true;
+        return false;
+      });
+      if (!rest.length && !rebuild) {
+        hits.push({ info, score });
+        continue;
+      }
+      const entry = table.get(info.id);
+      const key = versionKey(info);
+      const missing = rebuild || entry?.key !== key;
+      if (!missing && !candidate(entry.filter, rest)) continue;
+      const { result, assets } = await loadRecord(info);
+      const body = searchable(result.conversation, assets);
+      if (missing) {
+        const filter = body.length > 50000 ? await backgroundFilter(body) : buildFilter(body);
+        const next = { id: info.id, key, filter };
+        table.set(info.id, next);
+        pending.push(next);
+        if (pending.length >= 32) await flush();
+      }
+      const lower = body.toLowerCase();
+      if (rest.every((w) => lower.includes(w))) {
+        const term = rest[0],
+          i = term ? lower.indexOf(term) : 0;
+        hits.push({
+          info,
+          score: score + rest.length,
+          term,
+          snippet: term ? body.slice(Math.max(0, i - 32), i + term.length + 50) : undefined,
+        });
+      }
+    }
+    await flush();
+    return hits.sort((a, b) => b.score - a.score);
+  };
 }
 export async function purge(ids: Set<string>) {
   // Reference scan and deletion share the write transaction with concurrent writers.
-  await transact(["records", "objects"], "readwrite", (tx) => {
+  await transact(["records", "objects", "meta"], "readwrite", (tx) => {
     const store = tx.objectStore("records"),
       all = store.getAll();
     all.onsuccess = () => {
@@ -193,7 +315,10 @@ export async function purge(ids: Set<string>) {
         drop = new Set<string>();
       for (const info of all.result as RecordInfo[]) {
         const deleting = info.removed && ids.has(info.id);
-        if (deleting) store.delete(info.id);
+        if (deleting) {
+          store.delete(info.id);
+          tx.objectStore("meta").delete(prefix + info.id);
+        }
         const target = deleting ? drop : keep;
         for (const v of info.versions) {
           target.add(v.doc);

@@ -1451,3 +1451,11 @@ dialog.dialog::backdrop {
 #work-text {margin-block:8px}
 #organize .work-options :is(input,select),#export-settings .work-options :is(input,select) {min-width:0}
 #margin {width:5rem}
+
+#reading-pages:not([hidden]) {position:sticky;top:4rem;z-index:2;background:var(--paper);padding:.45rem;display:flex;flex-wrap:wrap;justify-content:center;gap:.75rem;font-size:.86rem;color:var(--muted)}
+#reading-pages button {color:var(--accent)}
+#reading-pages button:disabled {opacity:.55}
+#organize .work-options label[hidden]{display:none}
+#work-node {max-width:100%}
+.session-meta {overflow-wrap:anywhere}
+@media print { #reading-pages {display:none!important} }

@@ -30,6 +30,7 @@ export interface RenderOptions {
   signal?: AbortSignal;
   patch?: Patch;
   progressive?: boolean;
+  messageOffset?: number;
   highlighter?: Highlighter;
   mermaidRenderer?: (code: string) => Promise<MermaidResult>;
 }
@@ -193,7 +194,7 @@ export async function renderConversationInto(
     const chunk = progressive ? (visible ? 96 : 12) : Infinity;
     const section = renderMessage(doc, message.blocks.length > chunk
       ? { ...message, blocks: message.blocks.slice(0, chunk) } : message,
-      index, multi, ctx, mermaidTasks);
+      index+(options.messageOffset??0), multi, ctx, mermaidTasks);
     fragment.append(section);
     units += 1 + Math.min(chunk, message.blocks.length);
     if (progressive && (!visible ? units >= 12 : now() - lastYield >= 32)) await yieldBatch();
