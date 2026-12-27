@@ -17,6 +17,7 @@ export type Operation =
   | { type: "deleteNode" }
   | { type: "moveNode"; index: number; section?: boolean }
   | { type: "updateText"; text: string }
+  | { type: "updateSource"; text: string }
   | { type: "splitNode"; offset: number }
   | { type: "mergeNode"; next: string }
   | { type: "updateHeading"; level: HeadingBlock["level"] }
@@ -81,6 +82,10 @@ export function applyTransaction(doc: Conversation, step: Step, floor = 0) {
     pairs.set(clones[i].node, node);
   });
   const selected = clones[entries.indexOf(target)];
+  // A diagram's label transcript is derived. Never let it contradict the drawing.
+  for(let p=selected.parent;p;p=p.parent)
+    if("type" in p.node&&p.node.type==="semantic"&&p.node.geometry)
+      throw new EditConflict("Read-only diagram transcript / 图形标注为只读");
   const node = selected.node;
   const parent = selected.parent?.node;
   const nested =
@@ -179,6 +184,16 @@ export function applyTransaction(doc: Conversation, step: Step, floor = 0) {
   } else {
     requireEdit("type" in node);
     switch (step.type) {
+      case "updateSource": {
+        text(step.text);
+        requireEdit(node.type==="math"||node.type==="code"||node.type==="inlineCode");
+        if(node.type==="math"){
+          requireEdit(step.text.length<=LIMITS.maxMathChars&&!node.fallback);
+          node.tex=step.text;
+        }else if(node.type==="code")node.code=step.text;
+        else node.value=step.text;
+        break;
+      }
       case "updateText":
         requireEdit(node.type === "text" || node.type === "paragraph" || node.type === "heading");
         if (node.type === "text") {

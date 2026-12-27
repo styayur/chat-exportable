@@ -73,6 +73,7 @@
 
           <div class="menu" id="more-menu" role="menu" aria-label="更多操作" hidden>
             <button type="button" class="menu-item menu-item--compact" role="menuitem" data-more="organize"><span data-zh="整理对话" data-en="Organize">整理对话</span></button>
+            <button type="button" class="menu-item menu-item--compact" role="menuitem" data-more="load-media"><span data-zh="加载本文全部外部图片…" data-en="Load all remote images…">加载本文全部外部图片…</span></button>
             <button type="button" class="menu-item menu-item--compact" role="menuitem" data-more="ir">
               <span class="menu-item-title" data-i18n="menuIr">查看解析结果（IR）</span>
             </button>
@@ -213,10 +214,14 @@
           <label><span data-zh="标题" data-en="Title">标题</span> <input id="work-title"></label>
           <p><label><span data-zh="消息" data-en="Message">消息</span> <select id="turn"></select></label>
           <label><span data-zh="角色" data-en="Role">角色</span> <select id="work-role"><option>user</option><option>assistant</option><option>system</option><option>tool</option><option>unknown</option></select></label></p>
-          <label><span data-zh="Markdown · 改写会重新解析本条消息" data-en="Changed text is reparsed">Markdown · 改写会重新解析本条消息</span>
+          <label><span data-zh="内容节点" data-en="Content node">内容节点</span> <select id="work-node"></select></label>
+          <label><span data-zh="正文或节点内容" data-en="Message or field">正文或节点内容</span>
           <textarea id="work-text" rows="7"></textarea></label>
+          <p><button id="work-stage" data-zh="暂存节点修改" data-en="Stage field">暂存节点修改</button>
+          <button id="work-undo" data-zh="撤销" data-en="Undo">撤销</button>
+          <button id="work-redo" data-zh="重做" data-en="Redo">重做</button></p>
           <button id="work-apply"><span data-zh="应用" data-en="Apply">应用</span></button><button id="work-up"><span data-zh="↑ 上移" data-en="Up">↑ 上移</span></button><button id="work-down"><span data-zh="↓ 下移" data-en="Down">↓ 下移</span></button>
-          <p><span data-zh="以下操作以当前文档为准，不含未应用的改动及追加附件。" data-en="Uses current document without pending edits or added files.">以下操作以当前文档为准，不含未应用的改动及追加附件。</span></p>
+          <p><span data-zh="拆分会为两份记录保留全部文档附件。分享前请复核。" data-en="Both parts retain all document attachments. Review before sharing.">拆分会为两份记录保留全部文档附件。分享前请复核。</span></p>
           <button id="work-split"><span data-zh="在此后拆分并保存" data-en="Split &amp; save both">在此后拆分并保存</span></button>
           <button id="work-dedupe"><span data-zh="去重副本" data-en="Deduplicate">去重副本</span></button>
           <button id="work-reparse"><span data-zh="重解析原件" data-en="Reparse original">重解析原件</span></button>

@@ -2141,12 +2141,19 @@ export function initApp(): void {
     else if(action)sendOutput(action);
   });
 
-  dom.moreMenu.addEventListener("click", (event) => {
+  dom.moreMenu.addEventListener("click", async (event) => {
     const item = (event.target as Element | null)?.closest<HTMLButtonElement>("[data-more]");
     if (!item) return;
     const action = item.dataset.more;
     if (action !== "clear" && action !== "sessions" && !flushDraft()) return;
-    if(action==="organize"&&conversation){
+    if(action==="load-media"&&conversation){
+      closeMenus();
+      const current=conversation;
+      const buttons=Array.from(dom.article.querySelectorAll<HTMLButtonElement>("[data-ce-image-load]:enabled"));
+      if(!buttons.length)return;
+      if(await askConfirm(locale==="zh"?"向外部站点请求本文档的 "+buttons.length+" 张图片，会暴露 IP 地址。继续？":"Request "+buttons.length+" remote images in this document? This shares your IP address.")&&current===conversation)
+        for(const button of buttons)if(button.isConnected)button.click();
+    }else if(action==="organize"&&conversation){
       closeMenus();
       const current=conversation;
       organize(current,(next,independent)=>{
@@ -2158,7 +2165,7 @@ export function initApp(): void {
         resetEditor(next);conversation=next;dirty=true;
         el<HTMLDialogElement>("organize").close();
         switchView("rendered");updateDocumentMeta();updateRawPane();void renderCurrent();
-      },async(a,b)=>{await saveSplit(a,b,activeRecord);await updateSessionsCount();showToast(strings.toastSaved)});
+      },async(a,b)=>{await saveSplit(a,b,activeRecord,output.files());await updateSessionsCount();showToast(strings.toastSaved)});
     }else if (action === "ir") {
       closeMenus();
       openIrDialog();

@@ -1,4 +1,4 @@
-import { editMessage, mergeDocuments, redact } from "../core/workstation";
+import {editField, messageFields, richMessage, editMessage, mergeDocuments, redact } from "../core/workstation";
 import { selectDocument, type Asset } from "../export/material";
 import { acquire } from "../core/acquisition";
 import { capturedInput } from "../core/evidence";
@@ -34,31 +34,67 @@ export function organize(
     ...doc.messages.map((m, i) => new Option(String(i + 1) + " · " + m.role, String(i))),
   );
   let before = "";
+  const node=dialog.querySelector<HTMLSelectElement>("#work-node")!;
+  let fields:ReturnType<typeof messageFields>=[];
+  const undo:Conversation[]=[],redo:Conversation[]=[];
+  function select(){
+    before=body.value=fields[node.selectedIndex]?.text??"";
+    body.disabled=!fields.length;
+  }
+  node.onchange=select;
   function update() {
     const m = doc.messages[picker.selectedIndex];
     role.value = m.role;
-    before = body.value = blocksToMarkdown(m.blocks);
+    const rich=richMessage(m);
+    node.parentElement!.hidden=!rich;
+    fields=rich?messageFields(doc,picker.selectedIndex):[];
+    node.replaceChildren(...fields.map(f=>new Option(f.kind+" · "+f.text.slice(0,44),f.id)));
+    if(rich)select();
+    else {body.disabled=false;before=body.value=blocksToMarkdown(m.blocks)}
+    byId("work-undo").disabled=!undo.length;
+    byId("work-redo").disabled=!redo.length;
+    byId("work-stage").disabled=!fields.length;
+  }
+  function stage(){
+    if(!fields.length||before===body.value)return;
+    const id=node.value;
+    const change=editField(doc,fields[node.selectedIndex],body.value);
+    undo.push(doc);
+    if(undo.length>16)undo.shift();
+    redo.length=0;
+    doc=change.after;
+    update();node.value=id;select();
+    error.textContent=t("已暂存，受影响节点 ","Staged · affected nodes ")+change.affected.join(", ");
   }
   update();
   picker.onchange = update;
-  const save = (move = 0) =>
+  const save = (move = 0) => {
+    const selectedRole=role.value as Role;
+    stage();
     apply(
       editMessage(
         doc,
         picker.selectedIndex,
-        role.value as Role,
+        selectedRole,
         title.value,
         body.value !== before ? body.value : undefined,
         move,
       ),
       false,
     );
+  };
   const raw = capturedInput(doc);
   byId("work-reparse").disabled = !raw;
   dialog.onclick = async (event) => {
     const id = (event.target as Element).closest("button")?.id;
     try {
-      if (id === "work-apply") save();
+      if(id==="work-stage")stage();
+      else if(id==="work-undo"||id==="work-redo"){
+        const back=id==="work-undo";
+        const previous=(back?undo:redo).pop();
+        if(previous){(back?redo:undo).push(doc);doc=previous;update();error.textContent=""}
+      }
+      else if (id === "work-apply") save();
       else if (id === "work-up") save(-1);
       else if (id === "work-down") save(1);
       else if (id === "work-reparse" && raw) apply(acquire(raw).conversation, true);
@@ -170,17 +206,26 @@ export function libraryTools(
     }),
     batch(t("按勾选顺序合并正文", "Merge text in selection order"), async (records) => {
       const docs: Conversation[] = [];
+      const files: Asset[]=[];
+      const seen=new Set<string>();
       let size = 0;
       for (const row of records) {
         const loaded = await loadRecord(row);
         size += JSON.stringify(loaded.result.conversation.messages).length;
         if (size > LIMITS.maxJsonChars) throw Error("Merge limit");
         docs.push(loaded.result.conversation);
+        for(const [i,file] of loaded.assets.entries()){
+          const key=JSON.stringify(row.versions.at(-1)!.assets[i]);
+          if(seen.has(key))continue;
+          seen.add(key);
+          files.push(file);
+          if(files.length>48||files.reduce((a,b)=>a+b.bytes.length,0)>LIMITS.maxAssetBytes)throw Error("Asset budget / 附件超过容量");
+        }
       }
       await open(
         mergeDocuments(docs),
         records.map((r) => r.id),
-        [],
+        files,
       );
     }),
     batch(t("核验所有版本", "Verify revisions"), async (records) => {
@@ -258,8 +303,8 @@ export function libraryTools(
     row.prepend(check);
   };
 }
-export async function saveSplit(a: Conversation, b: Conversation, related?: string) {
-  const items = await Promise.all([prepare(a), prepare(b)]);
+export async function saveSplit(a: Conversation, b: Conversation, related?: string, files:Asset[]=[]) {
+  const items = await Promise.all([prepare(a,files), prepare(b,files)]);
   items.forEach((item, i) => {
     item.info.title += " · " + (i + 1);
     item.info.related = [items[1 - i].info.id, ...(related ? [related] : [])];
