@@ -74,7 +74,7 @@ function tryParseJsonImport(text: string): ConversationExport | null {
 
 export function buildConversation(
   input: RawClipboardInput,
-  options: { sourceDoc?:import("./acquisition").SourceDocument; kind?:import("./acquisition").InputKind; recoverLayout?: boolean; productTrial?: boolean; reconstruction?:Options|false } = {},
+  options: { restoreMetadata?:boolean; sourceDoc?:import("./acquisition").SourceDocument; kind?:import("./acquisition").InputKind; recoverLayout?: boolean; productTrial?: boolean; reconstruction?:Options|false } = {},
 ): ParseResult {
   const html = typeof input.html === "string" ? input.html : "";
   const text = typeof input.text === "string" ? input.text : "";
@@ -116,13 +116,14 @@ export function buildConversation(
     const stats = computeStats(messages);
     const title = jsonImport.conversation.title.trim() || deriveTitle(messages);
     const t2 = now();
+    const previous = jsonImport.conversation.diagnostics.filter(d => d.code !== "json-imported");
     const conversation: Conversation = {
       irVersion: 1,
       title,
       ...(jsonImport.conversation.lineage?{lineage:jsonImport.conversation.lineage}:{}),
       source: {
         format: "conversation-json",
-        adapter: "conversation-json",
+        adapter: options.restoreMetadata ? jsonImport.conversation.source.adapter : "conversation-json",
         hasHtml: false,
         hasText: true,
         htmlChars: 0,
@@ -132,7 +133,7 @@ export function buildConversation(
       },
       messages,
       stats,
-      diagnostics: [...jsonImport.conversation.diagnostics, ...diagnostics.list()],
+      diagnostics: [...previous, ...diagnostics.list()],
       createdAt: jsonImport.conversation.createdAt,
     };
     attachEvidence(conversation, sourceIndex(conversation.source.raw));
@@ -142,7 +143,7 @@ export function buildConversation(
       } catch (error) {
         if (!(error instanceof InputLimitError) || error.code !== "identity-shape") throw error;
         diagnostics.warn("identity-reset", "Normalization changed structure / 规范化后旧映射失效");
-        conversation.diagnostics = [...jsonImport.conversation.diagnostics, ...diagnostics.list()];
+        conversation.diagnostics = [...previous, ...diagnostics.list()];
       }
     return {
       conversation,

@@ -1,3 +1,4 @@
+import {libraryTools,organize,saveSplit} from "./organize";
 import {outputSettings} from "./output";
 import {componentGraph} from "../core/graph";
 import { removeTracking } from "../core/cleanTracking";
@@ -197,6 +198,7 @@ export function initApp(): void {
   let offlineReady = false;
   let sessions: RecordInfo[] = [];
   let activeRecord:string|undefined;
+  let related:string[]=[];
   let trash=false;
   let libraryReady:Promise<void>|undefined;
   let libraryEpoch=0;
@@ -339,6 +341,7 @@ export function initApp(): void {
   },()=>showToast(strings.toastSaveFailed));
   recovery.enable.onchange=()=>{
     if(recovery.enable.checked && original)recovery.schedule(original,activeMode,last.value,last.cursor);
+    else recovery.pause();
   };
   function resetEditor(doc: Conversation | null) {
     recovery.reset();
@@ -616,6 +619,9 @@ export function initApp(): void {
 
   function updateStaticTexts(): void {
     document.documentElement.lang = locale === "zh" ? "zh-CN" : "en";
+    for(const node of document.querySelectorAll<HTMLElement>("[data-zh][data-en]")){
+      node.textContent=node.dataset[locale]??"";
+    }
     setText(dom.skipLink, strings.skipLink);
     setText(dom.statusText, offlineReady ? strings.statusOfflineReady : strings.statusLocal);
     dom.btnInfo.setAttribute("aria-label", strings.infoButton);
@@ -1113,7 +1119,7 @@ export function initApp(): void {
   }
 
   async function setConversation(result: ParseResult,files:Asset[]=[],recordId?:string): Promise<void> {
-    activeRecord=recordId;
+    activeRecord=recordId;related=[];
     output.reset(files);
     recoveryUndo.length=0;
     resetEditor(result.conversation);
@@ -1152,6 +1158,8 @@ export function initApp(): void {
       result = await renderConversationInto(dom.article, conv, {
         mode: "app",
         signal: rendering.signal,
+        // Editor previews must commit atomically so the cursor stays in sync.
+        progressive: currentView !== "edit",
         patch,
         locale,
       });
@@ -1262,6 +1270,14 @@ export function initApp(): void {
   }
   wide.addEventListener("change", syncSidebar);
   window.addEventListener("scroll", trackSection, { passive: true });
+  let progressTimer=0;
+  window.addEventListener("scroll",()=>{
+    const id=activeRecord;
+    if(!id||currentView!=="rendered"||dom.article.hasAttribute("aria-busy"))return;
+    clearTimeout(progressTimer);
+    const progress=Math.max(0,Math.min(1,scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)));
+    progressTimer=window.setTimeout(()=>{void editRecords([id],{progress}).catch(()=>showToast(strings.toastSaveFailed))},450);
+  },{passive:true});
   dom.tocDialog.addEventListener("close", syncSidebar);
   required(card, "[data-close-dialog]").addEventListener("click", () => {
     if (wide.matches) {
@@ -1778,9 +1794,15 @@ export function initApp(): void {
     dom.sessionsDeleteAll.hidden=!visible.length||trash;
     const tools=el("library-tools");
     const toggle=document.createElement("button");
-    toggle.textContent=trash?"返回资料库 / Library":"回收站 / Trash";
+    toggle.textContent=trash?(locale==="zh"?"返回资料库":"Library"):(locale==="zh"?"回收站":"Trash");
     toggle.onclick=()=>{trash=!trash;renderSessionsDialog()};
     tools.replaceChildren(toggle);
+    const controls=trash?undefined:libraryTools(tools,visible,updateSessionsCount,async (doc,parents,files)=>{
+      if(dirty&&!await askConfirm(discard()))return;
+      await setConversation({conversation:doc,timings:{detectMs:0,normalizeMs:0,parseMs:0,totalMs:0}},files);
+      related=parents;
+      dirty=true;
+    });
     const fragment = document.createDocumentFragment();
     for (const session of visible) {
       const item = document.createElement("div");
@@ -1813,19 +1835,20 @@ export function initApp(): void {
       remove.dataset.sessionId = session.id;
       remove.textContent = strings.sessionsDelete;
       if(trash){
-        open.textContent="恢复 / Restore";open.dataset.sessionAction="restore";
-        remove.textContent="永久删除 / Purge";remove.dataset.sessionAction="purge";
+        open.textContent=locale==="zh"?"恢复":"Restore";open.dataset.sessionAction="restore";
+        remove.textContent=locale==="zh"?"永久删除":"Purge";remove.dataset.sessionAction="purge";
       }
       actions.append(open, remove);
       if(!trash&&session.versions.length>1){
         const versions=document.createElement("select");
         versions.setAttribute("aria-label","历史 / History");
-        session.versions.forEach((v,i)=>versions.add(new Option((i+1)+" · "+v.time,String(i))));
+        session.versions.forEach((v,i)=>{versions.add(new Option((i+1)+" · "+v.time,String(i)))});
         versions.selectedIndex=session.versions.length-1;
         versions.onchange=()=>{open.dataset.revision=versions.value};
         main.append(versions);
       }
       item.append(main, actions);
+      controls?.(session,item,main);
       fragment.appendChild(item);
     }
     dom.sessionsList.replaceChildren(fragment);
@@ -1845,6 +1868,7 @@ export function initApp(): void {
       const {result,assets,raw}=await loadRecord(session,revision);
       formats.clear();inspectionError="";dom.irPre.textContent="";
       await setConversation(result,assets,id);
+      if(session.progress)window.scrollTo(0,Math.max(0,document.documentElement.scrollHeight-innerHeight)*session.progress);
       refreshInspector();
       showToast(raw?strings.toastLoaded:strings.toastRestoredNoHtml);
     }catch(error){showToast((error as Error).message)}
@@ -1884,7 +1908,9 @@ export function initApp(): void {
       return;
     }
     closeMenus();
-    const ok = await copyToClipboard(conversationToMarkdown(output.scope(), { locale }));
+    let ok=false;
+    try{ok=await copyToClipboard(conversationToMarkdown(output.scope(), { locale }))}
+    catch(error){showToast((error as Error).message);return}
     showToast(ok ? strings.toastCopied : strings.toastExportFailed);
   }
 
@@ -1905,7 +1931,8 @@ export function initApp(): void {
     saving=true;
     const current=conversation,source=last.value;
     try{
-      const item=await prepare(current,output.files(),el<HTMLInputElement>("original-material").checked,activeRecord);
+      const item=await prepare(current,output.files(),output.includeOriginal(),activeRecord);
+      item.info.related=related;
       await commit([item]);
       await updateSessionsCount();
       if(current===conversation&&source===last.value){
@@ -2119,7 +2146,20 @@ export function initApp(): void {
     if (!item) return;
     const action = item.dataset.more;
     if (action !== "clear" && action !== "sessions" && !flushDraft()) return;
-    if (action === "ir") {
+    if(action==="organize"&&conversation){
+      closeMenus();
+      const current=conversation;
+      organize(current,(next,independent)=>{
+        if(current!==conversation)return;
+        if(independent){
+          related=activeRecord?[activeRecord]:[];
+          activeRecord=undefined;output.reset();formats.clear();
+        }
+        resetEditor(next);conversation=next;dirty=true;
+        el<HTMLDialogElement>("organize").close();
+        switchView("rendered");updateDocumentMeta();updateRawPane();void renderCurrent();
+      },async(a,b)=>{await saveSplit(a,b,activeRecord);await updateSessionsCount();showToast(strings.toastSaved)});
+    }else if (action === "ir") {
       closeMenus();
       openIrDialog();
     } else if (action === "copy-md") void copyMarkdown();

@@ -68,3 +68,24 @@ Use readingEvidence(doc) or analyze(doc).citations for position, name, rule, url
     const bytes = exportDOCX(doc)
 
 引用组缺失数按出现位置计。复制诊断时注意名称和地址可能涉及隐私。SDK 的 snapshot 仍返回技术状态，阅读格式单独取可见值。详见 [阅读与导出](fidelity.md)。
+
+## Workstation 0.15
+
+Run npm run build:sdk for the standalone Node and browser package. The Node entry supplies an inert DOM. The browser entry uses the caller’s DOM. File contents stay local.
+
+```js
+import { acquire, exportCEA, importCEA, componentGraph } from "chat-exportable";
+const {conversation} = acquire({html:"", text:"User: Hello"});
+const bytes = await exportCEA(conversation, {includeOriginal:true});
+const restored = await importCEA(bytes);
+console.log(componentGraph(restored.result.conversation));
+```
+
+```sh
+node sdk-dist/cli.mjs --format cea --include-original --out portable example.md
+node sdk-dist/cli.mjs --format report --out checks portable/example.md.cea.cea
+node sdk-dist/cli.mjs --format bundle --range 1-3 --out notes conversations.json
+node sdk-dist/cli.mjs --format markdown --redact --out share example.md
+```
+
+Use splitExport for arrays, sourceAdapters for structural protocols, selectDocument for ranges and fidelity for loss warnings. CLI refuses overwrite. Avoid combining originals with restricted ranges or redaction. Inspect masked text manually before sharing.

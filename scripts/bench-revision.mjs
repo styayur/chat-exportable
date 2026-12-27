@@ -3,6 +3,8 @@ import { chromium } from "@playwright/test";
 import { cpus, totalmem } from "node:os";
 import assert from "node:assert/strict";
 const old = process.argv[2];
+const baseline = process.argv[3] || "0.9.0";
+const versionUnderTest = process.argv[4] || "0.9.1";
 if (!old) throw Error("Provide a v0.9.0 root containing dist");
 const browser = await chromium.launch({ args: ["--enable-precise-memory-info"] });
 const rows = [];
@@ -49,7 +51,7 @@ try {
             document.dispatchEvent(event);
             return window.__chatExportable.version;
           }, text);
-          assert.equal(version, k ? "0.9.1" : "0.9.0");
+          assert.equal(version, k ? versionUnderTest : baseline);
           await page.waitForSelector("#doc-article[data-ce-render-ms]");
           await page.click("#tab-edit");
           if (id === "full") await page.click("#edit-all");
@@ -85,7 +87,7 @@ try {
     }
   const med = (arr) => arr.sort((a, b) => a - b)[Math.floor(arr.length / 2)];
   const summary = Object.keys(cases).map((id) => {
-    const [before, after] = ["0.9.0", "0.9.1"].map((v) =>
+    const [before, after] = [baseline, versionUnderTest].map((v) =>
       med(
         rows
           .filter((r) => r.version === v && r.id === id)

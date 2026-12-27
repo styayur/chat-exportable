@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.15.0 — Workstation Stable
+
+- 资料库迁至 IndexedDB，保留旧记录。新增可选草稿、修订、回收站、校验和备份，JSON 读写统一容量上限。
+- 文件队列支持平台结构与可选原件，新增 CEA、资源包、消息级整理、导出范围、Word 原生公式子集和离线 SDK/CLI。
+- Adds a local library, source-aware imports, revision recovery, portable CEA archives, selection and attachment export. [Release notes](docs/releases/v0.15.0.md) · [迁移与限制](docs/workstation.md)
+
 ## v0.10.1 — Fidelity Stable
 
 - 保留组件归属、行内引用与来源数量。阅读导出不再附加恢复警告。新增本地 Word 导出与 RFB v1。

@@ -29,6 +29,7 @@ export interface RenderOptions {
   highlight?: boolean;
   signal?: AbortSignal;
   patch?: Patch;
+  progressive?: boolean;
   highlighter?: Highlighter;
   mermaidRenderer?: (code: string) => Promise<MermaidResult>;
 }
@@ -171,32 +172,43 @@ export async function renderConversationInto(
   const mermaidTasks: MermaidTask[] = [];
   const multi = conversation.messages.length > 1;
 
-  const progressive=options.mode==="app"&&(conversation.messages.length>80||conversation.stats.blockCount>400);
-  let first=true, units=0;
-  function commit(){
+  const progressive = options.progressive !== false && options.mode === "app" &&
+    (conversation.messages.length > 80 || conversation.messages.reduce((n, m) => n + m.blocks.length, 0) > 400);
+  let visible = false;
+  let units = 0;
+  let lastYield = now();
+  // Paint a short first viewport. Keep subsequent batches detached so an
+  // input event can cancel work without relaying out the entire article.
+  async function yieldBatch() {
     options.signal?.throwIfAborted();
-    if(first)container.replaceChildren(fragment);
-    else container.append(fragment);
-    first=false;
-    units=0;
-  }
-  async function yieldBatch(){
-    commit();
-    await new Promise(resolve=>setTimeout(resolve,0));
-    options.signal?.throwIfAborted();
-  }
-  for(const [index,message] of conversation.messages.entries()){
-    const chunk=progressive?80:Infinity;
-    const section=renderMessage(doc,message.blocks.length>chunk?{...message,blocks:message.blocks.slice(0,chunk)}:message,index,multi,ctx,mermaidTasks);
-    fragment.append(section);
-    units+=1+Math.min(chunk,message.blocks.length);
-    for(let at=chunk;at<message.blocks.length;at+=chunk){
-      await yieldBatch();
-      section.querySelector(".ce-message-body")!.append(renderBlocks(doc,message.blocks.slice(at,at+chunk),ctx,mermaidTasks));
+    if (!visible) {
+      container.replaceChildren(fragment);
+      visible = true;
     }
-    if(progressive&&units>=80)await yieldBatch();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    options.signal?.throwIfAborted();
+    lastYield = now();
   }
-  commit();
+  for (const [index, message] of conversation.messages.entries()) {
+    const chunk = progressive ? (visible ? 96 : 12) : Infinity;
+    const section = renderMessage(doc, message.blocks.length > chunk
+      ? { ...message, blocks: message.blocks.slice(0, chunk) } : message,
+      index, multi, ctx, mermaidTasks);
+    fragment.append(section);
+    units += 1 + Math.min(chunk, message.blocks.length);
+    if (progressive && (!visible ? units >= 12 : now() - lastYield >= 32)) await yieldBatch();
+    if (message.blocks.length > chunk) {
+      const rest = doc.createDocumentFragment();
+      for (let at = chunk; at < message.blocks.length; at += 96) {
+        rest.append(renderBlocks(doc, message.blocks.slice(at, at + 96), ctx, mermaidTasks));
+        if (now() - lastYield >= 32) await yieldBatch();
+      }
+      section.querySelector(".ce-message-body")!.append(rest);
+    }
+  }
+  options.signal?.throwIfAborted();
+  if (visible) container.append(fragment);
+  else container.replaceChildren(fragment);
 
   const mermaidRenderer = options.mermaidRenderer ?? renderMermaidSvg;
   let mermaidRendered = 0;

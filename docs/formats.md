@@ -116,8 +116,12 @@ See above. Pretty-printed by default; re-importable through the paste pipeline.
 | Data image chars | 2,500,000 |
 | Rendered SVG chars | 1,500,000 |
 | Search hits | 500 |
-| Local sessions / storage chars | 40 / 2,500,000 |
+| Legacy localStorage only | 40 / 2,500,000 characters. IndexedDB uses browser quota. |
 
 ## Identity and migration
 
 Schemas 1–4 accept an optional independently versioned identity table. Never use an array index as a durable ID. Older exports are migrated on first access. See [portable document draft 1](universality.md).
+
+## Workstation formats
+
+See [CEA 1](cea.md) and [source matrix](workstation.md). The optional lineage array stores source message IDs, parent IDs when present and explicit selected branch flags. Optional footnote markers on sup and blockquote preserve Markdown notes. The .cebackup STORE container holds library.json, its SHA256 and numbered records/1.cea, records/2.cea and so on. Library metadata references revisions by array order and SHA-256. Restoring validates the full set before inserting fresh records. The backup includes saved versions and trash. Batch export includes selected latest versions only. Neither includes unsaved drafts.

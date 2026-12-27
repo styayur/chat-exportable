@@ -40,7 +40,7 @@
           </button>
 
           <div class="menu" id="export-menu" role="menu" aria-label="导出" hidden>
-            <button type="button" class="menu-item menu-item--compact" role="menuitem" data-export="settings">范围与附件 / Range &amp; files</button>
+            <button type="button" class="menu-item menu-item--compact" role="menuitem" data-export="settings"><span data-zh="范围与附件" data-en="Range &amp; files">范围与附件</span></button>
             <output id="export-fidelity" aria-live="polite"></output>
             <button type="button" class="menu-item" role="menuitem" data-export="html">
               <span class="menu-item-title" data-i18n="exportHtml">自包含 HTML（离线）</span>
@@ -63,7 +63,7 @@
               <span class="menu-item-title" data-i18n="exportPdf">PDF（浏览器打印）</span>
               <span class="menu-item-hint" data-i18n="exportPdfHint">针对纸张优化分页与代码换行，在打印对话框中选择“另存为 PDF”</span>
             </button>
-            <button type="button" class="menu-item menu-item--compact" role="menuitem" data-export="cea">CEA · 档案 / Archive (.cea)</button>
+            <button type="button" class="menu-item menu-item--compact" role="menuitem" data-export="cea"><span data-zh="对话档案 (.cea)" data-en="Conversation archive (.cea)">对话档案 (.cea)</span></button>
             <button type="button" class="menu-item menu-item--compact" role="menuitem" data-export="bundle">HTML + Markdown + assets (.zip)</button>
             <div class="menu-divider" role="separator"></div>
             <button type="button" class="menu-item menu-item--compact" role="menuitem" data-export="copy-md">
@@ -72,6 +72,7 @@
           </div>
 
           <div class="menu" id="more-menu" role="menu" aria-label="更多操作" hidden>
+            <button type="button" class="menu-item menu-item--compact" role="menuitem" data-more="organize"><span data-zh="整理对话" data-en="Organize">整理对话</span></button>
             <button type="button" class="menu-item menu-item--compact" role="menuitem" data-more="ir">
               <span class="menu-item-title" data-i18n="menuIr">查看解析结果（IR）</span>
             </button>
@@ -204,18 +205,38 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
+    <dialog class="dialog" id="organize" aria-labelledby="organize-title">
+      <div class="dialog-card dialog-card--wide">
+        <header class="dialog-head"><h2 class="dialog-title" id="organize-title"><span data-zh="整理对话" data-en="Organize">整理对话</span></h2>
+        <button class="dialog-close icon-button" data-close-dialog aria-label="关闭 / Close">×</button></header>
+        <div class="dialog-body work-options">
+          <label><span data-zh="标题" data-en="Title">标题</span> <input id="work-title"></label>
+          <p><label><span data-zh="消息" data-en="Message">消息</span> <select id="turn"></select></label>
+          <label><span data-zh="角色" data-en="Role">角色</span> <select id="work-role"><option>user</option><option>assistant</option><option>system</option><option>tool</option><option>unknown</option></select></label></p>
+          <label><span data-zh="Markdown · 改写会重新解析本条消息" data-en="Changed text is reparsed">Markdown · 改写会重新解析本条消息</span>
+          <textarea id="work-text" rows="7"></textarea></label>
+          <button id="work-apply"><span data-zh="应用" data-en="Apply">应用</span></button><button id="work-up"><span data-zh="↑ 上移" data-en="Up">↑ 上移</span></button><button id="work-down"><span data-zh="↓ 下移" data-en="Down">↓ 下移</span></button>
+          <p><span data-zh="以下操作以当前文档为准，不含未应用的改动及追加附件。" data-en="Uses current document without pending edits or added files.">以下操作以当前文档为准，不含未应用的改动及追加附件。</span></p>
+          <button id="work-split"><span data-zh="在此后拆分并保存" data-en="Split &amp; save both">在此后拆分并保存</span></button>
+          <button id="work-dedupe"><span data-zh="去重副本" data-en="Deduplicate">去重副本</span></button>
+          <button id="work-reparse"><span data-zh="重解析原件" data-en="Reparse original">重解析原件</span></button>
+          <button id="work-redact"><span data-zh="纯文本脱敏副本" data-en="Mask email &amp; numbers">纯文本脱敏副本</span></button>
+          <p><span data-zh="请复核遗漏和误判。" data-en="Check for missed or incorrect matches.">请复核遗漏和误判。</span></p>
+          <output id="work-error" role="alert"></output>
+        </div>
+      </div>
+    </dialog>
     <dialog class="dialog" id="export-settings" aria-labelledby="settings-heading">
-      <div class="dialog-card"><div class="dialog-body work-options">
-        <h2 id="settings-heading" class="dialog-title">导出设置 / Export</h2>
-        <p><label>消息 / Messages <input id="export-range" placeholder="1, 3-5" maxlength="300"></label></p>
-        <p><label>章节 / Section <select id="export-section"><option value="-1">按消息 / Messages</option></select></label></p>
-        <p><label>追加文件 / Append PNG, JPEG, TXT, MD <input type="file" multiple id="export-assets" accept=".png,.jpg,.jpeg,.txt,.md"></label></p>
-        <p><label><input type="checkbox" id="original-material">CEA 与本地保存包含敏感原件 / Include sensitive original in CEA and local saves</label></p>
+      <div class="dialog-card"><header class="dialog-head"><h2 id="settings-heading" class="dialog-title"><span data-zh="导出设置" data-en="Export">导出设置</span></h2><button class="dialog-close icon-button" data-close-dialog aria-label="关闭 / Close">×</button></header><div class="dialog-body work-options">
+        <p><label><span data-zh="消息" data-en="Messages">消息</span> <input id="export-range" placeholder="1, 3-5" maxlength="300"></label></p>
+        <p><label><span data-zh="章节" data-en="Section">章节</span> <select id="export-section"><option value="-1" data-zh="按消息" data-en="Messages">按消息</option></select></label></p>
+        <p><label><span data-zh="追加 PNG、JPEG、TXT、MD" data-en="Append PNG, JPEG, TXT, MD">追加 PNG、JPEG、TXT、MD</span> <input type="file" multiple id="export-assets" accept=".png,.jpg,.jpeg,.txt,.md"></label></p>
+        <p><label><input type="checkbox" id="original-material"><span data-zh="在 CEA 和本地记录中保留敏感原件" data-en="Include sensitive originals in CEA and local saves">在 CEA 和本地记录中保留敏感原件</span></label></p>
         <p id="asset-summary"></p>
-        <label>PDF <select id="paper"><option>A4</option><option>Letter</option><option>A3</option></select></label>
-        <label>边距 / Margin (mm)<input type="number" id="margin" value="18" min="5" max="50"></label>
-        <label><input type="checkbox" id="page-number">页码 / Page numbers</label>
-        <p><button id="apply-export">应用 / Apply</button></p>
+        <p><label>PDF <select id="paper"><option>A4</option><option>Letter</option><option>A3</option></select></label>
+        <label><span data-zh="边距 (mm)" data-en="Margin (mm)">边距 (mm)</span><input type="number" id="margin" value="18" min="5" max="50"></label>
+        <label><input type="checkbox" id="page-number"><span data-zh="页码" data-en="Page numbers">页码</span></label></p>
+        <p><button id="apply-export"><span data-zh="应用" data-en="Apply">应用</span></button></p>
         <output id="settings-error"></output>
       </div></div>
     </dialog>
@@ -238,15 +259,15 @@
               <button type="button" class="button button--quiet" id="btn-file"></button>
               <input type="file" id="local-file" multiple accept=".md,.markdown,.txt,.html,.htm,.json,.cea" hidden />
             </div>
-            <details class="work-options"><summary>导入设置 / Import</summary>
-              <select id="platform" aria-label="来源 / Source"><option value="">自动来源 / Auto</option></select>
-              <select id="input-kind" aria-label="格式 / Format"><option value="auto">自动格式 / Auto</option><option value="html">HTML</option><option value="plain">Text</option><option value="markdown">Markdown</option><option value="json">JSON</option></select>
+            <details class="work-options"><summary><span data-zh="导入设置" data-en="Import">导入设置</span></summary>
+              <select id="platform" aria-label="来源 / Source"><option value="" data-zh="自动来源" data-en="Auto">自动来源</option></select>
+              <select id="input-kind" aria-label="格式 / Format"><option value="auto" data-zh="自动格式" data-en="Auto">自动格式</option><option value="html">HTML</option><option value="plain">Text</option><option value="markdown">Markdown</option><option value="json">JSON</option></select>
             </details>
             <div id="import-queue" class="work-options"></div>
-            <details class="work-options"><summary>本地备份 / Backup</summary>
-              <p>含历史、回收站及已保存的原件。恢复会新增记录。/ Includes saved originals, revisions and trash. Restores as new records.</p>
-              <button type="button" id="backup-local">备份资料库 / Back up library</button>
-              <label>恢复 / Restore <input id="restore-local" type="file" accept=".cebackup"></label>
+            <details class="work-options"><summary><span data-zh="本地备份" data-en="Backup">本地备份</span></summary>
+              <p><span data-zh="含历史、回收站及已保存的原件。恢复会新增记录。" data-en="Includes saved originals, revisions and trash. Restores as new records.">含历史、回收站及已保存的原件。恢复会新增记录。</span></p>
+              <button type="button" id="backup-local"><span data-zh="备份资料库" data-en="Back up library">备份资料库</span></button>
+              <label><span data-zh="恢复" data-en="Restore">恢复</span> <input id="restore-local" type="file" accept=".cebackup"></label>
               <output id="backup-state"></output>
             </details>
             <div id="recover-drafts"></div>

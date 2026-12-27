@@ -7,7 +7,7 @@ import { chromium } from "@playwright/test";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = process.env.CE_SITE_URL || "https://styayur.github.io/chat-exportable/";
-const EXPECTED_VERSION = process.env.CE_EXPECTED_VERSION || "0.10.1";
+const EXPECTED_VERSION = process.env.CE_EXPECTED_VERSION || "0.15.0";
 const FIXTURES = path.join(ROOT, "tests", "fixtures");
 
 const results = [];
@@ -329,7 +329,7 @@ async function main() {
       return `scope=${ready.scope}, offline reload OK`;
     });
 
-    if(EXPECTED_VERSION==="0.10.1") await check("Fidelity reading, sources and Word export",async()=>{
+    if(["0.10.1","0.15.0"].includes(EXPECTED_VERSION)) await check("Fidelity reading, sources and Word export",async()=>{
       const html='<div data-d-component="box" data-d-direction="col" data-d-has-border><div data-d-component="row"><div data-d-component="box" data-d-direction="col"><h3>River</h3><p>Trout</p></div><div data-d-component="box" data-d-direction="col"><h3>Forest</h3><p>Birch</p></div></div></div><cite>Field News+2</cite><cite><a href="https://example.org/a">Journal</a></cite>';
       await page.evaluate(html=>{
         const e=new Event("paste",{bubbles:true,cancelable:true});
@@ -354,6 +354,33 @@ async function main() {
       const content=await readFile(await download.path());
       assert(content.readUInt32LE(0)===0x04034b50 && content.includes("Trout") && content.includes("Birch"),"DOCX payload");
       return "2 groups, 1 real link, 3 missing, valid Word package signature";
+    });
+
+    if (EXPECTED_VERSION === "0.15.0") await check("Workstation offline CEA and local library", async () => {
+      await context.setOffline(true);
+      try {
+        await page.click("#btn-export");
+        const [file] = await Promise.all([
+          page.waitForEvent("download"), page.click('[data-export="cea"]'),
+        ]);
+        const buffer = await readFile(await file.path());
+        assert(buffer.includes("document/conversation.json") && !buffer.includes("original/clipboard."), "CEA source policy");
+        await page.reload({ waitUntil: "domcontentloaded" });
+        await page.click("#btn-info");
+        await page.locator("#local-file").setInputFiles({ name: "sample.cea", mimeType: "application/zip", buffer });
+        await page.locator("#doc-article").getByText("Birch", { exact: true }).first().waitFor();
+        await page.click("#btn-more");
+        await page.click("[data-more=save]");
+        await page.locator("#toast.is-visible").waitFor();
+        await page.click("#btn-more");
+        await page.click("[data-more=sessions]");
+        await page.locator("#library-tools input[type=search]").fill("Trout");
+        await page.locator(".session-item:visible").first().waitFor();
+        assert(await page.locator(".session-item:visible").count() === 1, "library count");
+        return "offline CEA round trip, original excluded, one IndexedDB entry";
+      } finally {
+        await context.setOffline(false);
+      }
     });
 
     await check("no unexpected browser console errors or external requests", async () => {

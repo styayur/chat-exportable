@@ -8,7 +8,9 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const OUT_DIR = path.join(ROOT, "release-assets");
+const OUT_DIR = process.env.CE_RELEASE_REHEARSAL === "1"
+  ? path.join(ROOT, "acceptance-tmp", "rehearsal")
+  : path.join(ROOT, "release-assets");
 const PORT = 4188;
 const BASE_URL = `http://127.0.0.1:${PORT}/chat-exportable/`;
 
@@ -121,7 +123,7 @@ async function main() {
     path.join(ROOT, "sdk-dist"),
     ".",
   ]);
-  const { parse, exportHTML, exportJSON, exportDOCX } = await import("../sdk-dist/node.mjs");
+  const { parse, exportHTML, exportJSON, exportDOCX, exportCEA, importCEA } = await import("../sdk-dist/node.mjs");
   const layout = parse({
     html: await readFile("tests/fixtures/consonance.html", "utf8"),
     text: "",
@@ -132,6 +134,16 @@ async function main() {
   if(panel.provenance!=="synthetic" || panel.capturedAt!==null) throw Error("Expected synthetic panel");
   await asset("reading.docx", exportDOCX(parse({html:panel.cases[0].html,text:""})));
   await asset("rfb-v1.json",await readFile("docs/rfb-v1.json"));
+  await asset("cea-v1.schema.json", await readFile("docs/cea-v1.schema.json"));
+  const base = "https://github.com/styayur/chat-exportable/blob/" + tag + "/docs/";
+  for (const name of ["cea.md", "workstation.md", "technology-v0.15.md", "sdk.md"]) {
+    const source = await readFile("docs/" + name, "utf8");
+    await asset(name, source.replace(/\]\((?!https?:)([^)]+)\)/g, (_, target) =>
+      "](" + new URL(target, base).href + ")"));
+  }
+  const cea=await exportCEA(layout,{includeOriginal:true});
+  await importCEA(cea);
+  await asset("sample.cea",cea);
   await asset("layout.json", exportJSON(layout));
   await asset("quiz.html", (await exportHTML(layout, { interactive: true, locale: "zh" })).html);
   await asset("layout.html", (await exportHTML(layout, { locale: "zh" })).html);

@@ -1,4 +1,4 @@
-import {base64,checkAssets,type Asset} from "./material";
+import {base64,checkAssets,type Asset} from "./assets";
 import { DiagnosticsCollector } from "../core/diagnostics";
 import { roleLabel, safeFileStem, inlineToPlainText } from "../core/ir";
 import { sanitizeHref } from "../core/sanitize";

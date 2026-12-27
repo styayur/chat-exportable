@@ -2,6 +2,12 @@
 
 [ZeroVer · 0.x.y · ROADMAP](ROADMAP.md) · [工作台与迁移说明](docs/workstation.md)
 
+## v0.15.0 — Workstation Stable
+
+[Release notes](docs/releases/v0.15.0.md) · [Technical decisions](docs/technology-v0.15.md)
+
+Paste to read immediately. Open Info to import files, restore a draft or back up the library. Use More → Organize to edit roles and split a conversation. Export → Range & files lets you choose sections and local media. Use [CEA](docs/cea.md) for portable archives. The [SDK and CLI](docs/sdk.md) also work offline. ZeroVer keeps published versions on 0.x.y. Review [migration, evidence and limits](docs/workstation.md).
+
 ## v0.10.1 — Fidelity Stable
 
 [Release notes](docs/releases/v0.10.1.md) · [Reading and export](docs/fidelity.md) · [RFB v1](docs/rfb-v1.md)
@@ -66,7 +72,7 @@ Charts require explicit data. Axis ticks, unbound labels and unavailable interac
 - **Syntax highlighting** with Shiki via lazy per-language loading; unknown or very large blocks gracefully stay plain text.
 - **Mermaid diagrams** rendered and sanitized; failures keep the Mermaid source.
 - **Dialogue tools**: role labels, table of contents, full-text search with hit navigation, per-message collapse and copy, raw clipboard view, diagnostics view, IR inspection.
-- **Local history** (opt-in): save conversations to `localStorage`, reopen or delete them individually or all at once. HTML raw source is not saved; restored records say so honestly.
+- **Local history** uses IndexedDB with version history and recoverable deletion. Raw captures require explicit opt-in.
 - **Exports**:
   - Self-contained offline `.html` (inline CSS, KaTeX CSS + fonts, highlighted code, sanitized Mermaid SVG; zero scripts; strict CSP; no automatic network requests).
   - Standard `.md` and `.json` (schema 1 or 2).

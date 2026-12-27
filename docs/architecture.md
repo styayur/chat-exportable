@@ -61,7 +61,7 @@ Format detection ──► Adapter ──► Recovery ──► Normalization �
 - **app.ts** — controller: state machine between empty and reading views, paste capture, manual paste dialog, rendering lifecycle (`renderSeq` guard against stale async renders), raw/IR/diagnostics/sessions dialogs, TOC, search, collapse/copy, export/print, locale switching, external image explicit load, confirmation dialog, PWA status, and a read-only test/benchmark hook `window.__chatExportable` (`version`, `getState()`).
 - **i18n.ts** — zh/en UI strings and helpers.
 - **search.ts** — text-node TreeWalker highlighter; skips UI chrome; marks up to `LIMITS.maxSearchHits`; supports wrap-around navigation.
-- **sessions.ts** — versioned `localStorage` session store (`chat-exportable:sessions:v1`), non-evicting quota checks, restore through JSON validation, raw-text retention without raw HTML.
+- **sessions.ts** — legacy versioned `localStorage` session store (`chat-exportable:sessions:v1`), non-evicting quota checks, restore through JSON validation, raw-text retention without raw HTML.
 
 ### Styling and shell
 
@@ -97,3 +97,9 @@ The [working-copy and evidence guide](empiria.md) covers the new analysis projec
 ## Universality
 
 Raw capture → bounded Source IR → adapter selection and explicit role evidence → semantic analysis → normalized document → versioned edits → DOM and export. The structure and identity tables are documented in [the format and transaction guide](universality.md). See [the SDK](sdk.md) for headless use. Browser-local drafts, analysis, capture and portable representations have different retention policies.
+
+## Workstation storage and export
+
+- The browser and SDK share acquisition.ts for explicit platform records. Source evidence stays in a WeakMap outside the semantic document. The component graph joins identities to containment, citations, visible arrows and computation inputs. UI preview workers send only the chosen paragraph.
+- ui/importQueue.ts schedules validated local input. ui/organize.ts edits messages and manages selection. ui/output.ts applies scope before rendering. export/material.ts and export/cea.ts build portable output with export/zip.ts.
+- ui/database.ts resolves writes only after transaction completion. ui/library.ts maintains immutable content objects and per-record version pointers. ui/backup.ts imports complete sets under fresh IDs after verification. ui/recoveryDraft.ts stores opt-in drafts separately.

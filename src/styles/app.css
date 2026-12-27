@@ -1427,7 +1427,7 @@ dialog.dialog::backdrop {
 #import-queue button {flex-shrink:0}
 
 #export-menu, #more-menu {max-height:calc(100dvh - 78px);overflow-y:auto;overscroll-behavior:contain}
-#export-fidelity {display:block;font-size:.78rem;padding:5px 10px;color:var(--muted)}
+#export-fidelity {display:block;block-size:3.4rem;overflow:auto;line-height:1.4;overflow-wrap:anywhere;font-size:.78rem;padding:5px 10px;color:var(--muted)}
 #print-copy {display:none}
 @media print {
   body:has(#print-copy)>:not(#print-copy){display:none!important}
@@ -1437,3 +1437,17 @@ dialog.dialog::backdrop {
   .ce-article tr {break-inside:avoid}
   .ce-article :is(pre,code) {white-space:pre-wrap;overflow-wrap:anywhere;overflow:visible}
 }
+
+#work-text {display:block;box-sizing:border-box;width:100%;resize:vertical;font:14px/1.6 var(--font-mono);color:var(--ink);background:var(--paper);border:1px solid var(--line);padding:10px;border-radius:6px}
+.session-main {flex:1;max-width:100%}
+.session-main select {max-width:100%}
+.session-main details {font-size:.8rem;color:var(--muted)}
+#library-tools input[type=search] {min-width:min(250px,85%)}
+.work-options input[type=checkbox],.session-item input[type=checkbox]{accent-color:var(--accent)}
+
+#organize .work-options label, #export-settings .work-options label {display:inline-flex;align-items:center;gap:5px;max-width:100%}
+#organize .work-options label:has(textarea) {display:block}
+#organize .work-options p, #export-settings .work-options p {margin:9px 0}
+#work-text {margin-block:8px}
+#organize .work-options :is(input,select),#export-settings .work-options :is(input,select) {min-width:0}
+#margin {width:5rem}

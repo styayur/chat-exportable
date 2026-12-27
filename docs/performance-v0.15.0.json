@@ -1,0 +1,2874 @@
+{
+  "version": "0.15.0",
+  "provenance": "synthetic",
+  "capturedAt": null,
+  "baseline": {
+    "version": "0.10.1",
+    "sha256": "1232b4b358f613f1a9e35f929c8bcc7f34428a688adc4562a36728dfb38f3812"
+  },
+  "environment": {
+    "date": "2026-12-27T11:08:09.754Z",
+    "browser": "Chromium 161.0.8219.4",
+    "platform": "win32 x64",
+    "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+    "totalMemGB": 22.8,
+    "node": "v26.14.0"
+  },
+  "commands": [
+    "npm run build",
+    "npm run build:sdk",
+    "npm run bench:gate -- acceptance-tmp/baseline 0.10.1",
+    "npm run bench",
+    "npm run bench:browser",
+    "npm run bench:rich",
+    "npm run bench:interaction",
+    "npm run bench:editor",
+    "npm run bench:revision -- acceptance-tmp/baseline 0.10.1 0.15.0",
+    "$env:CE_SOAK_ROUNDS=1200; npm run bench:adaptive",
+    "npm run bench:workstation"
+  ],
+  "method": "Local Windows build. Alternating five-run Chromium medians of parse plus DOM render time per input, three trials per run. Not wall time to first paint. Separate revision measures input to preview. Workstation edit loop validates JSON every 100 edits, without database writes. All timings in ms unless explicitly labelled.",
+  "beforeFixes": {
+    "firstRenderGate": {
+      "rows": [
+        {
+          "target": "10 KB",
+          "inputBytes": 14322,
+          "before": 8.8,
+          "after": 8.899999999999999,
+          "percent": 1.136363636363602
+        },
+        {
+          "target": "100 KB",
+          "inputBytes": 104889,
+          "before": 34.9,
+          "after": 69.7,
+          "percent": 99.71346704871063
+        },
+        {
+          "target": "1 MB",
+          "inputBytes": 1048876,
+          "before": 328.8,
+          "after": 1226.8,
+          "percent": 273.1143552311435
+        }
+      ],
+      "results": [
+        [
+          {
+            "version": "0.10.1",
+            "env": {
+              "date": "2026-12-27T11:01:34.376Z",
+              "browser": "Chromium 161.0.8219.4",
+              "platform": "win32 x64",
+              "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+              "totalMemGB": 22.8,
+              "node": "v26.14.0"
+            },
+            "rows": [
+              {
+                "target": "10 KB",
+                "inputBytes": 14322,
+                "parseMs": 6,
+                "renderMs": 2.7,
+                "totalMs": 8.7,
+                "codeHighlighted": 3,
+                "codePlain": 0,
+                "mathRendered": 6,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "100 KB",
+                "inputBytes": 104889,
+                "parseMs": 27.2,
+                "renderMs": 7.2,
+                "totalMs": 34.4,
+                "codeHighlighted": 22,
+                "codePlain": 0,
+                "mathRendered": 44,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "1 MB",
+                "inputBytes": 1048876,
+                "parseMs": 274.8,
+                "renderMs": 57.3,
+                "totalMs": 332.1,
+                "codeHighlighted": 220,
+                "codePlain": 0,
+                "mathRendered": 400,
+                "heapDeltaMB": 0
+              }
+            ]
+          },
+          {
+            "version": "0.10.1",
+            "env": {
+              "date": "2026-12-27T11:01:51.616Z",
+              "browser": "Chromium 161.0.8219.4",
+              "platform": "win32 x64",
+              "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+              "totalMemGB": 22.8,
+              "node": "v26.14.0"
+            },
+            "rows": [
+              {
+                "target": "10 KB",
+                "inputBytes": 14322,
+                "parseMs": 5.6,
+                "renderMs": 3.2,
+                "totalMs": 8.8,
+                "codeHighlighted": 3,
+                "codePlain": 0,
+                "mathRendered": 6,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "100 KB",
+                "inputBytes": 104889,
+                "parseMs": 25.1,
+                "renderMs": 9.8,
+                "totalMs": 34.900000000000006,
+                "codeHighlighted": 22,
+                "codePlain": 0,
+                "mathRendered": 44,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "1 MB",
+                "inputBytes": 1048876,
+                "parseMs": 251.9,
+                "renderMs": 83.3,
+                "totalMs": 335.2,
+                "codeHighlighted": 220,
+                "codePlain": 0,
+                "mathRendered": 400,
+                "heapDeltaMB": 0
+              }
+            ]
+          },
+          {
+            "version": "0.10.1",
+            "env": {
+              "date": "2026-12-27T11:01:56.174Z",
+              "browser": "Chromium 161.0.8219.4",
+              "platform": "win32 x64",
+              "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+              "totalMemGB": 22.8,
+              "node": "v26.14.0"
+            },
+            "rows": [
+              {
+                "target": "10 KB",
+                "inputBytes": 14322,
+                "parseMs": 6.8,
+                "renderMs": 3.4,
+                "totalMs": 10.2,
+                "codeHighlighted": 3,
+                "codePlain": 0,
+                "mathRendered": 6,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "100 KB",
+                "inputBytes": 104889,
+                "parseMs": 25.5,
+                "renderMs": 9.4,
+                "totalMs": 34.9,
+                "codeHighlighted": 22,
+                "codePlain": 0,
+                "mathRendered": 44,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "1 MB",
+                "inputBytes": 1048876,
+                "parseMs": 266.2,
+                "renderMs": 52.1,
+                "totalMs": 318.3,
+                "codeHighlighted": 220,
+                "codePlain": 0,
+                "mathRendered": 400,
+                "heapDeltaMB": 0
+              }
+            ]
+          },
+          {
+            "version": "0.10.1",
+            "env": {
+              "date": "2026-12-27T11:02:12.512Z",
+              "browser": "Chromium 161.0.8219.4",
+              "platform": "win32 x64",
+              "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+              "totalMemGB": 22.8,
+              "node": "v26.14.0"
+            },
+            "rows": [
+              {
+                "target": "10 KB",
+                "inputBytes": 14322,
+                "parseMs": 5.2,
+                "renderMs": 3,
+                "totalMs": 8.2,
+                "codeHighlighted": 3,
+                "codePlain": 0,
+                "mathRendered": 6,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "100 KB",
+                "inputBytes": 104889,
+                "parseMs": 26.2,
+                "renderMs": 9.8,
+                "totalMs": 36,
+                "codeHighlighted": 22,
+                "codePlain": 0,
+                "mathRendered": 44,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "1 MB",
+                "inputBytes": 1048876,
+                "parseMs": 233.2,
+                "renderMs": 91.2,
+                "totalMs": 324.4,
+                "codeHighlighted": 220,
+                "codePlain": 0,
+                "mathRendered": 400,
+                "heapDeltaMB": 0
+              }
+            ]
+          },
+          {
+            "version": "0.10.1",
+            "env": {
+              "date": "2026-12-27T11:02:16.926Z",
+              "browser": "Chromium 161.0.8219.4",
+              "platform": "win32 x64",
+              "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+              "totalMemGB": 22.8,
+              "node": "v26.14.0"
+            },
+            "rows": [
+              {
+                "target": "10 KB",
+                "inputBytes": 14322,
+                "parseMs": 5.4,
+                "renderMs": 3.6,
+                "totalMs": 9,
+                "codeHighlighted": 3,
+                "codePlain": 0,
+                "mathRendered": 6,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "100 KB",
+                "inputBytes": 104889,
+                "parseMs": 24,
+                "renderMs": 8.7,
+                "totalMs": 32.7,
+                "codeHighlighted": 22,
+                "codePlain": 0,
+                "mathRendered": 44,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "1 MB",
+                "inputBytes": 1048876,
+                "parseMs": 242.5,
+                "renderMs": 86.3,
+                "totalMs": 328.8,
+                "codeHighlighted": 220,
+                "codePlain": 0,
+                "mathRendered": 400,
+                "heapDeltaMB": 0
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "version": "0.15.0",
+            "env": {
+              "date": "2026-12-27T11:01:40.652Z",
+              "browser": "Chromium 161.0.8219.4",
+              "platform": "win32 x64",
+              "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+              "totalMemGB": 22.8,
+              "node": "v26.14.0"
+            },
+            "rows": [
+              {
+                "target": "10 KB",
+                "inputBytes": 14322,
+                "parseMs": 7.8,
+                "renderMs": 3.2,
+                "totalMs": 11,
+                "codeHighlighted": 3,
+                "codePlain": 0,
+                "mathRendered": 6,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "100 KB",
+                "inputBytes": 104889,
+                "parseMs": 25,
+                "renderMs": 51,
+                "totalMs": 76,
+                "codeHighlighted": 22,
+                "codePlain": 0,
+                "mathRendered": 44,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "1 MB",
+                "inputBytes": 1048876,
+                "parseMs": 253.1,
+                "renderMs": 1067,
+                "totalMs": 1320.1,
+                "codeHighlighted": 220,
+                "codePlain": 0,
+                "mathRendered": 400,
+                "heapDeltaMB": 0
+              }
+            ]
+          },
+          {
+            "version": "0.15.0",
+            "env": {
+              "date": "2026-12-27T11:01:46.730Z",
+              "browser": "Chromium 161.0.8219.4",
+              "platform": "win32 x64",
+              "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+              "totalMemGB": 22.8,
+              "node": "v26.14.0"
+            },
+            "rows": [
+              {
+                "target": "10 KB",
+                "inputBytes": 14322,
+                "parseMs": 5.3,
+                "renderMs": 2.6,
+                "totalMs": 7.9,
+                "codeHighlighted": 3,
+                "codePlain": 0,
+                "mathRendered": 6,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "100 KB",
+                "inputBytes": 104889,
+                "parseMs": 27.4,
+                "renderMs": 8.2,
+                "totalMs": 35.599999999999994,
+                "codeHighlighted": 22,
+                "codePlain": 0,
+                "mathRendered": 44,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "1 MB",
+                "inputBytes": 1048876,
+                "parseMs": 246.8,
+                "renderMs": 980,
+                "totalMs": 1226.8,
+                "codeHighlighted": 220,
+                "codePlain": 0,
+                "mathRendered": 400,
+                "heapDeltaMB": 0
+              }
+            ]
+          },
+          {
+            "version": "0.15.0",
+            "env": {
+              "date": "2026-12-27T11:02:02.107Z",
+              "browser": "Chromium 161.0.8219.4",
+              "platform": "win32 x64",
+              "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+              "totalMemGB": 22.8,
+              "node": "v26.14.0"
+            },
+            "rows": [
+              {
+                "target": "10 KB",
+                "inputBytes": 14322,
+                "parseMs": 5.6,
+                "renderMs": 2.8,
+                "totalMs": 8.399999999999999,
+                "codeHighlighted": 3,
+                "codePlain": 0,
+                "mathRendered": 6,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "100 KB",
+                "inputBytes": 104889,
+                "parseMs": 22.7,
+                "renderMs": 42.4,
+                "totalMs": 65.1,
+                "codeHighlighted": 22,
+                "codePlain": 0,
+                "mathRendered": 44,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "1 MB",
+                "inputBytes": 1048876,
+                "parseMs": 243.7,
+                "renderMs": 929.3,
+                "totalMs": 1173,
+                "codeHighlighted": 220,
+                "codePlain": 0,
+                "mathRendered": 400,
+                "heapDeltaMB": 0
+              }
+            ]
+          },
+          {
+            "version": "0.15.0",
+            "env": {
+              "date": "2026-12-27T11:02:08.121Z",
+              "browser": "Chromium 161.0.8219.4",
+              "platform": "win32 x64",
+              "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+              "totalMemGB": 22.8,
+              "node": "v26.14.0"
+            },
+            "rows": [
+              {
+                "target": "10 KB",
+                "inputBytes": 14322,
+                "parseMs": 5.6,
+                "renderMs": 3.3,
+                "totalMs": 8.899999999999999,
+                "codeHighlighted": 3,
+                "codePlain": 0,
+                "mathRendered": 6,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "100 KB",
+                "inputBytes": 104889,
+                "parseMs": 27.2,
+                "renderMs": 42.5,
+                "totalMs": 69.7,
+                "codeHighlighted": 22,
+                "codePlain": 0,
+                "mathRendered": 44,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "1 MB",
+                "inputBytes": 1048876,
+                "parseMs": 253.7,
+                "renderMs": 1001.8,
+                "totalMs": 1255.5,
+                "codeHighlighted": 220,
+                "codePlain": 0,
+                "mathRendered": 400,
+                "heapDeltaMB": 0
+              }
+            ]
+          },
+          {
+            "version": "0.15.0",
+            "env": {
+              "date": "2026-12-27T11:02:22.818Z",
+              "browser": "Chromium 161.0.8219.4",
+              "platform": "win32 x64",
+              "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+              "totalMemGB": 22.8,
+              "node": "v26.14.0"
+            },
+            "rows": [
+              {
+                "target": "10 KB",
+                "inputBytes": 14322,
+                "parseMs": 6,
+                "renderMs": 3.3,
+                "totalMs": 9.3,
+                "codeHighlighted": 3,
+                "codePlain": 0,
+                "mathRendered": 6,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "100 KB",
+                "inputBytes": 104889,
+                "parseMs": 31,
+                "renderMs": 45.8,
+                "totalMs": 76.8,
+                "codeHighlighted": 22,
+                "codePlain": 0,
+                "mathRendered": 44,
+                "heapDeltaMB": 0
+              },
+              {
+                "target": "1 MB",
+                "inputBytes": 1048876,
+                "parseMs": 238,
+                "renderMs": 869.1,
+                "totalMs": 1107.1,
+                "codeHighlighted": 220,
+                "codePlain": 0,
+                "mathRendered": 400,
+                "heapDeltaMB": 0
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    "firstCorrection": [
+      {
+        "target": "10 KB",
+        "inputBytes": 14322,
+        "before": 9,
+        "after": 8.7,
+        "percent": -3.3333333333333437
+      },
+      {
+        "target": "100 KB",
+        "inputBytes": 104889,
+        "before": 34.3,
+        "after": 35,
+        "percent": 2.0408163265306145
+      },
+      {
+        "target": "1 MB",
+        "inputBytes": 1048876,
+        "before": 330,
+        "after": 334,
+        "percent": 1.21212121212122
+      }
+    ],
+    "editor": "bench:editor failed the one mutation per edit assertion during progressive preview. Restored atomic preview updates, reran the full series.",
+    "revisionBeforeAtomicPreview": [
+      {
+        "id": "paged",
+        "before": 49.299999952316284,
+        "after": 46,
+        "percent": -6.6937118772983695
+      },
+      {
+        "id": "full",
+        "before": 505.39999997615814,
+        "after": 524.4000000357628,
+        "percent": 3.759398508211498
+      },
+      {
+        "id": "metrics",
+        "before": 105.10000002384186,
+        "after": 118.59999996423721,
+        "percent": 12.844909550269158
+      },
+      {
+        "id": "mixed",
+        "before": 117.10000002384186,
+        "after": 114,
+        "percent": -2.647310011281545
+      }
+    ]
+  },
+  "bench": {
+    "env": {
+      "node": "v26.14.0",
+      "platform": "win32 x64",
+      "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+      "totalMemGB": 22.8,
+      "date": "2026-12-27T11:08:04.649Z"
+    },
+    "rows": [
+      {
+        "format": "markdown",
+        "target": "10 KB",
+        "inputBytes": 14320,
+        "inputChars": 6568,
+        "parseMs": 15.45,
+        "renderMs": 35.43,
+        "totalMs": 50.879999999999995,
+        "messages": 1,
+        "blocks": 76,
+        "codeBlocks": 3,
+        "mathCount": 6,
+        "tableCount": 3,
+        "heapDeltaMB": 2.0092926025390625,
+        "renderCounts": {
+          "code": 3,
+          "math": 6
+        }
+      },
+      {
+        "format": "html",
+        "target": "10 KB",
+        "inputBytes": 18843,
+        "inputChars": 9125,
+        "parseMs": 20.66,
+        "renderMs": 13.85,
+        "totalMs": 34.51,
+        "messages": 4,
+        "blocks": 36,
+        "codeBlocks": 2,
+        "mathCount": 4,
+        "tableCount": 2,
+        "heapDeltaMB": 1.2254409790039062,
+        "renderCounts": {
+          "code": 2,
+          "math": 4
+        }
+      },
+      {
+        "format": "markdown",
+        "target": "100 KB",
+        "inputBytes": 104887,
+        "inputChars": 48115,
+        "parseMs": 52.17,
+        "renderMs": 94.9,
+        "totalMs": 147.07,
+        "messages": 1,
+        "blocks": 551,
+        "codeBlocks": 22,
+        "mathCount": 44,
+        "tableCount": 22,
+        "heapDeltaMB": 7.057395935058594,
+        "renderCounts": {
+          "code": 22,
+          "math": 44
+        }
+      },
+      {
+        "format": "html",
+        "target": "100 KB",
+        "inputBytes": 103511,
+        "inputChars": 50062,
+        "parseMs": 50.53,
+        "renderMs": 31.22,
+        "totalMs": 81.75,
+        "messages": 22,
+        "blocks": 198,
+        "codeBlocks": 11,
+        "mathCount": 22,
+        "tableCount": 11,
+        "heapDeltaMB": 2.4707794189453125,
+        "renderCounts": {
+          "code": 11,
+          "math": 22
+        }
+      },
+      {
+        "format": "markdown",
+        "target": "1 MB",
+        "inputBytes": 1048874,
+        "inputChars": 481262,
+        "parseMs": 669.52,
+        "renderMs": 1002.4,
+        "totalMs": 1671.92,
+        "messages": 1,
+        "blocks": 5501,
+        "codeBlocks": 220,
+        "mathCount": 440,
+        "tableCount": 220,
+        "heapDeltaMB": 0.7238616943359375,
+        "renderCounts": {
+          "code": 220,
+          "math": 400
+        }
+      },
+      {
+        "format": "html",
+        "target": "1 MB",
+        "inputBytes": 1054313,
+        "inputChars": 510105,
+        "parseMs": 737.17,
+        "renderMs": 502.01,
+        "totalMs": 1239.1799999999998,
+        "messages": 224,
+        "blocks": 2016,
+        "codeBlocks": 112,
+        "mathCount": 224,
+        "tableCount": 112,
+        "heapDeltaMB": 0,
+        "renderCounts": {
+          "code": 112,
+          "math": 224
+        }
+      }
+    ]
+  },
+  "browser": {
+    "version": "0.15.0",
+    "env": {
+      "date": "2026-12-27T11:08:09.754Z",
+      "browser": "Chromium 161.0.8219.4",
+      "platform": "win32 x64",
+      "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+      "totalMemGB": 22.8,
+      "node": "v26.14.0"
+    },
+    "rows": [
+      {
+        "target": "10 KB",
+        "inputBytes": 14322,
+        "parseMs": 6.7,
+        "renderMs": 3,
+        "totalMs": 9.7,
+        "codeHighlighted": 3,
+        "codePlain": 0,
+        "mathRendered": 6,
+        "heapDeltaMB": 0
+      },
+      {
+        "target": "100 KB",
+        "inputBytes": 104889,
+        "parseMs": 27.8,
+        "renderMs": 10.3,
+        "totalMs": 38.1,
+        "codeHighlighted": 22,
+        "codePlain": 0,
+        "mathRendered": 44,
+        "heapDeltaMB": 0
+      },
+      {
+        "target": "1 MB",
+        "inputBytes": 1048876,
+        "parseMs": 265.4,
+        "renderMs": 62.6,
+        "totalMs": 328,
+        "codeHighlighted": 220,
+        "codePlain": 0,
+        "mathRendered": 400,
+        "heapDeltaMB": 0
+      }
+    ]
+  },
+  "rich": {
+    "browser": "161.0.8219.4",
+    "platform": "win32",
+    "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+    "node": "v26.14.0",
+    "version": "0.15.0",
+    "interactiveMs": 90.40000003576279,
+    "readyMs": 194.20000004768372,
+    "spatial": {
+      "hasConversation": true,
+      "format": "html-generic",
+      "adapter": "generic-html",
+      "renderMs": 6.1,
+      "parseMs": 69,
+      "codeBlocksHighlighted": 0,
+      "codeBlocksPlain": 0,
+      "mermaidRendered": 0,
+      "mermaidFailed": 0,
+      "mathRendered": 0,
+      "heap": 12730877,
+      "exportMs": 190.62869999999998,
+      "inputBytes": 67928,
+      "exportBytes": 275763
+    },
+    "quizzes": {
+      "hasConversation": true,
+      "format": "html-generic",
+      "adapter": "generic-html",
+      "renderMs": 4.4,
+      "parseMs": 9.4,
+      "codeBlocksHighlighted": 0,
+      "codeBlocksPlain": 0,
+      "mermaidRendered": 0,
+      "mermaidFailed": 0,
+      "mathRendered": 0,
+      "heap": 12736130,
+      "samples": [
+        0.5999999642372131,
+        0.20000004768371582,
+        0,
+        0.09999996423721313,
+        0,
+        0.10000002384185791,
+        0,
+        0.09999996423721313,
+        0,
+        0.10000002384185791,
+        0.10000002384185791,
+        0,
+        0,
+        0.19999998807907104,
+        0.09999996423721313,
+        0.10000002384185791,
+        0,
+        0.10000002384185791,
+        0.09999996423721313,
+        0,
+        0,
+        0.10000002384185791,
+        0.09999996423721313,
+        0,
+        0,
+        0.10000002384185791,
+        0,
+        0.10000002384185791,
+        0.09999996423721313,
+        0,
+        0.10000002384185791,
+        0,
+        0.09999996423721313,
+        0,
+        0,
+        0.10000002384185791,
+        0,
+        0.10000002384185791,
+        0,
+        0.09999996423721313,
+        0,
+        0.10000002384185791,
+        0,
+        0,
+        0.09999996423721313,
+        0,
+        0,
+        0.10000002384185791,
+        0.10000002384185791,
+        0,
+        0,
+        0.09999996423721313,
+        0.10000002384185791,
+        0,
+        0,
+        0.09999996423721313,
+        0,
+        0.10000002384185791,
+        0,
+        0
+      ],
+      "exportMs": 95.44029999999998,
+      "inputBytes": 5280,
+      "exportBytes": 42580
+    },
+    "charts": {
+      "hasConversation": true,
+      "format": "html-generic",
+      "adapter": "generic-html",
+      "renderMs": 11.2,
+      "parseMs": 44.7,
+      "codeBlocksHighlighted": 0,
+      "codeBlocksPlain": 0,
+      "mermaidRendered": 0,
+      "mermaidFailed": 0,
+      "mathRendered": 0,
+      "heap": 18770400,
+      "exportMs": 119.42829999999981,
+      "inputBytes": 30875,
+      "exportBytes": 299055
+    },
+    "css": {
+      "hasConversation": true,
+      "format": "markdown",
+      "adapter": "markdown",
+      "renderMs": 3.1,
+      "parseMs": 7.2,
+      "codeBlocksHighlighted": 0,
+      "codeBlocksPlain": 0,
+      "mermaidRendered": 0,
+      "mermaidFailed": 0,
+      "mathRendered": 0,
+      "heap": 18943972,
+      "exportMs": 102.54300000000012,
+      "inputBytes": 175054,
+      "exportBytes": 34850
+    },
+    "math": {
+      "hasConversation": true,
+      "format": "markdown",
+      "adapter": "markdown",
+      "renderMs": 105.9,
+      "parseMs": 4.3,
+      "codeBlocksHighlighted": 0,
+      "codeBlocksPlain": 0,
+      "mermaidRendered": 0,
+      "mermaidFailed": 0,
+      "mathRendered": 80,
+      "heap": 11512182,
+      "exportMs": 264.4851000000001,
+      "inputBytes": 3028,
+      "exportBytes": 653468
+    },
+    "table": {
+      "hasConversation": true,
+      "format": "html-generic",
+      "adapter": "generic-html",
+      "renderMs": 11.4,
+      "parseMs": 97.2,
+      "codeBlocksHighlighted": 0,
+      "codeBlocksPlain": 0,
+      "mermaidRendered": 0,
+      "mermaidFailed": 0,
+      "mathRendered": 0,
+      "heap": 14252864,
+      "exportMs": 123.64750000000004,
+      "inputBytes": 74602,
+      "exportBytes": 199536
+    },
+    "sampledHeapMax": 18943972
+  },
+  "interaction": {
+    "version": "0.15.0",
+    "startup": 108.39999997615814,
+    "hasConversation": true,
+    "format": "markdown",
+    "adapter": "markdown",
+    "renderMs": 34.1,
+    "parseMs": 36,
+    "codeBlocksHighlighted": 0,
+    "codeBlocksPlain": 0,
+    "mermaidRendered": 0,
+    "mermaidFailed": 0,
+    "mathRendered": 144,
+    "heap": 11651098,
+    "visibleMs": 266.10000002384186,
+    "widgets": 16,
+    "updateMedianMs": 0.800000011920929,
+    "updateP95Ms": 1.300000011920929,
+    "html": {
+      "bytes": 774604,
+      "offlineMs": 335.5999999642372,
+      "inputs": 0
+    },
+    "interactive": {
+      "bytes": 828906,
+      "offlineMs": 350.69999998807907,
+      "inputs": 16
+    },
+    "browser": "161.0.8219.4",
+    "node": "v26.14.0",
+    "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+    "platform": "win32"
+  },
+  "editor": {
+    "browser": "161.0.8219.4",
+    "node": "v26.14.0",
+    "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+    "memory": 24445165568,
+    "platform": "win32",
+    "base": "http://127.0.0.1:4392/chat-exportable/",
+    "rows": [
+      {
+        "id": "desktop",
+        "width": 1380,
+        "bytes": 628,
+        "startup": 87.30000001192093,
+        "initial": {
+          "hasConversation": true,
+          "format": "markdown",
+          "adapter": "markdown",
+          "renderMs": 20.7,
+          "parseMs": 13.3,
+          "codeBlocksHighlighted": 0,
+          "codeBlocksPlain": 1,
+          "mermaidRendered": 0,
+          "mermaidFailed": 0,
+          "mathRendered": 1
+        },
+        "updates": [
+          {
+            "events": 0.5999999642372131,
+            "settled": 33.59999996423721,
+            "paint": 44.39999997615814,
+            "count": 1,
+            "path": "full",
+            "compute": 3.900000035762787,
+            "render": 0.8
+          },
+          {
+            "events": 0.6000000238418579,
+            "settled": 33.80000001192093,
+            "paint": 50.19999998807907,
+            "count": 1,
+            "path": "full",
+            "compute": 3.399999976158142,
+            "render": 1
+          },
+          {
+            "events": 0.40000003576278687,
+            "settled": 33.90000003576279,
+            "paint": 51,
+            "count": 1,
+            "path": "full",
+            "compute": 3,
+            "render": 1.3
+          }
+        ],
+        "overflow": 0,
+        "version": "0.15.0",
+        "headings": 8,
+        "heap": 12068272,
+        "external": [],
+        "errors": []
+      },
+      {
+        "id": "plain-7",
+        "width": 1300,
+        "bytes": 11310,
+        "startup": 79.69999998807907,
+        "initial": {
+          "hasConversation": true,
+          "format": "markdown",
+          "adapter": "markdown",
+          "renderMs": 0.7,
+          "parseMs": 14,
+          "codeBlocksHighlighted": 0,
+          "codeBlocksPlain": 0,
+          "mermaidRendered": 0,
+          "mermaidFailed": 0,
+          "mathRendered": 0
+        },
+        "updates": [
+          {
+            "events": 0.6000000238418579,
+            "settled": 31.5,
+            "paint": 47.30000001192093,
+            "count": 1,
+            "path": "local",
+            "compute": 3,
+            "render": 0.10000002384185791
+          },
+          {
+            "events": 0.800000011920929,
+            "settled": 33.10000002384186,
+            "paint": 49.39999997615814,
+            "count": 1,
+            "path": "local",
+            "compute": 1.899999976158142,
+            "render": 0.09999996423721313
+          },
+          {
+            "events": 1.100000023841858,
+            "settled": 33.80000001192093,
+            "paint": 49.5,
+            "count": 1,
+            "path": "local",
+            "compute": 0.7999999523162842,
+            "render": 0.19999998807907104
+          }
+        ],
+        "overflow": 0,
+        "version": "0.15.0",
+        "headings": 10,
+        "heap": 9758966,
+        "external": [],
+        "errors": []
+      },
+      {
+        "id": "plain-64",
+        "width": 1300,
+        "bytes": 103476,
+        "startup": 72.5,
+        "initial": {
+          "hasConversation": true,
+          "format": "markdown",
+          "adapter": "markdown",
+          "renderMs": 1.6,
+          "parseMs": 43.6,
+          "codeBlocksHighlighted": 0,
+          "codeBlocksPlain": 0,
+          "mermaidRendered": 0,
+          "mermaidFailed": 0,
+          "mathRendered": 0
+        },
+        "updates": [
+          {
+            "events": 1,
+            "settled": 38,
+            "paint": 53.5,
+            "count": 1,
+            "path": "local",
+            "compute": 6,
+            "render": 0.10000002384185791
+          },
+          {
+            "events": 1,
+            "settled": 33.80000001192093,
+            "paint": 50.39999997615814,
+            "count": 1,
+            "path": "local",
+            "compute": 1.699999988079071,
+            "render": 0.19999998807907104
+          },
+          {
+            "events": 0.800000011920929,
+            "settled": 34.200000047683716,
+            "paint": 49.80000001192093,
+            "count": 1,
+            "path": "local",
+            "compute": 1.5999999642372131,
+            "render": 0.19999998807907104
+          }
+        ],
+        "overflow": 0,
+        "version": "0.15.0",
+        "headings": 67,
+        "heap": 14018248,
+        "external": [],
+        "errors": []
+      },
+      {
+        "id": "mobile",
+        "width": 390,
+        "bytes": 628,
+        "startup": 81.10000002384186,
+        "initial": {
+          "hasConversation": true,
+          "format": "markdown",
+          "adapter": "markdown",
+          "renderMs": 14.3,
+          "parseMs": 12.7,
+          "codeBlocksHighlighted": 0,
+          "codeBlocksPlain": 1,
+          "mermaidRendered": 0,
+          "mermaidFailed": 0,
+          "mathRendered": 1
+        },
+        "updates": [
+          {
+            "events": 0.5999999642372131,
+            "settled": 40,
+            "paint": 55.799999952316284,
+            "count": 1,
+            "path": "full",
+            "compute": 4.699999988079071,
+            "render": 0.6
+          },
+          {
+            "events": 0.8999999761581421,
+            "settled": 33.89999997615814,
+            "paint": 49.60000002384186,
+            "count": 1,
+            "path": "full",
+            "compute": 2.599999964237213,
+            "render": 0.7
+          },
+          {
+            "events": 0.6000000238418579,
+            "settled": 34.40000003576279,
+            "paint": 50.30000001192093,
+            "count": 1,
+            "path": "full",
+            "compute": 3,
+            "render": 1.7
+          }
+        ],
+        "overflow": 0,
+        "version": "0.15.0",
+        "headings": 8,
+        "heap": 12206856,
+        "external": [],
+        "errors": []
+      },
+      {
+        "id": "compact",
+        "width": 320,
+        "bytes": 628,
+        "startup": 90.5,
+        "initial": {
+          "hasConversation": true,
+          "format": "markdown",
+          "adapter": "markdown",
+          "renderMs": 16.1,
+          "parseMs": 12.5,
+          "codeBlocksHighlighted": 0,
+          "codeBlocksPlain": 1,
+          "mermaidRendered": 0,
+          "mermaidFailed": 0,
+          "mathRendered": 1
+        },
+        "updates": [
+          {
+            "events": 0.5,
+            "settled": 39.89999997615814,
+            "paint": 57.59999996423721,
+            "count": 1,
+            "path": "full",
+            "compute": 5.600000023841858,
+            "render": 1.5
+          },
+          {
+            "events": 0.9000000357627869,
+            "settled": 31.900000035762787,
+            "paint": 49.5,
+            "count": 1,
+            "path": "full",
+            "compute": 4.100000023841858,
+            "render": 0.7
+          },
+          {
+            "events": 0.6000000238418579,
+            "settled": 33.60000002384186,
+            "paint": 49.10000002384186,
+            "count": 1,
+            "path": "full",
+            "compute": 5.300000011920929,
+            "render": 0.9
+          }
+        ],
+        "overflow": 0,
+        "version": "0.15.0",
+        "headings": 8,
+        "heap": 12206693,
+        "external": [],
+        "errors": []
+      },
+      {
+        "id": "metrics",
+        "width": 1300,
+        "bytes": 20028,
+        "startup": 86.80000001192093,
+        "initial": {
+          "hasConversation": true,
+          "format": "markdown",
+          "adapter": "markdown",
+          "renderMs": 14.5,
+          "parseMs": 65.9,
+          "codeBlocksHighlighted": 0,
+          "codeBlocksPlain": 0,
+          "mermaidRendered": 0,
+          "mermaidFailed": 0,
+          "mathRendered": 0
+        },
+        "updates": [
+          {
+            "events": 1,
+            "settled": 100.60000002384186,
+            "paint": 101.89999997615814,
+            "count": 1,
+            "path": "full",
+            "compute": 54.200000047683716,
+            "render": 4.2
+          },
+          {
+            "events": 0.699999988079071,
+            "settled": 102.39999997615814,
+            "paint": 104.10000002384186,
+            "count": 1,
+            "path": "full",
+            "compute": 62.10000002384186,
+            "render": 3.6
+          },
+          {
+            "events": 0.699999988079071,
+            "settled": 90.29999995231628,
+            "paint": 91.59999996423721,
+            "count": 1,
+            "path": "full",
+            "compute": 46.5,
+            "render": 4.6
+          }
+        ],
+        "overflow": 0,
+        "version": "0.15.0",
+        "headings": 253,
+        "heap": 11423605,
+        "external": [],
+        "errors": []
+      },
+      {
+        "id": "large",
+        "width": 1300,
+        "bytes": 1051588,
+        "startup": 85.90000003576279,
+        "initial": {
+          "hasConversation": true,
+          "format": "markdown",
+          "adapter": "markdown",
+          "renderMs": 11.6,
+          "parseMs": 272.6,
+          "codeBlocksHighlighted": 0,
+          "codeBlocksPlain": 0,
+          "mermaidRendered": 0,
+          "mermaidFailed": 0,
+          "mathRendered": 0
+        },
+        "updates": [
+          {
+            "events": 1.0999999642372131,
+            "settled": 58.19999998807907,
+            "paint": 59.299999952316284,
+            "count": 1,
+            "path": "local",
+            "compute": 16.30000001192093,
+            "render": 1.300000011920929
+          },
+          {
+            "events": 0.7000000476837158,
+            "settled": 49.10000002384186,
+            "paint": 56.5,
+            "count": 1,
+            "path": "local",
+            "compute": 8.400000035762787,
+            "render": 1.199999988079071
+          },
+          {
+            "events": 0.800000011920929,
+            "settled": 47.39999997615814,
+            "paint": 50.30000001192093,
+            "count": 1,
+            "path": "local",
+            "compute": 6.600000023841858,
+            "render": 1.199999988079071
+          }
+        ],
+        "overflow": 0,
+        "version": "0.15.0",
+        "headings": 653,
+        "heap": 24671045,
+        "external": [],
+        "errors": []
+      }
+    ]
+  },
+  "revision": {
+    "summary": [
+      {
+        "id": "paged",
+        "before": 47,
+        "after": 46.299999952316284,
+        "percent": -1.4893618035823786
+      },
+      {
+        "id": "full",
+        "before": 512.1999999880791,
+        "after": 509.80000001192093,
+        "percent": -0.46856696138500853
+      },
+      {
+        "id": "metrics",
+        "before": 98.30000001192093,
+        "after": 98.79999995231628,
+        "percent": 0.508646938285584
+      },
+      {
+        "id": "mixed",
+        "before": 116.5,
+        "after": 116.90000003576279,
+        "percent": 0.34334767018264767
+      }
+    ],
+    "rows": [
+      {
+        "i": 0,
+        "version": "0.10.1",
+        "id": "paged",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 56.90000003576279,
+            "path": "local",
+            "heap": 18104236
+          },
+          {
+            "ms": 45.89999997615814,
+            "path": "local",
+            "heap": 24694110
+          },
+          {
+            "ms": 47,
+            "path": "local",
+            "heap": 30445710
+          }
+        ]
+      },
+      {
+        "i": 0,
+        "version": "0.10.1",
+        "id": "full",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 384.89999997615814,
+            "path": "local",
+            "heap": 19200243
+          },
+          {
+            "ms": 519.9000000357628,
+            "path": "local",
+            "heap": 25799051
+          },
+          {
+            "ms": 654.1000000238419,
+            "path": "local",
+            "heap": 31473549
+          }
+        ]
+      },
+      {
+        "i": 0,
+        "version": "0.10.1",
+        "id": "metrics",
+        "bytes": 20028,
+        "samples": [
+          {
+            "ms": 101.40000003576279,
+            "path": "full",
+            "heap": 36160790
+          },
+          {
+            "ms": 97.19999998807907,
+            "path": "full",
+            "heap": 36978523
+          },
+          {
+            "ms": 93.09999996423721,
+            "path": "full",
+            "heap": 26661860
+          }
+        ]
+      },
+      {
+        "i": 0,
+        "version": "0.10.1",
+        "id": "mixed",
+        "bytes": 7728,
+        "samples": [
+          {
+            "ms": 84.40000003576279,
+            "path": "local",
+            "heap": 18484797
+          },
+          {
+            "ms": 119.5,
+            "path": "local",
+            "heap": 20980016
+          },
+          {
+            "ms": 154.10000002384186,
+            "path": "local",
+            "heap": 23465400
+          }
+        ]
+      },
+      {
+        "i": 0,
+        "version": "0.15.0",
+        "id": "paged",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 56.59999996423721,
+            "path": "local",
+            "heap": 18251413
+          },
+          {
+            "ms": 45.69999998807907,
+            "path": "local",
+            "heap": 24810159
+          },
+          {
+            "ms": 44.60000002384186,
+            "path": "local",
+            "heap": 30555845
+          }
+        ]
+      },
+      {
+        "i": 0,
+        "version": "0.15.0",
+        "id": "full",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 382,
+            "path": "local",
+            "heap": 19351812
+          },
+          {
+            "ms": 509.80000001192093,
+            "path": "local",
+            "heap": 25883447
+          },
+          {
+            "ms": 658.3999999761581,
+            "path": "local",
+            "heap": 31647857
+          }
+        ]
+      },
+      {
+        "i": 0,
+        "version": "0.15.0",
+        "id": "metrics",
+        "bytes": 20028,
+        "samples": [
+          {
+            "ms": 96.69999998807907,
+            "path": "full",
+            "heap": 36390877
+          },
+          {
+            "ms": 94.29999995231628,
+            "path": "full",
+            "heap": 37167531
+          },
+          {
+            "ms": 95,
+            "path": "full",
+            "heap": 26948223
+          }
+        ]
+      },
+      {
+        "i": 0,
+        "version": "0.15.0",
+        "id": "mixed",
+        "bytes": 7728,
+        "samples": [
+          {
+            "ms": 86.10000002384186,
+            "path": "local",
+            "heap": 21669679
+          },
+          {
+            "ms": 114.40000003576279,
+            "path": "local",
+            "heap": 17420004
+          },
+          {
+            "ms": 153.70000004768372,
+            "path": "local",
+            "heap": 19834220
+          }
+        ]
+      },
+      {
+        "i": 1,
+        "version": "0.15.0",
+        "id": "paged",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 59.80000001192093,
+            "path": "local",
+            "heap": 18216702
+          },
+          {
+            "ms": 50.89999997615814,
+            "path": "local",
+            "heap": 24806641
+          },
+          {
+            "ms": 46.80000001192093,
+            "path": "local",
+            "heap": 30558219
+          }
+        ]
+      },
+      {
+        "i": 1,
+        "version": "0.15.0",
+        "id": "full",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 391.89999997615814,
+            "path": "local",
+            "heap": 19355925
+          },
+          {
+            "ms": 523.3999999761581,
+            "path": "local",
+            "heap": 25925246
+          },
+          {
+            "ms": 660.0999999642372,
+            "path": "local",
+            "heap": 31641916
+          }
+        ]
+      },
+      {
+        "i": 1,
+        "version": "0.15.0",
+        "id": "metrics",
+        "bytes": 20028,
+        "samples": [
+          {
+            "ms": 99.89999997615814,
+            "path": "full",
+            "heap": 36258500
+          },
+          {
+            "ms": 103.5,
+            "path": "full",
+            "heap": 37087811
+          },
+          {
+            "ms": 91.39999997615814,
+            "path": "full",
+            "heap": 26950714
+          }
+        ]
+      },
+      {
+        "i": 1,
+        "version": "0.15.0",
+        "id": "mixed",
+        "bytes": 7728,
+        "samples": [
+          {
+            "ms": 86,
+            "path": "local",
+            "heap": 21663187
+          },
+          {
+            "ms": 120.69999998807907,
+            "path": "local",
+            "heap": 17062741
+          },
+          {
+            "ms": 149.30000001192093,
+            "path": "local",
+            "heap": 19467724
+          }
+        ]
+      },
+      {
+        "i": 1,
+        "version": "0.10.1",
+        "id": "paged",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 60.30000001192093,
+            "path": "local",
+            "heap": 18049948
+          },
+          {
+            "ms": 46.30000001192093,
+            "path": "local",
+            "heap": 24592442
+          },
+          {
+            "ms": 45.5,
+            "path": "local",
+            "heap": 30373057
+          }
+        ]
+      },
+      {
+        "i": 1,
+        "version": "0.10.1",
+        "id": "full",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 379.89999997615814,
+            "path": "local",
+            "heap": 19147748
+          },
+          {
+            "ms": 494.4000000357628,
+            "path": "local",
+            "heap": 25838805
+          },
+          {
+            "ms": 667.3999999761581,
+            "path": "local",
+            "heap": 32169200
+          }
+        ]
+      },
+      {
+        "i": 1,
+        "version": "0.10.1",
+        "id": "metrics",
+        "bytes": 20028,
+        "samples": [
+          {
+            "ms": 105,
+            "path": "full",
+            "heap": 36438398
+          },
+          {
+            "ms": 102.69999998807907,
+            "path": "full",
+            "heap": 36929938
+          },
+          {
+            "ms": 90.19999998807907,
+            "path": "full",
+            "heap": 26678346
+          }
+        ]
+      },
+      {
+        "i": 1,
+        "version": "0.10.1",
+        "id": "mixed",
+        "bytes": 7728,
+        "samples": [
+          {
+            "ms": 85.39999997615814,
+            "path": "local",
+            "heap": 21207069
+          },
+          {
+            "ms": 116.5,
+            "path": "local",
+            "heap": 16701061
+          },
+          {
+            "ms": 152.70000004768372,
+            "path": "local",
+            "heap": 19104072
+          }
+        ]
+      },
+      {
+        "i": 2,
+        "version": "0.10.1",
+        "id": "paged",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 68.5,
+            "path": "local",
+            "heap": 18092619
+          },
+          {
+            "ms": 55,
+            "path": "local",
+            "heap": 24649922
+          },
+          {
+            "ms": 44.89999997615814,
+            "path": "local",
+            "heap": 30489743
+          }
+        ]
+      },
+      {
+        "i": 2,
+        "version": "0.10.1",
+        "id": "full",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 398.19999998807907,
+            "path": "local",
+            "heap": 27592600
+          },
+          {
+            "ms": 497.7000000476837,
+            "path": "local",
+            "heap": 20252193
+          },
+          {
+            "ms": 654.7999999523163,
+            "path": "local",
+            "heap": 26028831
+          }
+        ]
+      },
+      {
+        "i": 2,
+        "version": "0.10.1",
+        "id": "metrics",
+        "bytes": 20028,
+        "samples": [
+          {
+            "ms": 100.59999996423721,
+            "path": "full",
+            "heap": 36248195
+          },
+          {
+            "ms": 98.80000001192093,
+            "path": "full",
+            "heap": 36868045
+          },
+          {
+            "ms": 86.90000003576279,
+            "path": "full",
+            "heap": 26580757
+          }
+        ]
+      },
+      {
+        "i": 2,
+        "version": "0.10.1",
+        "id": "mixed",
+        "bytes": 7728,
+        "samples": [
+          {
+            "ms": 79.69999998807907,
+            "path": "local",
+            "heap": 21458415
+          },
+          {
+            "ms": 114.30000001192093,
+            "path": "local",
+            "heap": 23924581
+          },
+          {
+            "ms": 158.69999998807907,
+            "path": "local",
+            "heap": 19173897
+          }
+        ]
+      },
+      {
+        "i": 2,
+        "version": "0.15.0",
+        "id": "paged",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 55.40000003576279,
+            "path": "local",
+            "heap": 18309522
+          },
+          {
+            "ms": 44,
+            "path": "local",
+            "heap": 24852361
+          },
+          {
+            "ms": 43.30000001192093,
+            "path": "local",
+            "heap": 30570878
+          }
+        ]
+      },
+      {
+        "i": 2,
+        "version": "0.15.0",
+        "id": "full",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 398.10000002384186,
+            "path": "local",
+            "heap": 27756719
+          },
+          {
+            "ms": 504.39999997615814,
+            "path": "local",
+            "heap": 20525550
+          },
+          {
+            "ms": 665.6999999880791,
+            "path": "local",
+            "heap": 26291821
+          }
+        ]
+      },
+      {
+        "i": 2,
+        "version": "0.15.0",
+        "id": "metrics",
+        "bytes": 20028,
+        "samples": [
+          {
+            "ms": 101,
+            "path": "full",
+            "heap": 36399390
+          },
+          {
+            "ms": 103,
+            "path": "full",
+            "heap": 37142146
+          },
+          {
+            "ms": 96.39999997615814,
+            "path": "full",
+            "heap": 26958549
+          }
+        ]
+      },
+      {
+        "i": 2,
+        "version": "0.15.0",
+        "id": "mixed",
+        "bytes": 7728,
+        "samples": [
+          {
+            "ms": 100.60000002384186,
+            "path": "local",
+            "heap": 21644168
+          },
+          {
+            "ms": 118.90000003576279,
+            "path": "local",
+            "heap": 17025109
+          },
+          {
+            "ms": 155.69999998807907,
+            "path": "local",
+            "heap": 19436753
+          }
+        ]
+      },
+      {
+        "i": 3,
+        "version": "0.15.0",
+        "id": "paged",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 57.69999998807907,
+            "path": "local",
+            "heap": 18266132
+          },
+          {
+            "ms": 48,
+            "path": "local",
+            "heap": 24805931
+          },
+          {
+            "ms": 47.5,
+            "path": "local",
+            "heap": 30587485
+          }
+        ]
+      },
+      {
+        "i": 3,
+        "version": "0.15.0",
+        "id": "full",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 376.69999998807907,
+            "path": "local",
+            "heap": 19352593
+          },
+          {
+            "ms": 508,
+            "path": "local",
+            "heap": 25973876
+          },
+          {
+            "ms": 653.8000000119209,
+            "path": "local",
+            "heap": 31618634
+          }
+        ]
+      },
+      {
+        "i": 3,
+        "version": "0.15.0",
+        "id": "metrics",
+        "bytes": 20028,
+        "samples": [
+          {
+            "ms": 96,
+            "path": "full",
+            "heap": 36323844
+          },
+          {
+            "ms": 103,
+            "path": "full",
+            "heap": 37152100
+          },
+          {
+            "ms": 89.10000002384186,
+            "path": "full",
+            "heap": 27001829
+          }
+        ]
+      },
+      {
+        "i": 3,
+        "version": "0.15.0",
+        "id": "mixed",
+        "bytes": 7728,
+        "samples": [
+          {
+            "ms": 88.5,
+            "path": "local",
+            "heap": 21414673
+          },
+          {
+            "ms": 114.19999998807907,
+            "path": "local",
+            "heap": 16898287
+          },
+          {
+            "ms": 153.39999997615814,
+            "path": "local",
+            "heap": 19312363
+          }
+        ]
+      },
+      {
+        "i": 3,
+        "version": "0.10.1",
+        "id": "paged",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 57.90000003576279,
+            "path": "local",
+            "heap": 18056382
+          },
+          {
+            "ms": 45.10000002384186,
+            "path": "local",
+            "heap": 24650320
+          },
+          {
+            "ms": 44.10000002384186,
+            "path": "local",
+            "heap": 30369414
+          }
+        ]
+      },
+      {
+        "i": 3,
+        "version": "0.10.1",
+        "id": "full",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 393.60000002384186,
+            "path": "local",
+            "heap": 19137455
+          },
+          {
+            "ms": 512.1999999880791,
+            "path": "local",
+            "heap": 25740890
+          },
+          {
+            "ms": 630.3000000119209,
+            "path": "local",
+            "heap": 31461912
+          }
+        ]
+      },
+      {
+        "i": 3,
+        "version": "0.10.1",
+        "id": "metrics",
+        "bytes": 20028,
+        "samples": [
+          {
+            "ms": 98.30000001192093,
+            "path": "full",
+            "heap": 36188468
+          },
+          {
+            "ms": 100.69999998807907,
+            "path": "full",
+            "heap": 36897754
+          },
+          {
+            "ms": 86.69999998807907,
+            "path": "full",
+            "heap": 26797843
+          }
+        ]
+      },
+      {
+        "i": 3,
+        "version": "0.10.1",
+        "id": "mixed",
+        "bytes": 7728,
+        "samples": [
+          {
+            "ms": 83.10000002384186,
+            "path": "local",
+            "heap": 21421038
+          },
+          {
+            "ms": 116.69999998807907,
+            "path": "local",
+            "heap": 16850576
+          },
+          {
+            "ms": 158.80000001192093,
+            "path": "local",
+            "heap": 19281192
+          }
+        ]
+      },
+      {
+        "i": 4,
+        "version": "0.10.1",
+        "id": "paged",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 57.69999998807907,
+            "path": "local",
+            "heap": 18054544
+          },
+          {
+            "ms": 48.5,
+            "path": "local",
+            "heap": 24596904
+          },
+          {
+            "ms": 45.39999997615814,
+            "path": "local",
+            "heap": 30365293
+          }
+        ]
+      },
+      {
+        "i": 4,
+        "version": "0.10.1",
+        "id": "full",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 380.69999998807907,
+            "path": "local",
+            "heap": 19190932
+          },
+          {
+            "ms": 530.3999999761581,
+            "path": "local",
+            "heap": 25748311
+          },
+          {
+            "ms": 668,
+            "path": "local",
+            "heap": 31490669
+          }
+        ]
+      },
+      {
+        "i": 4,
+        "version": "0.10.1",
+        "id": "metrics",
+        "bytes": 20028,
+        "samples": [
+          {
+            "ms": 100.69999998807907,
+            "path": "full",
+            "heap": 36208255
+          },
+          {
+            "ms": 95.5,
+            "path": "full",
+            "heap": 36989908
+          },
+          {
+            "ms": 92.5,
+            "path": "full",
+            "heap": 26691015
+          }
+        ]
+      },
+      {
+        "i": 4,
+        "version": "0.10.1",
+        "id": "mixed",
+        "bytes": 7728,
+        "samples": [
+          {
+            "ms": 96.69999998807907,
+            "path": "local",
+            "heap": 18499218
+          },
+          {
+            "ms": 113,
+            "path": "local",
+            "heap": 20988808
+          },
+          {
+            "ms": 153.30000001192093,
+            "path": "local",
+            "heap": 23462986
+          }
+        ]
+      },
+      {
+        "i": 4,
+        "version": "0.15.0",
+        "id": "paged",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 55.10000002384186,
+            "path": "local",
+            "heap": 18265756
+          },
+          {
+            "ms": 46.299999952316284,
+            "path": "local",
+            "heap": 24824389
+          },
+          {
+            "ms": 42.5,
+            "path": "local",
+            "heap": 30543420
+          }
+        ]
+      },
+      {
+        "i": 4,
+        "version": "0.15.0",
+        "id": "full",
+        "bytes": 1051588,
+        "samples": [
+          {
+            "ms": 392.69999998807907,
+            "path": "local",
+            "heap": 19351579
+          },
+          {
+            "ms": 512.0999999642372,
+            "path": "local",
+            "heap": 26042490
+          },
+          {
+            "ms": 669.9000000357628,
+            "path": "local",
+            "heap": 31646448
+          }
+        ]
+      },
+      {
+        "i": 4,
+        "version": "0.15.0",
+        "id": "metrics",
+        "bytes": 20028,
+        "samples": [
+          {
+            "ms": 102.89999997615814,
+            "path": "full",
+            "heap": 36374699
+          },
+          {
+            "ms": 98.79999995231628,
+            "path": "full",
+            "heap": 37030380
+          },
+          {
+            "ms": 92.10000002384186,
+            "path": "full",
+            "heap": 26706152
+          }
+        ]
+      },
+      {
+        "i": 4,
+        "version": "0.15.0",
+        "id": "mixed",
+        "bytes": 7728,
+        "samples": [
+          {
+            "ms": 83.09999996423721,
+            "path": "local",
+            "heap": 21646832
+          },
+          {
+            "ms": 116.90000003576279,
+            "path": "local",
+            "heap": 17041211
+          },
+          {
+            "ms": 151.39999997615814,
+            "path": "local",
+            "heap": 19439335
+          }
+        ]
+      }
+    ],
+    "browser": "161.0.8219.4",
+    "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+    "node": "v26.14.0",
+    "platform": "win32",
+    "memory": 24445165568
+  },
+  "adaptive": {
+    "env": {
+      "node": "v26.14.0",
+      "os": "win32",
+      "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+      "memory": 24445165568
+    },
+    "policies": {
+      "always": {
+        "calls": 48,
+        "misses": 0,
+        "wrong": 0
+      },
+      "offline": {
+        "calls": 46,
+        "misses": 1,
+        "wrong": 0
+      },
+      "scheduled": {
+        "calls": 13,
+        "misses": 0,
+        "wrong": 0
+      }
+    },
+    "trials": [
+      {
+        "check": 10,
+        "matches": [
+          25
+        ]
+      },
+      {
+        "check": 11,
+        "matches": []
+      }
+    ],
+    "runs": 1200,
+    "samples": 57600,
+    "durationMs": 1253.2631000000001,
+    "heap": [
+      39282240,
+      39243424,
+      39293856,
+      39323392,
+      39334976,
+      39476552,
+      39486280,
+      39436032,
+      39593616,
+      39658376,
+      39610568,
+      39818552
+    ],
+    "peakKiB": 189408,
+    "p": [
+      0.004699999999957072,
+      0.06670000000008258,
+      0.14010000000007494
+    ]
+  },
+  "workbench": {
+    "env": {
+      "node": "v26.14.0",
+      "os": "win32",
+      "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+      "memory": 24445165568
+    },
+    "version": "0.15.0",
+    "provenance": "synthetic",
+    "capturedAt": null,
+    "large": {
+      "turns": 1250,
+      "sourceBytes": 650934,
+      "nodes": 3750,
+      "parseMs": 579.351,
+      "writeMs": 250.91319999999996,
+      "readMs": 134.59590000000003,
+      "zipBytes": 2620590
+    },
+    "batch": {
+      "inputs": 100,
+      "bytes": 15771,
+      "durationMs": 78.90660000000003
+    },
+    "commands": {
+      "rounds": 1000,
+      "durationMs": 408.40869999999995,
+      "heap": [
+        48429464,
+        48167872,
+        48207968,
+        48094600,
+        48109264,
+        48121648,
+        48113304,
+        48109464,
+        48108416,
+        48110440
+      ]
+    }
+  },
+  "gate": {
+    "rows": [
+      {
+        "target": "10 KB",
+        "inputBytes": 14322,
+        "before": 8.6,
+        "after": 8.399999999999999,
+        "percent": -2.3255813953488524
+      },
+      {
+        "target": "100 KB",
+        "inputBytes": 104889,
+        "before": 33.2,
+        "after": 34.5,
+        "percent": 3.9156626506023917
+      },
+      {
+        "target": "1 MB",
+        "inputBytes": 1048876,
+        "before": 313.2,
+        "after": 334.8,
+        "percent": 6.896551724137945
+      }
+    ],
+    "results": [
+      [
+        {
+          "version": "0.10.1",
+          "env": {
+            "date": "2026-12-27T11:07:11.827Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 5.1,
+              "renderMs": 3.5,
+              "totalMs": 8.6,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 22.6,
+              "renderMs": 8.9,
+              "totalMs": 31.5,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 233.4,
+              "renderMs": 84,
+              "totalMs": 317.4,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        },
+        {
+          "version": "0.10.1",
+          "env": {
+            "date": "2026-12-27T11:07:25.426Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 6.4,
+              "renderMs": 2.7,
+              "totalMs": 9.100000000000001,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 24.6,
+              "renderMs": 9,
+              "totalMs": 33.6,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 231.2,
+              "renderMs": 82,
+              "totalMs": 313.2,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        },
+        {
+          "version": "0.10.1",
+          "env": {
+            "date": "2026-12-27T11:07:29.952Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 5.8,
+              "renderMs": 2.7,
+              "totalMs": 8.5,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 25.5,
+              "renderMs": 9.5,
+              "totalMs": 35,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 241.2,
+              "renderMs": 78,
+              "totalMs": 319.2,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        },
+        {
+          "version": "0.10.1",
+          "env": {
+            "date": "2026-12-27T11:07:43.599Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 5.2,
+              "renderMs": 3.1,
+              "totalMs": 8.3,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 25.7,
+              "renderMs": 6.9,
+              "totalMs": 32.6,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 222.9,
+              "renderMs": 76.1,
+              "totalMs": 299,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        },
+        {
+          "version": "0.10.1",
+          "env": {
+            "date": "2026-12-27T11:07:47.940Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 5.6,
+              "renderMs": 3.1,
+              "totalMs": 8.7,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 22.1,
+              "renderMs": 11.1,
+              "totalMs": 33.2,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 228,
+              "renderMs": 83.3,
+              "totalMs": 311.3,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        }
+      ],
+      [
+        {
+          "version": "0.15.0",
+          "env": {
+            "date": "2026-12-27T11:07:16.378Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 5.1,
+              "renderMs": 3.3,
+              "totalMs": 8.399999999999999,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 22.9,
+              "renderMs": 9.2,
+              "totalMs": 32.099999999999994,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 235.2,
+              "renderMs": 85.3,
+              "totalMs": 320.5,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        },
+        {
+          "version": "0.15.0",
+          "env": {
+            "date": "2026-12-27T11:07:20.927Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 6.1,
+              "renderMs": 3.7,
+              "totalMs": 9.8,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 24.6,
+              "renderMs": 9.9,
+              "totalMs": 34.5,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 245.8,
+              "renderMs": 89,
+              "totalMs": 334.8,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        },
+        {
+          "version": "0.15.0",
+          "env": {
+            "date": "2026-12-27T11:07:34.713Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 5,
+              "renderMs": 3.3,
+              "totalMs": 8.3,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 26.8,
+              "renderMs": 10.5,
+              "totalMs": 37.3,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 280.4,
+              "renderMs": 85.5,
+              "totalMs": 365.9,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        },
+        {
+          "version": "0.15.0",
+          "env": {
+            "date": "2026-12-27T11:07:39.224Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 5.3,
+              "renderMs": 3.7,
+              "totalMs": 9,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 27.1,
+              "renderMs": 7.6,
+              "totalMs": 34.7,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 237,
+              "renderMs": 97.9,
+              "totalMs": 334.9,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        },
+        {
+          "version": "0.15.0",
+          "env": {
+            "date": "2026-12-27T11:07:52.463Z",
+            "browser": "Chromium 161.0.8219.4",
+            "platform": "win32 x64",
+            "cpus": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+            "totalMemGB": 22.8,
+            "node": "v26.14.0"
+          },
+          "rows": [
+            {
+              "target": "10 KB",
+              "inputBytes": 14322,
+              "parseMs": 5,
+              "renderMs": 3.2,
+              "totalMs": 8.2,
+              "codeHighlighted": 3,
+              "codePlain": 0,
+              "mathRendered": 6,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "100 KB",
+              "inputBytes": 104889,
+              "parseMs": 23.8,
+              "renderMs": 8.8,
+              "totalMs": 32.6,
+              "codeHighlighted": 22,
+              "codePlain": 0,
+              "mathRendered": 44,
+              "heapDeltaMB": 0
+            },
+            {
+              "target": "1 MB",
+              "inputBytes": 1048876,
+              "parseMs": 238.7,
+              "renderMs": 85.2,
+              "totalMs": 323.9,
+              "codeHighlighted": 220,
+              "codePlain": 0,
+              "mathRendered": 400,
+              "heapDeltaMB": 0
+            }
+          ]
+        }
+      ]
+    ]
+  }
+}

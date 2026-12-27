@@ -6,6 +6,7 @@ export {acquire,splitExport,sourceAdapters,type SourceAdapter,type AcquisitionOp
 export {componentGraph} from "./core/graph";
 export {selectDocument,directoryArchive,withImages,fidelity,type Asset} from "./export/material";
 export {importCEA,exportCEA,type ArchiveOptions} from "./export/cea";
+export {editMessage,redact,mergeDocuments} from "./core/workstation";
 export type * from "./core/types";
 export type { Model, Control, Expr } from "./core/interaction/runtime";
 import { originalEvidence as evidenceIndex } from "./core/evidence";

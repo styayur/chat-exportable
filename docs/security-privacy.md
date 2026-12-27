@@ -15,7 +15,7 @@
 | 远程图片/字体/资源泄露浏览信息 | 应用：远程图片不自动加载，只显示占位与“加载图片”按钮；仅用户显式点击后创建 `<img loading="lazy" referrerpolicy="no-referrer">`；字体全部本地打包（KaTeX 字体通过构建内联/自托管，不使用远程字体）；生产 CSP 仅允许 `connect-src 'self'`、`script-src 'self'`、`img-src 'self' data: blob: http: https:`（但默认 DOM 不产生远程图片标签）。归档 HTML：不嵌入任何远程资源，远程图片仅保留文字地址；CSP `default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'`，打开后不会发起任何网络请求 |
 | 超大输入导致页面冻结 | `LIMITS` 统一限制 HTML/纯文本字符数、消息数、块数、表格单元格、嵌套深度、公式数量/长度、Mermaid 数量/长度、高亮代码体积、data 图片长度、搜索命中数等；超限时抛出 `InputLimitError`、降级为纯文本或回退源码，并记录诊断；异步渲染带序号防竞态 |
 | 导出文件中的脚本注入 | 归档 HTML 不含 `<script>`、事件属性或外部资源；导出前 DOM 安全审计；Markdown/JSON 导出不输出可执行 HTML；JSON 导入再次经过规范化与 URL 过滤 |
-| 本地数据与隐私 | 无账号、无后端、无分析/遥测/跟踪脚本；剪贴板内容默认仅存在内存；只有用户显式点击“保存到本地”才写入 `localStorage`，可逐条删除或全部清空；保存内容不含原始剪贴板 HTML；恢复时如实提示“原始剪贴板 HTML 未保存” |
+| 本地数据与隐私 | 默认内存处理。主动保存、批量保存或开启草稿才持久化内容。IndexedDB 未加密，原件与历史需单独核对。 |
 | 第三方依赖 | 无远程 CDN 依赖；所有依赖在构建时打包；提供 `npm audit` 与依赖锁文件；发布前运行测试与构建检查 |
 
 ## 离线模式隐私声明
@@ -29,7 +29,7 @@
 
 - 按需资源尚未缓存时，离线渲染会保留普通代码和 Mermaid 源码。完成完整离线下载后可离线使用全部内置资源。
 - 浏览器不支持 Service Worker 或预缓存被清理时，按需 chunk 需要联网加载；其余功能不受影响。
-- 本地记录存储在 `localStorage`，未加密，受浏览器同源策略与设备访问控制保护。
+- 本地记录存储在 IndexedDB，未加密，受浏览器同源策略与设备访问控制保护。
 - 站点托管在 GitHub Pages；GitHub 的服务器访问日志不由本应用控制。应用自身不发送任何会话内容。
 - 打开离线 HTML 导出文件时，其中的外部链接仍可被用户点击跳转；CSP 阻止的是自动资源加载，而非用户导航。
 
@@ -55,3 +55,7 @@ The CLI accepts explicit local files, refuses to overwrite outputs and never fol
 证据提取在 DOMPurify 返回的分离文档上运行。原始标签与属性不会直接挂入页面。被清除的链接或图片目标仅供现有分类器判断缺失附件与阻止原因。图形在清洗前后分别按封闭图元表校验，原图超出范围时只保留可读标签。运算符经显式分派，未知运算拒绝。源文档摘要只用于本地比对，详见 [核验与迁移](convergence.md)。
 
 Evidence extraction uses an inert document returned by DOMPurify. Rejected drawings cannot become valid merely through sanitization. A closed set of arithmetic operations and arity checks constrain expression evaluation. Release builds use only the committed synthetic fixture set. Local capture digests, recordings and review history stay out of release artifacts.
+
+## 工作台数据
+
+恢复草稿会保留原始材料和编辑内容。删除记录先移入回收站，永久删除会移除不再被其他修订引用的对象。旧版 localStorage 原件保持不变。如果要清除本站所有副本，先备份所需记录，再清除浏览器站点数据。全库备份包括已保存原件、历史和回收站。脱敏副本只匹配部分邮箱和数字，仍须逐项复核。下载含附件或档案请核对文件名、内容和来源。文件摘要不证明身份。仅在本地授权场景加载资源。

@@ -1,0 +1,268 @@
+import { editMessage, mergeDocuments, redact } from "../core/workstation";
+import { selectDocument, type Asset } from "../export/material";
+import { acquire } from "../core/acquisition";
+import { capturedInput } from "../core/evidence";
+import { blocksToMarkdown } from "../core/serialize/toMarkdown";
+import { LIMITS } from "../core/limits";
+import { commit, prepare, editRecords, loadRecord, matches, type RecordInfo } from "./library";
+import { downloadFile } from "../export/files";
+import type { Conversation, Role } from "../core/types";
+
+const t = (zh: string, en: string) => (document.documentElement.lang.startsWith("zh") ? zh : en);
+function button(text: string, run: () => void) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = text;
+  b.onclick = run;
+  return b;
+}
+export function organize(
+  doc: Conversation,
+  apply: (c: Conversation, independent: boolean) => void,
+  split: (a: Conversation, b: Conversation) => Promise<void>,
+) {
+  const dialog = document.getElementById("organize") as HTMLDialogElement;
+  const byId = (id: string) => dialog.querySelector<HTMLInputElement>("#" + id)!;
+  const picker = dialog.querySelector<HTMLSelectElement>("#turn")!;
+  const title = byId("work-title"),
+    body = byId("work-text"),
+    role = byId("work-role"),
+    error = byId("work-error");
+  title.value = doc.title;
+  error.textContent = "";
+  picker.replaceChildren(
+    ...doc.messages.map((m, i) => new Option(String(i + 1) + " · " + m.role, String(i))),
+  );
+  let before = "";
+  function update() {
+    const m = doc.messages[picker.selectedIndex];
+    role.value = m.role;
+    before = body.value = blocksToMarkdown(m.blocks);
+  }
+  update();
+  picker.onchange = update;
+  const save = (move = 0) =>
+    apply(
+      editMessage(
+        doc,
+        picker.selectedIndex,
+        role.value as Role,
+        title.value,
+        body.value !== before ? body.value : undefined,
+        move,
+      ),
+      false,
+    );
+  const raw = capturedInput(doc);
+  byId("work-reparse").disabled = !raw;
+  dialog.onclick = async (event) => {
+    const id = (event.target as Element).closest("button")?.id;
+    try {
+      if (id === "work-apply") save();
+      else if (id === "work-up") save(-1);
+      else if (id === "work-down") save(1);
+      else if (id === "work-reparse" && raw) apply(acquire(raw).conversation, true);
+      else if (id === "work-redact") apply(redact(doc), true);
+      else if (id === "work-dedupe") apply(mergeDocuments([doc], true), true);
+      else if (id === "work-split") {
+        const i = picker.selectedIndex + 1;
+        if (i >= doc.messages.length) throw Error("Choose an earlier message / 请选择非末条消息");
+        await split(
+          selectDocument(doc, "1-" + i),
+          selectDocument(doc, i + 1 + "-" + doc.messages.length),
+        );
+        dialog.close();
+      }
+    } catch (e) {
+      error.textContent = (e as Error).message;
+    }
+  };
+  dialog.showModal();
+}
+export function libraryTools(
+  tools: HTMLElement,
+  items: RecordInfo[],
+  refresh: () => Promise<void>,
+  open: (doc: Conversation, related: string[], files: Asset[]) => Promise<void>,
+) {
+  const query = document.createElement("input"),
+    sort = document.createElement("select"),
+    status = document.createElement("output");
+  query.type = "search";
+  query.placeholder = t("全文、标签、来源、日期", "Search");
+  query.setAttribute("aria-label", query.placeholder);
+  sort.setAttribute("aria-label", t("排序", "Sort"));
+  sort.add(new Option(t("最近", "Recent"), "date"));
+  sort.add(new Option(t("标题", "Title"), "title"));
+  sort.add(new Option(t("收藏", "Starred"), "star"));
+  const selected = new Set<string>(),
+    rows = new Map<string, HTMLElement>(),
+    checks = new Map<string, HTMLInputElement>();
+  let token = 0,
+    timer = 0;
+  const report = (e: unknown) => {
+    status.textContent = (e as Error).message;
+  };
+  async function filter() {
+    const at = ++token;
+    let n = 0;
+    const order = items.slice();
+    if (sort.value === "title") order.sort((a, b) => a.title.localeCompare(b.title));
+    for (const info of order) {
+      const visible = (sort.value !== "star" || info.star) && (await matches(info, query.value));
+      if (at !== token || !tools.contains(query)) return;
+      const row = rows.get(info.id)!;
+      row.hidden = !visible;
+      if (visible) n++;
+      row.parentElement?.append(row);
+    }
+    status.textContent = n + " / " + items.length;
+  }
+  query.oninput = () => {
+    token++;
+    clearTimeout(timer);
+    timer = window.setTimeout(() => void filter().catch(report), 150);
+  };
+  sort.onchange = () => void filter().catch(report);
+  function batch(label: string, action: (items: RecordInfo[]) => Promise<void>) {
+    return button(label, async () => {
+      try {
+        const choices = Array.from(selected, (id) => items.find((i) => i.id === id)!);
+        if (!choices.length) throw Error(t("请选择记录", "Select records"));
+        await action(choices);
+      } catch (e) {
+        report(e);
+      }
+    });
+  }
+  tools.prepend(query, sort);
+  const actions = document.createElement("details"),
+    summary = document.createElement("summary");
+  summary.textContent = t("批量与校验", "Batch & verify");
+  actions.append(
+    summary,
+    button(t("全选可见", "Select visible"), () => {
+      for (const [id, check] of checks)
+        if (!rows.get(id)?.hidden) {
+          check.checked = true;
+          selected.add(id);
+        }
+    }),
+    button(t("取消选择", "Reset"), () => {
+      for (const check of checks.values()) check.checked = false;
+      selected.clear();
+    }),
+    batch(t("批量导出", "Export .cea ZIP"), async (rows) => {
+      const { backup } = await import("./backup");
+      downloadFile({
+        filename: "selected.cebackup",
+        mime: "application/zip",
+        content: await backup(rows, false),
+      });
+    }),
+    batch(t("备份所选（含历史及已存原件）", "Back up selection with history and saved originals"), async (rows) => {
+      const { backup } = await import("./backup");
+      downloadFile({
+        filename: "history.cebackup",
+        mime: "application/zip",
+        content: await backup(rows),
+      });
+    }),
+    batch(t("按勾选顺序合并正文", "Merge text in selection order"), async (records) => {
+      const docs: Conversation[] = [];
+      let size = 0;
+      for (const row of records) {
+        const loaded = await loadRecord(row);
+        size += JSON.stringify(loaded.result.conversation.messages).length;
+        if (size > LIMITS.maxJsonChars) throw Error("Merge limit");
+        docs.push(loaded.result.conversation);
+      }
+      await open(
+        mergeDocuments(docs),
+        records.map((r) => r.id),
+        [],
+      );
+    }),
+    batch(t("核验所有版本", "Verify revisions"), async (records) => {
+      let n = 0;
+      for (const r of records)
+        for (let i = 0; i < r.versions.length; i++) {
+          await loadRecord(r, i);
+          n++;
+        }
+      status.textContent = n + " OK";
+    }),
+  );
+  tools.append(actions, status);
+  if (navigator.storage?.estimate)
+    void navigator.storage
+      .estimate()
+      .then(({ usage, quota }) => {
+        if (usage !== undefined && quota)
+          status.textContent =
+            (usage / 1048576).toFixed(1) + " / " + Math.floor(quota / 1048576) + " MiB";
+      })
+      .catch(() => {});
+  return (info: RecordInfo, row: HTMLElement, main: HTMLElement) => {
+    rows.set(info.id, row);
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.setAttribute("aria-label", t("选择", "Select ") + info.title);
+    check.onchange = () => {
+      if (check.checked) selected.add(info.id);
+      else selected.delete(info.id);
+    };
+    checks.set(info.id, check);
+    const details = document.createElement("details"),
+      summary = document.createElement("summary");
+    details.className = "work-options";
+    summary.textContent = (info.star ? "★ " : "") + (info.tags || t("标题与标签", "Details"));
+    const title = document.createElement("input"),
+      tags = document.createElement("input"),
+      star = document.createElement("input"),
+      label = document.createElement("label");
+    title.value = info.title;
+    title.setAttribute("aria-label", t("标题", "Title"));
+    tags.value = info.tags;
+    tags.setAttribute("aria-label", t("标签", "Tags"));
+    tags.placeholder = t("标签", "Tags");
+    star.type = "checkbox";
+    star.checked = info.star;
+    label.append(star, t(" 收藏", "Star"));
+    details.append(
+      summary,
+      title,
+      tags,
+      label,
+      button(t("更新", "Update"), async () => {
+        try {
+          await editRecords([info.id], {
+            tags: tags.value,
+            title: title.value.trim() || info.title,
+            star: star.checked,
+          });
+          await refresh();
+        } catch (e) {
+          report(e);
+        }
+      }),
+    );
+    if (info.related.length) {
+      const related = document.createElement("p");
+      related.textContent =
+        t("关联", "Related · ") +
+        info.related.map((id) => items.find((i) => i.id === id)?.title ?? "?").join(" · ");
+      details.append(related);
+    }
+    main.append(details);
+    row.prepend(check);
+  };
+}
+export async function saveSplit(a: Conversation, b: Conversation, related?: string) {
+  const items = await Promise.all([prepare(a), prepare(b)]);
+  items.forEach((item, i) => {
+    item.info.title += " · " + (i + 1);
+    item.info.related = [items[1 - i].info.id, ...(related ? [related] : [])];
+  });
+  await commit(items);
+}

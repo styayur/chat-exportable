@@ -2,6 +2,12 @@
 
 [ZeroVer · 0.x.y · ROADMAP](ROADMAP.md) · [工作台与迁移说明](docs/workstation.md)
 
+## v0.15.0 — Workstation Stable
+
+[发行说明](docs/releases/v0.15.0.md) · [技术调研](docs/technology-v0.15.md)
+
+粘贴即可阅读。信息面板提供导入、恢复草稿和资料库备份。“更多 → 整理对话”可修正角色和拆分对话。“导出 → 范围与附件”可指定章节和本地资源。长期保存请用 [CEA](docs/cea.md)，外部程序集成参见 [SDK 和 CLI](docs/sdk.md)。采用 ZeroVer，长期保持 0.x.y。详见[迁移、验收及限制](docs/workstation.md)。
+
 ## v0.10.1 — Fidelity Stable
 
 [发行说明](docs/releases/v0.10.1.md) · [阅读与导出](docs/fidelity.md) · [阅读保真基准](docs/rfb-v1.md)
@@ -66,7 +72,7 @@ JSON 包含数值、引用和章节分析，检查器可查看来源节点与匹
 - **代码高亮**：Shiki 按需懒加载语言；未知语言或超大代码块自动降级为纯文本并保留完整内容。
 - **Mermaid 图表**：渲染后进行安全净化；失败时保留 Mermaid 源码并给出诊断，不静默丢失。
 - **对话阅读工具**：角色标签、目录、全文搜索与命中跳转、逐条消息折叠与复制、原文（纯文本/HTML）视图、诊断视图、解析结果（IR）查看。
-- **本地记录（可选）**：保存到 `localStorage`，可逐条恢复或删除，也可一键清空。不保存原始剪贴板 HTML，恢复后会如实提示。
+- **本地记录**使用 IndexedDB，支持历史版本与可恢复删除。敏感原件需主动勾选。
 - **导出**：
   - 自包含离线 `.html`：内嵌样式、KaTeX CSS 与字体、代码高亮、净化后的 Mermaid SVG；无脚本、严格 CSP、不发起任何自动网络请求。
   - 标准 `.md` 与 `.json`（可往返导入）。
