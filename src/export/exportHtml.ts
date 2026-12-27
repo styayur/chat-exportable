@@ -1,3 +1,4 @@
+import {base64,checkAssets,type Asset} from "./material";
 import { DiagnosticsCollector } from "../core/diagnostics";
 import { roleLabel, safeFileStem, inlineToPlainText } from "../core/ir";
 import { sanitizeHref } from "../core/sanitize";
@@ -17,6 +18,7 @@ export const EXPORT_FORMAT = "chat-exportable/offline-html";
 export interface OfflineHtmlOptions {
   locale?: "zh" | "en";
   interactive?: boolean;
+  assets?: Asset[];
   exportedAt?: string;
   highlighter?: Highlighter;
   mermaidRenderer?: (code: string) => Promise<MermaidResult>;
@@ -124,6 +126,7 @@ function assertSafeExportTree(root: Element): void {
       }
       if (name === "href" || name === "xlink:href") {
         const value = attr.value.trim();
+        if (tag==="a"&&el.hasAttribute("download")&&/^data:application\/octet-stream;base64,[A-Za-z0-9+/=]+$/.test(value))continue;
         if (!value.startsWith("#") && sanitizeHref(value) === null) {
           throw new Error(`Offline export refused: unsafe URL in ${name}`);
         }
@@ -186,6 +189,23 @@ export async function buildOfflineHtml(
   });
   article.appendChild(content);
 
+  if(conversation.stats.headingCount>=4){
+    const toc=doc.createElement("details"),summary=doc.createElement("summary"),links=doc.createElement("ol");
+    toc.dataset.ceGenerated="toc";
+    summary.textContent=locale==="zh"?"目录":"Contents";
+    for(const heading of content.querySelectorAll<HTMLElement>(".ce-heading[id]")){
+      const li=doc.createElement("li"),a=doc.createElement("a");
+      a.href="#"+heading.id;a.textContent=heading.textContent;li.append(a);links.append(li);
+    }
+    toc.append(summary,links);header.after(toc);
+  }
+  checkAssets(options.assets??[]);
+  for(const asset of options.assets??[])if(asset.mime==="text/plain"){
+    const link=doc.createElement("a"),p=doc.createElement("p");
+    link.download=asset.name+".txt";
+    link.href="data:application/octet-stream;base64,"+base64(asset.bytes);
+    link.textContent=asset.name;p.append(link);article.append(p);
+  }
   assertSafeExportTree(article);
 
   const sheet = doc.createElement("div");

@@ -54,3 +54,20 @@ it("can cancel between DOM batches without later writing stale messages",async()
  await expect(job).rejects.toThrow();
  expect(container.children).toHaveLength(0);
 });
+
+import {exportDOCX} from "../../src/export/exportDocx";
+import {conversationToMarkdown} from "../../src/core/serialize/toMarkdown";
+import {selectDocument,withImages,directoryArchive} from "../../src/export/material";
+it("preserves notes, Word math, merged cells, local media and selection",async()=>{
+ const c=acquire({html:"",text:"# One\n\nText[^a] and $\\frac{1}{x^2}$.\n\n[^a]: source\n\n# Two\n\nend"}).conversation;
+ const a=selectDocument(c,"",0);
+ expect(conversationToMarkdown(a)).toContain("[^a]: source");
+ expect(conversationToMarkdown(a)).not.toContain("Two");
+ const img={name:"pixel.png",mime:"image/png" as const,bytes:Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="),c=>c.charCodeAt(0))};
+ const word=new TextDecoder().decode(exportDOCX(withImages(a,[img])));
+ for(const token of ["<m:f>","<m:sSup>","word/footnotes.xml","word/media/image1.png"])expect(word.includes(token),token).toBe(true);
+ const table=acquire({html:'<table><tr><td rowspan="2">A</td><td>B</td></tr><tr><td>C</td></tr></table>',text:""}).conversation;
+ expect(new TextDecoder().decode(exportDOCX(table))).toContain('w:vMerge w:val="continue"');
+ const zip=await directoryArchive(a,[img],"en");
+ expect(new TextDecoder().decode(zip).includes("](assets/images/1.png)")).toBe(true);
+});

@@ -152,6 +152,12 @@ function validateAlign(value: unknown, path: string): Align {
   fail(path, '"left" | "center" | "right" | null');
 }
 
+function note(v:unknown){
+  if(v===undefined)return {};
+  if(typeof v!=="string"||!/^[\p{L}\p{N}_-]{1,80}$/u.test(v))fail("footnote","identifier");
+  return {footnote:v};
+}
+
 function validateInlines(value: unknown, path: string): Inline[] {
   const nodes = expectArray(value, path);
   return nodes.map((node, index) => {
@@ -214,6 +220,7 @@ function validateInlines(value: unknown, path: string): Inline[] {
       case "kbd":
         return {
           type,
+          ...(type==="sup"?note(node.footnote):{}),
           ...(type==="emphasis" && node.citation===true ? {citation:true as const}:{}),
           children: validateInlines(node.children, `${at}.children`),
         };
@@ -288,7 +295,7 @@ function validateBlocks(value: unknown, path: string): Block[] {
         };
       }
       case "blockquote":
-        return { type: "blockquote", blocks: validateBlocks(block.blocks, `${at}.blocks`) };
+        return { type: "blockquote", ...note(block.footnote), blocks: validateBlocks(block.blocks, `${at}.blocks`) };
       case "code": {
         const lang = expectOptionalString(block.lang, `${at}.lang`);
         const title = expectOptionalString(block.title, `${at}.title`);

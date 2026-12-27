@@ -145,7 +145,7 @@ function normalizeBlock(
       const blocks = normalizeBlocks(block.blocks, diagnostics, counters, depth + 1);
       if (!blocks.length) return null;
       countBlock(counters);
-      return { type: "blockquote", blocks };
+      return { type: "blockquote", blocks,...(block.footnote?{footnote:block.footnote}:{}) };
     }
     case "code": {
       const code = block.code.replace(/\r\n?/g, "\n");
@@ -383,7 +383,7 @@ function normalizeInlines(
         else if (node.type === "emphasis") out.push({ type: "emphasis", children, ...(node.citation ? {citation:true as const}: {}) });
         else if (node.type === "delete") out.push({ type: "delete", children });
         else if (node.type === "sub") out.push({ type: "sub", children });
-        else if (node.type === "sup") out.push({ type: "sup", children });
+        else if (node.type === "sup") out.push({ type: "sup", children,...(node.footnote?{footnote:node.footnote}:{}) });
         else if (node.type === "mark") out.push({ type: "mark", children });
         else out.push({ type: "kbd", children });
         break;

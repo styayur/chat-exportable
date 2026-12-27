@@ -40,6 +40,8 @@
           </button>
 
           <div class="menu" id="export-menu" role="menu" aria-label="导出" hidden>
+            <button type="button" class="menu-item menu-item--compact" role="menuitem" data-export="settings">范围与附件 / Range &amp; files</button>
+            <output id="export-fidelity" aria-live="polite"></output>
             <button type="button" class="menu-item" role="menuitem" data-export="html">
               <span class="menu-item-title" data-i18n="exportHtml">自包含 HTML（离线）</span>
               <span class="menu-item-hint" data-i18n="exportHtmlHint">样式、公式字体、图表全部内嵌，无脚本、无外部请求</span>
@@ -61,6 +63,7 @@
               <span class="menu-item-title" data-i18n="exportPdf">PDF（浏览器打印）</span>
               <span class="menu-item-hint" data-i18n="exportPdfHint">针对纸张优化分页与代码换行，在打印对话框中选择“另存为 PDF”</span>
             </button>
+            <button type="button" class="menu-item menu-item--compact" role="menuitem" data-export="bundle">HTML + Markdown + assets (.zip)</button>
             <div class="menu-divider" role="separator"></div>
             <button type="button" class="menu-item menu-item--compact" role="menuitem" data-export="copy-md">
               <span class="menu-item-title" data-i18n="exportCopyMarkdown">复制 Markdown</span>
@@ -200,6 +203,20 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
+    <dialog class="dialog" id="export-settings" aria-labelledby="settings-heading">
+      <div class="dialog-body work-options">
+        <h2 id="settings-heading" class="dialog-title">导出设置 / Export</h2>
+        <p><label>消息 / Messages <input id="export-range" placeholder="1, 3-5" maxlength="300"></label></p>
+        <p><label>章节 / Section <select id="export-section"><option value="-1">按消息 / Messages</option></select></label></p>
+        <p><label>追加文件 / Append PNG, JPEG, TXT, MD <input type="file" multiple id="export-assets" accept=".png,.jpg,.jpeg,.txt,.md"></label></p>
+        <p id="asset-summary"></p>
+        <label>PDF <select id="paper"><option>A4</option><option>Letter</option><option>A3</option></select></label>
+        <label>边距 / Margin (mm)<input type="number" id="margin" value="18" min="5" max="50"></label>
+        <label><input type="checkbox" id="page-number">页码 / Page numbers</label>
+        <p><button id="apply-export">应用 / Apply</button></p>
+        <output id="settings-error"></output>
+      </div>
+    </dialog>
     <dialog class="dialog" id="info-dialog" aria-labelledby="info-dialog-title">
       <div class="dialog-card dialog-card--wide">
         <header class="dialog-head">

@@ -1,3 +1,4 @@
+import {tableGrid} from "../tableGrid";
 import { readingSnapshot } from "../interaction/runtime";
 import { roleLabel } from "../ir";
 import type { Block, Conversation, Inline, Message } from "../types";
@@ -90,6 +91,7 @@ export function inlineToMarkdown(inlines: readonly Inline[], ctx: InlineContext 
         out += `<sub>${inlineToMarkdown(node.children, ctx)}</sub>`;
         break;
       case "sup":
+        if(node.footnote){out+="[^"+node.footnote+"]";break}
         out += `<sup>${inlineToMarkdown(node.children, ctx)}</sup>`;
         break;
       case "mark":
@@ -154,6 +156,7 @@ function blockPlainForCell(block: Block): string {
 
 function tableToMarkdown(block: Extract<Block, { type: "table" }>): string {
   if (!block.rows.length) return "";
+  block={...block,rows:tableGrid(block).rows};
   const columnCount = block.rows.reduce(
     (max, row) =>
       Math.max(
@@ -288,6 +291,7 @@ function blockToMarkdown(block: Block): string {
       return [label, segments, body].filter(Boolean).join("\n\n");
     }
     case "blockquote": {
+      if(block.footnote)return "[^"+block.footnote+"]: "+blocksToMarkdown(block.blocks).replace(/\n/g,"\n    ");
       const inner = blocksToMarkdown(block.blocks);
       return inner
         .split("\n")

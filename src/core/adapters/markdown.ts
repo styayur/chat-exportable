@@ -247,6 +247,7 @@ function convertBlock(node: MdNode, context: MarkdownContext, depth: number): Bl
         children: [{ type: "strong", children: [{ type: "text", value: `[${label}]` }] }],
       };
       const body = convertBlocks(node.children ?? [], context, depth + 1);
+      if(/^[\p{L}\p{N}_-]{1,80}$/u.test(label))return [{type:"blockquote",footnote:label,blocks:body}];
       return [prefix, ...body];
     }
     case "definition":
@@ -489,6 +490,7 @@ function convertInline(node: MdNode, context: MarkdownContext, depth: number): I
       return [
         {
           type: "sup",
+          ...(/^[\p{L}\p{N}_-]{1,80}$/u.test(label)?{footnote:label}:{}),
           children: [{ type: "text", value: `[${label}]` }],
         },
       ];

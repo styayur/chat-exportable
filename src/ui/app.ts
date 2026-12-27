@@ -1,3 +1,4 @@
+import {outputSettings} from "./output";
 import {componentGraph} from "../core/graph";
 import { removeTracking } from "../core/cleanTracking";
 import { recoveryDraft } from "./recoveryDraft";
@@ -11,7 +12,7 @@ import { createDraft, type DraftMode } from "../core/draft";
 import { acquire } from "../core/acquisition";
 import { importQueue } from "./importQueue";
 import { DiagnosticsCollector } from "../core/diagnostics";
-import { safeFileStem, conversationToPlainText, walkBlocks } from "../core/ir";
+import { conversationToPlainText, walkBlocks } from "../core/ir";
 import { InputLimitError, LIMITS } from "../core/limits";
 import { sanitizeHref } from "../core/sanitize";
 import { conversationToJson } from "../core/serialize/toJson";
@@ -27,9 +28,6 @@ import type {
 import { grade } from "../core/interaction/runtime";
 import { APP_VERSION } from "../export/exportHtml";
 import {
-  buildHtmlFile,
-  buildJsonFile,
-  buildMarkdownFile,
   copyToClipboard,
   downloadFile,
 } from "../export/files";
@@ -1117,6 +1115,7 @@ export function initApp(): void {
   }
 
   async function setConversation(result: ParseResult): Promise<void> {
+    output.reset();
     recoveryUndo.length=0;
     resetEditor(result.conversation);
     conversation = result.conversation;
@@ -1179,6 +1178,7 @@ export function initApp(): void {
   }
 
   function clearConversation(): void {
+    output.reset();
     recoveryUndo.length=0;
     el("adaptive-review").replaceChildren();
     renderSeq += 1;
@@ -1829,73 +1829,11 @@ export function initApp(): void {
 
   // ---------- Exports ----------
 
-  async function exportSelfContainedHtml(button: HTMLButtonElement): Promise<void> {
-    if (!conversation) return;
+  const output=outputSettings(()=>conversation,()=>locale,showToast);
+  function sendOutput(action:string){
     closeMenus();
-    const original = button.textContent ?? "";
-    button.disabled = true;
-    try {
-      const { file } = await buildHtmlFile(conversation, locale, {
-        interactive: button.dataset.export === "interactive",
-      });
-      downloadFile(file);
-      showToast(strings.toastExportedHtml);
-    } catch (error) {
-      showToast(`${strings.toastExportFailed}: ${(error as Error).message}`);
-    } finally {
-      button.disabled = false;
-      if (!button.textContent) button.textContent = original;
-    }
-  }
-
-  function exportMarkdown(): void {
-    if (!conversation) return;
-    closeMenus();
-    try {
-      downloadFile(buildMarkdownFile(conversation, locale));
-      showToast(strings.toastExportedMarkdown);
-    } catch (error) {
-      showToast(`${strings.toastExportFailed}: ${(error as Error).message}`);
-    }
-  }
-
-  async function exportWord() {
-    if(!conversation)return;
-    const current=conversation;
-    closeMenus();
-    try{
-      const {exportDOCX}=await import("../export/exportDocx");
-      downloadFile({filename:safeFileStem(current.title,"conversation")+".docx",content:exportDOCX(current,{locale}),mime:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
-      showToast(locale==="zh"?"已导出 Word 文档":"Word document exported");
-    }catch(error){
-      showToast(strings.toastExportFailed+" · "+(error as Error).message);
-    }
-  }
-
-  function exportJson(): void {
-    if (!conversation) return;
-    closeMenus();
-    try {
-      downloadFile(buildJsonFile(conversation));
-      showToast(strings.toastExportedJson);
-    } catch (error) {
-      showToast(`${strings.toastExportFailed}: ${(error as Error).message}`);
-    }
-  }
-
-  function printDocument(): void {
-    if (!conversation) return;
-    closeMenus();
-    if (currentView !== "rendered") switchView("rendered");
-    if (conversation.stats.charCount > LIMITS.maxPdfExportHint) {
-      showToast(strings.toastPrintLarge);
-    } else {
-      showToast(strings.toastPrintHint);
-    }
-    setTimeout(() => {
-      dom.toast.classList.remove("is-visible");
-      window.print();
-    }, 60);
+    if(action==="pdf"&&currentView!=="rendered")switchView("rendered");
+    void output.send(action).catch(e=>showToast(strings.toastExportFailed+" · "+e.message));
   }
 
   async function copyMarkdown(): Promise<void> {
@@ -1904,7 +1842,7 @@ export function initApp(): void {
       return;
     }
     closeMenus();
-    const ok = await copyToClipboard(conversationToMarkdown(conversation, { locale }));
+    const ok = await copyToClipboard(conversationToMarkdown(output.scope(), { locale }));
     showToast(ok ? strings.toastCopied : strings.toastExportFailed);
   }
 
@@ -2126,12 +2064,8 @@ export function initApp(): void {
     if (!item) return;
     if (!flushDraft()) return;
     const action = item.dataset.export;
-    if (action === "html" || action === "interactive") void exportSelfContainedHtml(item);
-    else if (action === "markdown") exportMarkdown();
-    else if (action === "docx") void exportWord();
-    else if (action === "json") exportJson();
-    else if (action === "pdf") printDocument();
-    else if (action === "copy-md") void copyMarkdown();
+    if (action === "copy-md") void copyMarkdown();
+    else if(action)sendOutput(action);
   });
 
   dom.moreMenu.addEventListener("click", (event) => {
@@ -2148,7 +2082,7 @@ export function initApp(): void {
     else if (action === "sessions") {
       closeMenus();
       openSessionsDialog();
-    } else if (action === "print") printDocument();
+    } else if (action === "print") sendOutput("pdf");
     else if (action === "clear") void clearWithConfirm();
   });
 

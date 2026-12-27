@@ -79,6 +79,7 @@ export interface SubInline {
 }
 
 export interface SupInline {
+  footnote?: string;
   type: "sup";
   children: Inline[];
 }
@@ -141,6 +142,7 @@ export interface ListBlock {
 }
 
 export interface BlockquoteBlock {
+  footnote?: string;
   type: "blockquote";
   blocks: Block[];
 }

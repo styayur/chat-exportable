@@ -1425,3 +1425,15 @@ dialog.dialog::backdrop {
 .work-options output {display:block;white-space:pre-wrap}
 #import-queue>div {display:flex;align-items:center;justify-content:space-between;gap:8px}
 #import-queue button {flex-shrink:0}
+
+#export-menu, #more-menu {max-height:calc(100dvh - 78px);overflow-y:auto;overscroll-behavior:contain}
+#export-fidelity {display:block;font-size:.78rem;padding:5px 10px;color:var(--muted)}
+#print-copy {display:none}
+@media print {
+  body:has(#print-copy)>:not(#print-copy){display:none!important}
+  #print-copy {display:block}
+  .ce-article :is(img,svg,.katex-display) {max-width:100%;break-inside:avoid}
+  .ce-article thead {display:table-header-group}
+  .ce-article tr {break-inside:avoid}
+  .ce-article :is(pre,code) {white-space:pre-wrap;overflow-wrap:anywhere;overflow:visible}
+}

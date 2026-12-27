@@ -548,6 +548,7 @@ function renderBlock(
     }
     case "blockquote": {
       const quote = make(doc, "blockquote", "ce-quote");
+      if(block.footnote)quote.append("["+block.footnote+"] ");
       quote.appendChild(renderBlocks(doc, block.blocks, ctx, mermaidTasks));
       return quote;
     }
