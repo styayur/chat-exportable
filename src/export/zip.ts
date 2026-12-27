@@ -69,8 +69,8 @@ function assemble(parts: Parts, compressed: Map<string, Uint8Array>) {
     long(0x02014b50);
     short(20);
     fields(file);
-    short(0);
-    short(file.method);
+    short(0); // comment length
+    short(0); // disk number start (single-file archive)
     short(0);
     long(0);
     long(file.offset);

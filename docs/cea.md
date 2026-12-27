@@ -21,8 +21,8 @@ node cli.mjs --format migrate --out stored small/old.cea.migrate.cea
 
 迁移核验输入和输出，逐项保留内容，包含可选原件与不可信预览。分享前务必检查。普通 `--format cea` 会从工作文档重新导出，默认不带原件或扩展。不要用它替换唯一副本。
 
-可选 manifest.extensions 支持最多 32 个键，键名匹配 `^[a-z][a-z0-9-]{0,31}\.[a-z][a-z0-9-]{0,31}$`，字符串值最多 1024 个 UTF-16 代码单元。未知扩展仅作为数据返回，不解释或执行。未知清单字段和额外路径拒绝。参见[对话结构](conversation-v4.schema.json)。Schema 仅检查结构，完整验证还要检查引用、资源和各项预算。SHA-256 不提供签名、来源认证或加密。修订历史由资料库备份保留，单份 CEA 保存一个文档快照。
+可选 manifest.extensions 支持最多 32 个键（整个 manifest 限 65536 字节），键名匹配 `^[a-z][a-z0-9-]{0,31}\.[a-z][a-z0-9-]{0,31}$`，字符串值最多 1024 个 UTF-16 代码单元。未知扩展仅作为数据返回，不解释或执行。未知清单字段和额外路径拒绝。参见[对话结构](conversation-v4.schema.json)。Schema 仅检查结构，完整验证还要检查引用、资源和各项预算。SHA-256 不提供签名、来源认证或加密。修订历史由资料库备份保留，单份 CEA 保存一个文档快照。
 
 ## 资料库备份 1
 
-.cebackup 沿用相同的 ZIP 子集。library.json 保存 version 1 与 entries 数组，SHA256 为此文件的 64 位小写十六进制摘要。每项的 title、source、tags、star、removed、可选 progress（0 至 1）、related（包内零基记录下标）和 versions 描述一次备份中的记录。所有版本按记录和版本顺序连续编号，自 1 起放在 records/N.cea，各版本的 time 和 sha256 对应保存时间和该文件摘要。备份器不会递归打包备份。恢复时只接受完整集合，重新计算内容哈希并分配新记录 ID。请妥善保管未加密的包。
+.cebackup 沿用相同的 ZIP 子集。library.json 保存 version 1 与 entries 数组，SHA256 为此文件的 64 位小写十六进制摘要。每项的 title、source、tags、star、removed、可选 progress（0 至 1）与 anchor（消息节点 ID）、related（包内零基记录下标）和 versions 描述一次备份中的记录。所有版本按记录和版本顺序连续编号，自 1 起放在 records/N.cea，各版本的 time 和 sha256 对应保存时间和该文件摘要。备份器不会递归打包备份。恢复时只接受完整集合，重新计算内容哈希并分配新记录 ID。请妥善保管未加密的包。
