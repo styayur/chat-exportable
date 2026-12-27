@@ -24,7 +24,7 @@ export interface SourceNode {
 const fields =
   /^(?:aria-[\w-]+|role|data-(?:message-author-role|message-id|testid|author|role|d-(?:component|direction|align|justify|has-border|weight|size)|w-component|layout|card|question|quiz|variable|unit|chart)|type|name|required|for|lang|dir|id|href|checked|selected|step|min|max|d|viewBox|width|height|x|y|cx|cy|r|points|transform)$/;
 export function sourceIndex(raw: RawInput, doc?: Document, elements?: Map<number, Element>) {
-  if (raw.html.length > LIMITS.maxHtmlChars || raw.text.length > LIMITS.maxTextChars)
+  if (raw.html.length > LIMITS.maxHtmlChars || raw.text.length > LIMITS.maxJsonChars)
     throw new InputLimitError("input-too-large", "Source index limit");
   const nodes: SourceNode[] = [];
   const spans = new Map<string, number[]>();

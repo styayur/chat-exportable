@@ -104,7 +104,11 @@ export function conversationToJson(conversation: Conversation, pretty = true): s
   let json = JSON.stringify(payload, null, pretty ? 2 : 0).replace(/</g, "\\u003c");
   if (pretty && json.length >= LIMITS.maxTextChars)
     json = JSON.stringify(payload).replace(/</g, "\\u003c");
-  return `${json}\n`;
+  if (json.length + 1 > LIMITS.maxJsonChars)
+    throw new InputLimitError("input-too-large", "JSON export exceeds the import budget");
+  // Apply the same structural limits before offering the download.
+  parseConversationJson(json);
+  return json + "\n";
 }
 
 function fail(path: string, expected: string): never {
@@ -405,7 +409,7 @@ function validateDiagnostics(value: unknown, path: string): Diagnostic[] {
 }
 
 export function parseConversationJson(text: string): ConversationExport {
-  if (text.length > LIMITS.maxTextChars)
+  if (text.length > LIMITS.maxJsonChars)
     throw new InputLimitError("input-too-large", "JSON character limit");
   let raw: unknown;
   try {
@@ -425,6 +429,7 @@ export function parseConversationJson(text: string): ConversationExport {
     fail("$.schemaVersion", "1, 2, 3 or 4");
   // Bound recursive validation before descending into untrusted objects.
   const pending: [unknown, number][] = [[raw, 0]];
+  let count = 0;
   while (pending.length) {
     const pair = pending.pop();
     if (!pair) break;
@@ -432,7 +437,11 @@ export function parseConversationJson(text: string): ConversationExport {
     if (depth > LIMITS.maxDomDepth)
       throw new InputLimitError("nesting-limit", "JSON nesting limit");
     if (item && typeof item === "object") {
-      for (const child of Object.values(item)) pending.push([child, depth + 1]);
+      for (const key in item) {
+        if (!Object.hasOwn(item, key)) continue;
+        if (++count > LIMITS.maxJsonNodes) throw new InputLimitError("input-too-large","JSON node limit");
+        pending.push([(item as Record<string,unknown>)[key], depth + 1]);
+      }
     }
   }
   const exportedAt = expectString(raw.exportedAt, "$.exportedAt");
@@ -446,6 +455,12 @@ export function parseConversationJson(text: string): ConversationExport {
   const messages = expectArray(conv.messages, "$.conversation.messages").map((message, index) =>
     validateMessage(message, `$.conversation.messages[${index}]`),
   );
+  if (messages.length > LIMITS.maxMessages) throw new InputLimitError("input-too-large","JSON message limit");
+  let blocks = 0, cells = 0;
+  for(const m of messages) walkBlocks(m.blocks,b=>{
+    if (b.type==="table") for(const row of b.rows) cells+=row.cells.length;
+    if(++blocks>LIMITS.maxBlocks || cells>LIMITS.maxTableCells) throw new InputLimitError("input-too-large","JSON document limit");
+  });
   if (raw.schemaVersion !== 4)
     for (const m of messages)
       walkBlocks(m.blocks, (b) => {

@@ -69,7 +69,7 @@ export const adapters: AdapterContract[] = [
     citations: "validated links",
     math: "typed",
     interaction: "validated models",
-    limits: "schemas 1–3",
+    limits: "schemas 1–4",
   },
 ];
 

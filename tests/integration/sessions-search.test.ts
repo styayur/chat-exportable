@@ -41,18 +41,28 @@ describe("sessions persistence", () => {
     expect(loadSessions()).toHaveLength(0);
   });
 
-  it("keeps newest sessions within configured limit and reports dropped", () => {
+  it("refuses excess saves, preserving every existing session in order", () => {
     const { conversation } = buildConversation({ html: "", text: "短对话" });
     const total = LIMITS.maxLocalSessions + 3;
     let lastDropped = 0;
+    const ids: string[]=[];
     for (let i = 0; i < total; i += 1) {
       const result = saveSession(conversation);
-      expect(result.ok).toBe(true);
-      if (result.ok) lastDropped += result.dropped;
+      expect(result.ok).toBe(i<LIMITS.maxLocalSessions);
+      if (result.ok) {lastDropped+=result.dropped; ids.unshift(result.session.id)}
+      else expect(result.reason).toBe("quota");
     }
     const sessions = loadSessions();
     expect(sessions.length).toBe(LIMITS.maxLocalSessions);
-    expect(lastDropped).toBe(total - LIMITS.maxLocalSessions);
+    expect(lastDropped).toBe(0);
+    expect(sessions.map(s=>s.id)).toEqual(ids);
+  });
+
+  it("does not overwrite unreadable data",()=>{
+    const key="chat-exportable:sessions:v1";
+    localStorage.setItem(key,"{");
+    expect(saveSession(buildConversation({text:"test",html:""}).conversation).ok).toBe(false);
+    expect(localStorage.getItem(key)).toBe("{");
   });
 
   it("clears all local sessions", () => {

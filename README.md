@@ -1,5 +1,7 @@
 # chat-exportable
 
+[ZeroVer · 0.x.y · ROADMAP](ROADMAP.md) · [工作台与迁移说明](docs/workstation.md)
+
 ## v0.10.1 — Fidelity Stable
 
 [Release notes](docs/releases/v0.10.1.md) · [Reading and export](docs/fidelity.md) · [RFB v1](docs/rfb-v1.md)

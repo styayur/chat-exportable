@@ -1,5 +1,7 @@
 # Architecture
 
+[工作台与版本演进](workstation.md) · Source IR (evidence.ts) → reconstruction.ts / interaction → normalized Semantic IR → draft.ts / transaction.ts → render / export. Captured input, user revisions and derived analysis have separate lifetimes. JSON v1–4 carries normalized content, optional node identities and diagnostics. It excludes raw source. Both directions enforce the same 16,000,000 UTF-16 unit JSON limit, independently of text (2M) and HTML (4M).
+
 ## Overview
 
 chat-exportable is a static single-page application with no server runtime. All work happens in the browser (or jsdom in tests):
@@ -37,7 +39,7 @@ Format detection ──► Adapter ──► Recovery ──► Normalization �
   - `normalize.ts` — enforces limits, normalizes language aliases, converts `mermaid` code to mermaid blocks (or degrades to plain code at limits), marks oversized code/formulas, sanitizes links/images/attachments, merges adjacent text, trims edges, and flattens overly deep nesting.
   - `sanitize.ts` — URL scheme allowlist, image/attachment classification, language normalization, DOMPurify-based sanitizers for math, highlighted code, and Mermaid SVG.
   - `limits.ts` — all input/output caps in one place plus `InputLimitError`.
-  - `serialize/toJson.ts` — versioned export envelope (`chat-exportable/conversation`, `schemaVersion: 1 | 2`) with a validator that projects known fields and re-normalizes on import.
+  - `serialize/toJson.ts` — versioned export envelope (`chat-exportable/conversation`, `schemaVersion: 1 | 2 | 3 | 4`) with a validator that projects known fields and re-normalizes on import.
   - `serialize/toMarkdown.ts` — deterministic Markdown serializer that escapes text, preserves math/code/tables/lists/images, and marks unavailable attachments explicitly.
   - `conversation.ts` — orchestrator `buildConversation(raw)` returning IR + parse timings; handles JSON import short-circuit.
 
@@ -59,7 +61,7 @@ Format detection ──► Adapter ──► Recovery ──► Normalization �
 - **app.ts** — controller: state machine between empty and reading views, paste capture, manual paste dialog, rendering lifecycle (`renderSeq` guard against stale async renders), raw/IR/diagnostics/sessions dialogs, TOC, search, collapse/copy, export/print, locale switching, external image explicit load, confirmation dialog, PWA status, and a read-only test/benchmark hook `window.__chatExportable` (`version`, `getState()`).
 - **i18n.ts** — zh/en UI strings and helpers.
 - **search.ts** — text-node TreeWalker highlighter; skips UI chrome; marks up to `LIMITS.maxSearchHits`; supports wrap-around navigation.
-- **sessions.ts** — versioned `localStorage` session store (`chat-exportable:sessions:v1`), quota-aware save that trims oldest entries, restore through JSON validation, raw-text retention without raw HTML.
+- **sessions.ts** — versioned `localStorage` session store (`chat-exportable:sessions:v1`), non-evicting quota checks, restore through JSON validation, raw-text retention without raw HTML.
 
 ### Styling and shell
 

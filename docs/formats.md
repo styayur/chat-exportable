@@ -1,5 +1,7 @@
 # Formats
 
+[工作台与版本演进](workstation.md) · Source IR (evidence.ts) → reconstruction.ts / interaction → normalized Semantic IR → draft.ts / transaction.ts → render / export. Captured input, user revisions and derived analysis have separate lifetimes. JSON v1–4 carries normalized content, optional node identities and diagnostics. It excludes raw source. Both directions enforce the same 16,000,000 UTF-16 unit JSON limit, independently of text (2M) and HTML (4M).
+
 ## Input formats
 
 | Format | Detected by | Adapter | Notes |
@@ -62,7 +64,7 @@ Schema 1 example
 - Raw clipboard HTML/text is intentionally **excluded** from JSON exports.
 - Roles: `user`, `assistant`, `system`, `tool`, `unknown`; `roleLabel` optionally preserves an explicit unknown label.
 - Inline nodes: `text`, `strong`, `emphasis`, `delete`, `inlineCode`, `math` (`tex`, optional `fallback`), `link` (`href`, optional `title`), `image` (`src`, `alt`, optional `title`, `kind`: `remote|data|blocked`), `break`, `sub`, `sup`, `mark`, `kbd`, `attachment` (`name`, optional `href`, `available`).
-- Block nodes: `paragraph`, `heading` (1–6), `list` (`ordered`, `start`, `tight`, items with `checked: true|false|null`), `blockquote`, `code` (`lang?`, `title?`, `code`, `highlight?`), `math`, `table` (per-column `align`, rows with header flag and cells supporting `colspan`/`rowspan`/alignment), `thematicBreak`, `mermaid`.
+- Block nodes include nested semantic groups with explicit layout, geometry and validated interaction models as well as `paragraph`, `heading` (1–6), `list` (`ordered`, `start`, `tight`, items with `checked: true|false|null`), `blockquote`, `code` (`lang?`, `title?`, `code`, `highlight?`), `math`, `table` (per-column `align`, rows with header flag and cells supporting `colspan`/`rowspan`/alignment), `thematicBreak`, `mermaid`.
 - Import validation rejects malformed JSON, wrong schema versions, unknown block/inline types, out-of-range heading levels, and invalid roles/formats with a descriptive error.
 
 ## Export formats
@@ -118,4 +120,4 @@ See above. Pretty-printed by default; re-importable through the paste pipeline.
 
 ## Identity and migration
 
-Schemas 1–3 accept an optional independently versioned identity table. Never use an array index as a durable ID. Older exports are migrated on first access. See [portable document draft 1](universality.md).
+Schemas 1–4 accept an optional independently versioned identity table. Never use an array index as a durable ID. Older exports are migrated on first access. See [portable document draft 1](universality.md).

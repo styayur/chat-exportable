@@ -158,6 +158,7 @@
               <button class="raw-tab" id="edit-redo">重做</button>
               <button class="raw-tab" id="edit-reset">还原</button>
               <button class="raw-tab" id="edit-compare" aria-expanded="false">对照</button>
+              <label class="raw-tab"><input type="checkbox" id="keep-draft"><span id="draft-label">本地保留草稿和原文</span></label>
               <button class="raw-tab" id="edit-revise" aria-expanded="false" aria-controls="edit-fields">修订</button>
             </div>
             <div id="edit-fields" hidden></div>
@@ -218,6 +219,7 @@
               <button type="button" class="button button--quiet" id="btn-file"></button>
               <input type="file" id="local-file" accept=".md,.txt,.html,.json" hidden />
             </div>
+            <div id="recover-drafts"></div>
             <p class="info-lead" id="guide-lead"></p>
             <ol class="guide-steps" id="guide-steps"></ol>
             <h3 class="info-subtitle" id="guide-keyboard-title"></h3>

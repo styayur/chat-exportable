@@ -1,3 +1,5 @@
+import { removeTracking } from "../core/cleanTracking";
+import { recoveryDraft } from "./recoveryDraft";
 import { review } from "./review";
 import { editComponents } from "./components";
 import { identity, restoreIdentity } from "../core/identity";
@@ -327,7 +329,21 @@ export function initApp(): void {
     );
     structuredPanel.hidden = structuredFields.hidden;
   }
+  const recovery = recoveryDraft(async (result,item)=>{
+    if(dirty && !(await askConfirm(discard())))return;
+    await setConversation(result);
+    switchView("edit");
+    mode.value=item.mode;
+    showDraft();
+    recovery.resume(item.id);
+    apply({value:item.value,cursor:item.cursor});
+    flushDraft();
+  },()=>showToast(strings.toastSaveFailed));
+  recovery.enable.onchange=()=>{
+    if(recovery.enable.checked && original)recovery.schedule(original,activeMode,last.value,last.cursor);
+  };
   function resetEditor(doc: Conversation | null) {
+    recovery.reset();
     structuredId = undefined;
     structuredPanel.open = false;
     structuredPanel.hidden = true;
@@ -460,6 +476,7 @@ export function initApp(): void {
   function change() {
     if (!draft) return;
     last = { value: value(), cursor: left.length + input.selectionStart };
+    if(original) recovery.schedule(original,activeMode,last.value,last.cursor);
     const base = draft.base[activeMode];
     dirty = last.value !== (saved ?? (structuredId ? undefined : base));
     pending = true;
@@ -685,6 +702,7 @@ export function initApp(): void {
     dom.pasteTextarea.placeholder = strings.pasteDialogPlaceholder;
     setText(dom.pasteCancel, strings.pasteDialogCancel);
     setText(dom.pasteLoad, strings.pasteDialogLoad);
+    setText(el("draft-label"),locale==="zh"?"本地保留草稿和原文":"Keep draft and original locally");
     setText(dom.sessionsTitle, strings.sessionsTitle);
     setText(dom.sessionsNote, strings.sessionsLocalNote);
     setText(dom.sessionsEmpty, strings.sessionsEmpty);
@@ -1078,23 +1096,7 @@ export function initApp(): void {
         reconstruction:el<HTMLInputElement>("auto-recovery").checked?{}:false,
       });
       if (el<HTMLInputElement>("clean-tracking").checked) {
-        for (const message of result.conversation.messages)
-          walkBlocks(message.blocks, (b) => {
-            if (b.type === "paragraph" || b.type === "heading")
-              for (const node of b.children) {
-                if (node.type !== "link" || !/^https?:/.test(node.href)) continue;
-                const [base, fragment] = node.href.split(/#(.*)/s);
-                const q = base.indexOf("?");
-                if (q < 0) continue;
-                const params = base.slice(q + 1).split("&");
-                const kept = params.filter((s) => !/^utm_(?:medium|source|campaign)=/i.test(s));
-                if (kept.length !== params.length)
-                  node.href =
-                    base.slice(0, q) +
-                    (kept.length ? "?" + kept.join("&") : "") +
-                    (fragment === undefined ? "" : "#" + fragment);
-              }
-          });
+        removeTracking(result.conversation);
       }
     } catch (error) {
       const message =
@@ -1922,6 +1924,7 @@ export function initApp(): void {
     }
     updateSessionsCount();
     dirty = false;
+    recovery.clear();
     if (draft) saved = last.value;
     status();
     showToast(strings.toastSaved);
@@ -2330,7 +2333,7 @@ export function initApp(): void {
   dom.btnDeleteAllLocal.addEventListener("click", async () => {
     const ok = await askConfirm(strings.confirmDeleteAll);
     if (!ok) return;
-    deleteAllSessions();
+    try {deleteAllSessions()} catch {showToast(strings.toastSaveFailed);return}
     updateSessionsCount();
     renderSessionsDialog();
     showToast(strings.toastAllDeleted);
@@ -2356,7 +2359,7 @@ export function initApp(): void {
     } else if (action === "delete") {
       void askConfirm(strings.confirmDeleteSession).then((ok) => {
         if (!ok) return;
-        deleteSession(id);
+        try {deleteSession(id)} catch {showToast(strings.toastSaveFailed);return}
         updateSessionsCount();
         renderSessionsDialog();
         showToast(strings.toastDeleted);
@@ -2367,7 +2370,7 @@ export function initApp(): void {
     if (!sessions.length) return;
     const ok = await askConfirm(strings.confirmDeleteAll);
     if (!ok) return;
-    deleteAllSessions();
+    try {deleteAllSessions()} catch {showToast(strings.toastSaveFailed);return}
     updateSessionsCount();
     renderSessionsDialog();
     showToast(strings.toastAllDeleted);

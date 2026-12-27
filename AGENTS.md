@@ -46,7 +46,7 @@ chat-exportable is a local-first Vue-free static web app (TypeScript + Vite) tha
 
 ## Release process
 
-- Versions follow SemVer; every version gets a real tag (`vX.Y.Z`), release notes in `docs/releases/vX.Y.Z.md`, a GitHub Release with built site assets, and passing CI.
+- Use ZeroVer indefinitely (0.x.y). Development milestones use recoverable commits with Chinese summaries. Every published version gets a real tag (`vX.Y.Z`), release notes in `docs/releases/vX.Y.Z.md`, a GitHub Release with built site assets, and passing CI.
 - Keep the current GitHub Latest stable until the new release passes all gates. Never move or delete a published tag; if a release pipeline fails after tagging, fix forward with a new patch/minor version.
 - GitHub Pages deploys from `main` via Actions (`pages` build type); production must match the final release commit.
 

@@ -5,7 +5,7 @@ import { conversationToPlainText } from "../core/ir";
 import { buildConversationExport, parseConversationJson, type ConversationExport } from "../core/serialize/toJson";
 import type { Conversation, ParseResult, SourceFormat } from "../core/types";
 
-const namespace=import.meta.env.BASE_URL==="/chat-exportable-beta/"?"chat-exportable-beta":"chat-exportable";
+export const namespace=import.meta.env.BASE_URL==="/chat-exportable-beta/"?"chat-exportable-beta":"chat-exportable";
 const STORAGE_KEY = namespace+":sessions:v1";
 
 export interface SavedSession {
@@ -29,7 +29,7 @@ export function storageAvailable(): boolean {
   }
 }
 
-function isSavedSession(value: unknown): value is SavedSession {
+export function isSavedSession(value: unknown): value is SavedSession {
   if (typeof value !== "object" || value === null) return false;
   const item = value as Record<string, unknown>;
   return (
@@ -43,16 +43,16 @@ function isSavedSession(value: unknown): value is SavedSession {
   );
 }
 
+export function legacySessions(): SavedSession[] {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw === null) return [];
+  const parsed: unknown = JSON.parse(raw);
+  if (!Array.isArray(parsed) || !parsed.every(isSavedSession)) throw new Error("Invalid local records");
+  return parsed;
+}
+
 export function loadSessions(): SavedSession[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter(isSavedSession).slice(0, LIMITS.maxLocalSessions);
-  } catch {
-    return [];
-  }
+  try {return legacySessions()} catch {return []}
 }
 
 type PersistResult = { ok: true } | { ok: false; reason: "quota" | "storage" };
@@ -81,7 +81,9 @@ export function saveSession(conversation: Conversation): SaveSessionResult {
   if (!storageAvailable()) return { ok: false, reason: "storage" };
   const savedAt = new Date().toISOString();
   const ir = buildConversationExport(conversation, savedAt);
-  const existing = loadSessions();
+  let existing: SavedSession[];
+  try { existing=legacySessions(); } catch { return {ok:false,reason:"storage"} }
+  if(existing.length>=LIMITS.maxLocalSessions) return {ok:false, reason:"quota"};
   const base: SavedSession = {
     id: `s-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
     savedAt,
@@ -99,34 +101,19 @@ export function saveSession(conversation: Conversation): SaveSessionResult {
   const candidate =
     rawText && irLength + rawText.length + 4096 <= LIMITS.maxLocalStorageChars ? withRaw : base;
 
-  let sessions = [candidate, ...existing];
-  let dropped = 0;
-  while (sessions.length > LIMITS.maxLocalSessions) {
-    sessions.pop();
-    dropped += 1;
-  }
-  let result = persistSessions(sessions);
-  while (!result.ok && sessions.length > 1) {
-    sessions = sessions.slice(0, -1);
-    dropped += 1;
-    result = persistSessions(sessions);
-  }
-  if (!result.ok) return { ok: false, reason: result.reason };
-  return { ok: true, session: candidate, sessions, dropped };
+  const sessions=[candidate,...existing];
+  const result=persistSessions(sessions);
+  return result.ok ? {ok:true,session:candidate,sessions,dropped:0} : result;
 }
 
 export function deleteSession(id: string): SavedSession[] {
-  const sessions = loadSessions().filter((session) => session.id !== id);
-  persistSessions(sessions);
+  const sessions = legacySessions().filter((session) => session.id !== id);
+  if(!persistSessions(sessions).ok) throw new Error("Delete failed");
   return sessions;
 }
 
 export function deleteAllSessions(): void {
-  try {
-    localStorage.removeItem(STORAGE_KEY);
-  } catch {
-    // storage disabled
-  }
+  localStorage.removeItem(STORAGE_KEY);
 }
 
 export type RestoreResult =

@@ -89,14 +89,15 @@ export function buildConversation(
       `Clipboard HTML exceeds the ${LIMITS.maxHtmlChars.toLocaleString("en-US")} character limit.`,
     );
   }
-  if (text.length > LIMITS.maxTextChars) {
+  if (text.length > LIMITS.maxJsonChars) throw new InputLimitError("input-too-large","JSON character limit");
+  const jsonImport = !html.trim() ? tryParseJsonImport(text) : null;
+  if (!jsonImport && text.length > LIMITS.maxTextChars) {
     throw new InputLimitError(
       "input-too-large",
       `Clipboard text exceeds the ${LIMITS.maxTextChars.toLocaleString("en-US")} character limit.`,
     );
   }
 
-  const jsonImport = !html.trim() ? tryParseJsonImport(text) : null;
   if (jsonImport) {
     const t1 = now();
     const diagnostics = new DiagnosticsCollector();
@@ -110,6 +111,7 @@ export function buildConversation(
       blocks: message.blocks,
     }));
     const messages = normalizeMessages(parsed, diagnostics);
+    messages.forEach((m,i)=>{ if(jsonImport.conversation.messages[i]?.collapsed) m.collapsed=true; });
     const stats = computeStats(messages);
     const title = jsonImport.conversation.title.trim() || deriveTitle(messages);
     const t2 = now();
