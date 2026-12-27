@@ -136,7 +136,7 @@ async function main() {
   await asset("rfb-v1.json",await readFile("docs/rfb-v1.json"));
   await asset("cea-v1.schema.json", await readFile("docs/cea-v1.schema.json"));
   const base = "https://github.com/styayur/chat-exportable/blob/" + tag + "/docs/";
-  for (const name of ["cea.md", "workstation.md", "technology-v0.15.md", "sdk.md"]) {
+  for (const name of ["cea.md", "interoperability.md", "sdk.md"]) {
     const source = await readFile("docs/" + name, "utf8");
     await asset(name, source.replace(/\]\((?!https?:)([^)]+)\)/g, (_, target) =>
       "](" + new URL(target, base).href + ")"));

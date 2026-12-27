@@ -26,7 +26,8 @@ export function outputSettings(
   let range = "",
     index = -1,
     assets: Asset[] = [];
-  let original = false;
+  let original = false,
+    compress = false;
   let discardAssets = false;
   let paper = "A4",
     margin = 18,
@@ -47,6 +48,7 @@ export function outputSettings(
     discardAssets = false;
     picker.value = "";
     field("original-material").checked = original;
+    field("deflate-cea").checked = compress;
     remove.textContent = lang() === "zh" ? "清除附件" : "Remove files";
     remove.hidden = assets.length === 0;
     field("paper").value = paper;
@@ -87,6 +89,7 @@ export function outputSettings(
       if (get() !== current || !dialog.open) return;
       if (files.length || discardAssets) assets = pending;
       original = field("original-material").checked;
+      compress = field("deflate-cea").checked;
       range = spec;
       index = selected;
       paper =
@@ -215,7 +218,12 @@ export function outputSettings(
       const includeOriginal = original;
       if (includeOriginal && selected !== get())
         throw Error("Cannot include originals with a selection / 部分导出不能包含原件");
-      const content = await exportCEA(selected, { assets, locale, includeOriginal });
+      const content = await exportCEA(selected, {
+        assets,
+        locale,
+        includeOriginal,
+        compression: compress ? "deflate" : "store",
+      });
       downloadFile({ filename: stem + ".cea", mime: "application/zip", content });
     } else if (action === "html" || action === "interactive")
       downloadFile(
@@ -247,6 +255,7 @@ export function outputSettings(
     scope,
     reset(files: Asset[] = []) {
       original = false;
+      compress = false;
       field("original-material").checked = false;
       assets = files;
       range = "";

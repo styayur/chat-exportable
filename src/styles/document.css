@@ -1337,3 +1337,9 @@ h6.ce-heading {
 @media(max-width:480px) {
   .ce-rich.ce-media-entry,.ce-rich.ce-figure-group {gap:.25em .65em;grid-template-columns:5.5rem minmax(0,1fr)}
 }
+
+.ce-rich.ce-media-entry > :first-child {grid-row:1}
+.ce-media-entry .ce-media-button,.ce-figure-group .ce-media-button {white-space:nowrap;padding-inline:.35rem;font-size:.8rem;line-height:1.4}
+.ce-media-entry .ce-media-alt {overflow-wrap:anywhere;max-inline-size:100%}
+.ce-media-entry .ce-media {width:100%;min-width:0}
+@media(max-width:325px){.ce-media-entry .ce-media-button{white-space:normal}}

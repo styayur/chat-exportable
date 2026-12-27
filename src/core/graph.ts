@@ -74,7 +74,13 @@ export function componentGraph(doc: Conversation) {
           const series = primary.get(key.blocks[i])!;
           labels.forEach((value, j) => {
             const mark = series + ":mark:" + j;
-            nodes.push({ id: mark, kind: "mark", sources, evidence, value });
+            nodes.push({
+              id: mark,
+              kind: "mark",
+              sources,
+              evidence: declared ? "declared" : "inferred",
+              value,
+            });
             edges.push(
               { type: "contains", from: primary.get(chart)!, to: mark },
               { type: "visual", from: series, to: mark, label: color },

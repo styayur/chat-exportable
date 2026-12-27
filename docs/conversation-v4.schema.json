@@ -198,6 +198,10 @@
             ],
             "additionalProperties": false
           }
+        },
+        "swatch": {
+          "type": "string",
+          "pattern": "^(?:#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})|[a-zA-Z]{1,20}|[rR][gG][bB][aA]?\\([\\d., %]{5,48}\\))$"
         }
       },
       "required": [

@@ -65,7 +65,13 @@ export function organize(
     node.parentElement!.hidden = !rich;
     fields = rich ? messageFields(doc, picker.selectedIndex) : [];
     node.replaceChildren(
-      ...fields.map((f) => new Option(f.kind + " · " + f.text.slice(0, 44), f.id)),
+      ...fields.map(
+        (f) =>
+          new Option(
+            f.kind + " · " + f.text.slice(0, 44),
+            f.id + (f.labelIndex === undefined ? "" : "/" + f.labelIndex),
+          ),
+      ),
     );
     if (rich) select();
     else {
@@ -78,6 +84,7 @@ export function organize(
   }
   function stage() {
     if (!fields.length || before === body.value) return;
+    const selectedRole = role.value;
     const id = node.value;
     const change = editField(doc, fields[node.selectedIndex], body.value);
     undo.push(doc);
@@ -85,6 +92,7 @@ export function organize(
     redo.length = 0;
     doc = change.after;
     update();
+    role.value = selectedRole;
     node.value = id;
     select();
     error.textContent =
@@ -266,7 +274,7 @@ export function libraryTools(
         });
       },
     ),
-    batch(t("按勾选顺序合并正文", "Merge text in selection order"), async (records) => {
+    batch(t("按勾选顺序合并正文与附件", "Merge text and files in selection order"), async (records) => {
       const docs: Conversation[] = [];
       const files: Asset[] = [];
       const seen = new Set<string>();

@@ -738,7 +738,7 @@ function renderImage(doc: Document, node: ImageInline, ctx: RenderContext, block
       head.appendChild(make(doc, "span", "ce-media-title", ctx.locale==="zh"?"图片":"Image"));
       media.appendChild(head);
       media.appendChild(make(doc, "code", "ce-media-url", displayUrl(safe)));
-      if(ctx.mode==="export"){
+      if(ctx.mode==="export"&&block){
         const link=make(doc,"a","ce-media-alt",node.alt||(ctx.locale==="zh"?"图片":"Image"));
         link.href=safe;
         link.rel="noopener noreferrer";

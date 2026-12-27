@@ -73,6 +73,7 @@ jobs:
             v0.10.0-alpha.1) TITLE="chat-exportable $TAG — Perception" ;;
             v0.10.0-alpha.2) TITLE="chat-exportable $TAG — Reconstruction" ;;
             v0.10.0-rc.1) TITLE="chat-exportable $TAG — Consolidation" ;;
+            v0.20.0) TITLE="chat-exportable $TAG — Interoperability Stable" ;;
             v0.15.0) TITLE="chat-exportable $TAG — Workstation Stable" ;;
             v0.10.1) TITLE="chat-exportable $TAG — Fidelity Stable" ;;
             v0.10.0) TITLE="chat-exportable $TAG — Convergence" ;;
@@ -81,7 +82,7 @@ jobs:
           if [[ "$TAG" == *-* ]]; then
             EXTRA+=(--prerelease --latest=false)
           fi
-          if [ "$TAG" = "v0.15.0" ] || [ "$TAG" = "v0.10.0" ] || [ "$TAG" = "v0.10.1" ]; then
+          if [ "$TAG" = "v0.20.0" ] || [ "$TAG" = "v0.15.0" ] || [ "$TAG" = "v0.10.0" ] || [ "$TAG" = "v0.10.1" ]; then
             EXTRA+=(--latest=false)
           fi
           if [ "$TAG" = "v0.9.1" ]; then

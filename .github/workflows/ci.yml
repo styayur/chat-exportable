@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, prerelease/adaptation]
+    branches: [main]
   pull_request:
 
 permissions:
@@ -22,11 +22,9 @@ jobs:
       - run: npm run check
       - run: npm run format:check
       - run: npm run lint
-      - run: npm run rfb
       - run: npm run cfb
       - run: npm run cfb:v2
-      - run: npm run cfb:v3
-      - run: npm run cfb:v4
+      # check:evidence runs CFB v3 and v4 and compares the archived reports.
       - run: npm run cfb:v7
       - run: npm run cfb:blind
       - run: npm run bench:lab

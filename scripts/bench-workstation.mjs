@@ -69,6 +69,7 @@ console.log(
   "JSON_RESULT " +
     JSON.stringify({
       env,
+      peakRssKiB: process.resourceUsage().maxRSS,
       version: JSON.parse(readFileSync("package.json")).version,
       provenance: "synthetic",
       capturedAt: null,

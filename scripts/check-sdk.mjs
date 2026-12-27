@@ -70,14 +70,23 @@ try {
   const result = sdk.validate(await readFile(json.path, "utf8"));
   assert.equal(result.stats.imageCount, 1);
   assert.equal(cli("markdown", "sample.json")[0].snapshotOnly, true);
-  const [cea]=cli("cea","sample.json");
-  const [verified]=cli("report","sample.json.cea.cea");
-  assert.equal(verified.missing,reports[0].missing);
-  const [bundle]=cli("bundle","sample.json.cea.cea");
-  assert.equal((await readFile(bundle.path)).readUInt32LE(0),0x04034b50);
-  const word=cli("docx","sample.json")[0];
-  assert.equal(word.snapshotOnly,true);
-  assert.equal((await readFile(word.path)).readUInt32LE(0),0x04034b50);
+  const [cea] = cli("cea", "sample.json");
+  const [verified] = cli("report", "sample.json.cea.cea");
+  for (const result of cli("validate", "sample.json", "sample.json.cea.cea"))
+    assert.equal(JSON.parse(await readFile(result.path, "utf8")).valid, true);
+  assert.throws(() => cli("validate", "broken.json"));
+  const [graph] = cli("graph", "sample.json");
+  assert(JSON.parse(await readFile(graph.path, "utf8")).nodes.length);
+  const [migrated] = cli("migrate", "sample.json.cea.cea");
+  assert.deepEqual(await readFile(migrated.path), await readFile(cea.path));
+  const [book] = cli("epub", "sample.json");
+  assert.equal((await readFile(book.path)).subarray(38, 58).toString(), "application/epub+zip");
+  assert.equal(verified.missing, reports[0].missing);
+  const [bundle] = cli("bundle", "sample.json.cea.cea");
+  assert.equal((await readFile(bundle.path)).readUInt32LE(0), 0x04034b50);
+  const word = cli("docx", "sample.json")[0];
+  assert.equal(word.snapshotOnly, true);
+  assert.equal((await readFile(word.path)).readUInt32LE(0), 0x04034b50);
   const [archive, html] = cli("archive", "sample.md", "sample.html");
   const [interactive] = cli("interactive", "sample.json");
   assert.equal(await readFile(join(tmp, "sample.md"), "utf8"), source);
@@ -111,7 +120,7 @@ try {
         batchMs,
         bytes: reports.map((r) => r.bytes),
         files: files.length,
-        formats: 8,
+        formats: 12,
         network: leaks.length,
       }),
     );

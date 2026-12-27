@@ -53,7 +53,7 @@ function validated(root: Shape) {
       depth > 16 ||
       typeof shape.tag !== "string" ||
       !tags.test(shape.tag) ||
-      (depth === 0) !== (shape.tag === "svg") ||
+      (depth === 0 && shape.tag !== "svg") ||
       !Array.isArray(shape.attrs) ||
       !Array.isArray(shape.children) ||
       (shape.text !== undefined &&
@@ -167,4 +167,34 @@ export function seriesMarks(geometry: string) {
   }
   if (geometry.length <= 100000) walk(validated(JSON.parse(geometry)).root);
   return marks;
+}
+
+// Only edit visible SVG text. Point titles and numerical geometry remain evidence.
+export function diagramFields(geometry: string) {
+  if (geometry.length > 100000) throw Error("Diagram limit");
+  const { root } = validated(JSON.parse(geometry));
+  const labels: Shape[] = [],
+    transcript: Shape[] = [];
+  function visit(shape: Shape) {
+    if (shape.text?.trim()) {
+      transcript.push(shape);
+      if (shape.tag === "text") labels.push(shape);
+    }
+    shape.children.forEach(visit);
+  }
+  visit(root);
+  return {
+    labels: labels.map((n) => n.text!),
+    replace(index: number, value: string) {
+      if (!Number.isInteger(index) || !labels[index] || !value.trim() || value.length > 512)
+        throw Error("Invalid diagram label");
+      labels[index].text = value;
+      const geometry = JSON.stringify(root);
+      if (geometry.length > 100000) throw Error("Diagram limit");
+      return {
+        geometry,
+        caption: transcript.map((n) => n.text!.trim().replace(/\s+/g, " ")).join(" · "),
+      };
+    },
+  };
 }
