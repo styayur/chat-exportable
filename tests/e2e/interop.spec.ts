@@ -160,6 +160,9 @@ test("split and merge retain an attachment and inline reference with no implicit
       buffer: Buffer.from("asset-search-token"),
     });
   await page.locator("#apply-export").click();
+  // Escape should dismiss the reopened menu, never cancel the asynchronous file read.
+  await expect(page.locator("#export-settings")).toBeHidden();
+  await expect(page.locator("#export-menu")).toBeVisible();
   await page.keyboard.press("Escape");
   await openMoreMenu(page);
   await page.locator("[data-more=organize]").click();
