@@ -18,6 +18,7 @@ await build({
   },
 });
 const require = createRequire(import.meta.url);
+execFileSync(process.execPath, ["scripts/complete-notices.mjs", out], { stdio: "inherit" });
 const tsc = path.join(path.dirname(require.resolve("typescript/package.json")), "bin", "tsc");
 execFileSync(process.execPath, [tsc, "-p", "tsconfig.sdk.json"], { stdio: "inherit" });
 // NodeNext requires explicit suffixes, including on import() types.

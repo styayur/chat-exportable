@@ -37,6 +37,27 @@ async function main() {
   if (tag !== `v${version}`) {
     throw new Error(`Tag ${tag} does not match package.json version ${version}`);
   }
+  const site = path.join(ROOT, "dist");
+  const index = await readFile(path.join(site, "index.html"), "utf8");
+  const source = index.match(/github\.com\/styayur\/chat-exportable\/tree\/([0-9a-f]{40})"/)?.[1];
+  if (!source || !index.includes(`/archive/${source}.zip`) ||
+      (process.env.GITHUB_SHA && process.env.GITHUB_SHA !== source)) {
+    throw new Error("Site source links do not match the release commit");
+  }
+  for (const file of ["LICENSE", "LICENSES/MIT.txt", "LICENSING.md", "licensing.json"]) {
+    if (!(await readFile(path.join(site, file))).equals(await readFile(path.join(ROOT, file)))) {
+      throw new Error(`Missing or modified legal file: ${file}`);
+    }
+  }
+  if (!(await readFile(path.join(ROOT, "sdk-dist/LICENSE"))).equals(await readFile(path.join(ROOT, "LICENSES/MIT.txt")))) {
+    throw new Error("SDK MIT notice mismatch");
+  }
+  for (const folder of ["dist", "sdk-dist"]) {
+    const notices = await readFile(path.join(ROOT, folder, "THIRD-PARTY.md"), "utf8");
+    if (!notices.includes("remark-math") || !notices.includes("Junyoung Choi")) {
+      throw new Error(`Incomplete package notices in ${folder}`);
+    }
+  }
   await rm(OUT_DIR, { recursive: true, force: true });
   await mkdir(OUT_DIR, { recursive: true });
 

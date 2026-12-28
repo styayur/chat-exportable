@@ -44,7 +44,7 @@ export default defineConfig({
       name: "application-license",
       transformIndexHtml(html) {
         const revision = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
-        return html.replace("__SOURCE_REVISION__", revision);
+        return html.replaceAll("__SOURCE_REVISION__", revision).replace("__SHORT_REVISION__", revision.slice(0, 12));
       },
       generateBundle() {
         for (const fileName of ["LICENSE", "LICENSES/MIT.txt", "LICENSING.md", "licensing.json"]) {
