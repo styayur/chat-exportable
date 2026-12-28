@@ -45,6 +45,12 @@ jobs:
           cd release-assets
           sha256sum "$name" >> SHA256SUMS.txt
           sha256sum -c SHA256SUMS.txt
+      - uses: styayur/portfolio-governance/actions/build-receipt@78607e42d125af76dce2f88b5925d9794cb28e0a
+        with:
+          directory: release-assets
+          inputs: |
+            package-lock.json
+            LICENSE
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: release-bundle
@@ -96,6 +102,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      attestations: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -106,6 +113,14 @@ jobs:
           path: release-assets
       - working-directory: release-assets
         run: sha256sum -c SHA256SUMS.txt
+      - uses: styayur/portfolio-governance/actions/release-trust@78607e42d125af76dce2f88b5925d9794cb28e0a
+        with:
+          phase: preflight
+          directory: release-assets
+          checksums: SHA256SUMS.txt
+          workflow: release.yml
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
