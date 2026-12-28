@@ -45,7 +45,7 @@ jobs:
           cd release-assets
           sha256sum "$name" >> SHA256SUMS.txt
           sha256sum -c SHA256SUMS.txt
-      - uses: styayur/portfolio-governance/actions/build-receipt@78607e42d125af76dce2f88b5925d9794cb28e0a
+      - uses: styayur/pfgav/actions/build-receipt@78607e42d125af76dce2f88b5925d9794cb28e0a
         with:
           directory: release-assets
           inputs: |
@@ -113,7 +113,7 @@ jobs:
           path: release-assets
       - working-directory: release-assets
         run: sha256sum -c SHA256SUMS.txt
-      - uses: styayur/portfolio-governance/actions/release-trust@78607e42d125af76dce2f88b5925d9794cb28e0a
+      - uses: styayur/pfgav/actions/release-trust@78607e42d125af76dce2f88b5925d9794cb28e0a
         with:
           phase: preflight
           directory: release-assets
