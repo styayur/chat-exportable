@@ -1,0 +1,104 @@
+{
+  "version": "0.20.1",
+  "provenance": "synthetic",
+  "capturedAt": null,
+  "env": {
+    "browser": "161.0.8219.4",
+    "node": "v26.14.0",
+    "cpu": "AMD Ryzen 7 H 255 w/ Radeon 780M Graphics",
+    "memory": 24445165568,
+    "os": "win32"
+  },
+  "rows": [
+    {
+      "width": 1180,
+      "colorScheme": "dark",
+      "firstDomMs": 94.70000004768372,
+      "completeMs": 140.5,
+      "bytes": 2323,
+      "dom": 89,
+      "heap": 9202747,
+      "overflow": 0,
+      "height": 823,
+      "rows": [
+        90,
+        90
+      ],
+      "bars": 6,
+      "swatches": 2,
+      "unexpected": []
+    },
+    {
+      "width": 360,
+      "colorScheme": "light",
+      "firstDomMs": 53.39999997615814,
+      "completeMs": 88.19999998807907,
+      "bytes": 2323,
+      "dom": 89,
+      "heap": 9223594,
+      "overflow": 0,
+      "height": 631,
+      "rows": [
+        112,
+        90
+      ],
+      "bars": 6,
+      "swatches": 2,
+      "unexpected": []
+    },
+    {
+      "width": 1180,
+      "colorScheme": "light",
+      "firstDomMs": 63.89999997615814,
+      "completeMs": 97.19999998807907,
+      "bytes": 2323,
+      "dom": 89,
+      "heap": 9280442,
+      "overflow": 0,
+      "height": 823,
+      "rows": [
+        90,
+        90
+      ],
+      "bars": 6,
+      "swatches": 2,
+      "unexpected": []
+    },
+    {
+      "width": 360,
+      "colorScheme": "dark",
+      "firstDomMs": 56.19999998807907,
+      "completeMs": 81.59999996423721,
+      "bytes": 2323,
+      "dom": 89,
+      "heap": 9264441,
+      "overflow": 0,
+      "height": 631,
+      "rows": [
+        112,
+        90
+      ],
+      "bars": 6,
+      "swatches": 2,
+      "unexpected": []
+    },
+    {
+      "width": 1180,
+      "colorScheme": "long",
+      "firstDomMs": 3090.099999964237,
+      "completeMs": 3120.300000011921,
+      "bytes": 1738514,
+      "dom": 800,
+      "heap": 34276163,
+      "overflow": 0,
+      "height": 27884,
+      "rows": [],
+      "bars": 0,
+      "swatches": 0,
+      "unexpected": []
+    }
+  ],
+  "methodology": [
+    "Synthetic interop test on a local Windows build of the 0.20.1 changes. Run scripts/bench-interop.mjs on a separate localhost port (4583); service workers disabled. Timings in milliseconds, heap in bytes. Results reflect a shared host under concurrent load. The build revision link in the local worktree reflected the pre-commit base. No release build performance is inferred."
+  ]
+}

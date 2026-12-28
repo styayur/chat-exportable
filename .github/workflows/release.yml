@@ -105,7 +105,7 @@ jobs:
           if [[ "$TAG" == *-* ]]; then
             EXTRA+=(--prerelease --latest=false)
           fi
-          if [ "$TAG" = "v0.20.0" ] || [ "$TAG" = "v0.15.0" ] || [ "$TAG" = "v0.10.0" ] || [ "$TAG" = "v0.10.1" ]; then
+          if [ "$TAG" = "v0.20.1" ] || [ "$TAG" = "v0.20.0" ] || [ "$TAG" = "v0.15.0" ] || [ "$TAG" = "v0.10.0" ] || [ "$TAG" = "v0.10.1" ]; then
             EXTRA+=(--latest=false)
           fi
           if [ "$TAG" = "v0.9.1" ]; then

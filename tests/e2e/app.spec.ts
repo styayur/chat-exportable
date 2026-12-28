@@ -217,7 +217,10 @@ test.describe("reading tools", () => {
     await page.goto("/");
     await page.locator("#btn-info").click();
     await page.locator("[data-info-tab='about']").click();
-    await page.locator("[data-locale='en']").click();
+    await expect(page.locator("#build-revision")).toHaveText(/^[0-9a-f]{12}$/);
+      await expect(page.locator("#build-revision")).toHaveAttribute("href", /\/tree\/[0-9a-f]{40}$/);
+      await expect(page.locator("#info-panel-about a[href$='THIRD-PARTY.md']")).toBeVisible();
+      await page.locator("[data-locale='en']").click();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.locator("#about-version-value")).toHaveText(JSON.parse(readFileSync("package.json","utf8")).version);
     await page.locator("[data-locale='zh']").click();

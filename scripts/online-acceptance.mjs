@@ -7,7 +7,7 @@ import { chromium } from "@playwright/test";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = process.env.CE_SITE_URL || "https://styayur.github.io/chat-exportable/";
-const EXPECTED_VERSION = process.env.CE_EXPECTED_VERSION || "0.20.0";
+const EXPECTED_VERSION = process.env.CE_EXPECTED_VERSION || "0.20.1";
 const FIXTURES = path.join(ROOT, "tests", "fixtures");
 
 const results = [];
@@ -329,7 +329,7 @@ async function main() {
       return `scope=${ready.scope}, offline reload OK`;
     });
 
-    if(["0.10.1","0.15.0","0.20.0"].includes(EXPECTED_VERSION)) await check("Fidelity reading, sources and Word export",async()=>{
+    if(["0.10.1","0.15.0","0.20.0","0.20.1"].includes(EXPECTED_VERSION)) await check("Fidelity reading, sources and Word export",async()=>{
       const html='<div data-d-component="box" data-d-direction="col" data-d-has-border><div data-d-component="row"><div data-d-component="box" data-d-direction="col"><h3>River</h3><p>Trout</p></div><div data-d-component="box" data-d-direction="col"><h3>Forest</h3><p>Birch</p></div></div></div><cite>Field News+2</cite><cite><a href="https://example.org/a">Journal</a></cite>';
       await page.evaluate(html=>{
         const e=new Event("paste",{bubbles:true,cancelable:true});
@@ -356,7 +356,7 @@ async function main() {
       return "2 groups, 1 real link, 3 missing, valid Word package signature";
     });
 
-    if (["0.15.0","0.20.0"].includes(EXPECTED_VERSION)) await check("Workstation offline CEA and local library", async () => {
+    if (["0.15.0","0.20.0","0.20.1"].includes(EXPECTED_VERSION)) await check("Workstation offline CEA and local library", async () => {
       await context.setOffline(true);
       try {
         await page.click("#btn-export");
@@ -383,7 +383,7 @@ async function main() {
       }
     });
 
-    if(EXPECTED_VERSION==="0.20.0")await check("Interoperability legend, compact media and stable field edit",async()=>{
+    if(["0.20.0","0.20.1"].includes(EXPECTED_VERSION))await check("Interoperability legend, compact media and stable field edit",async()=>{
       await page.reload({waitUntil:"domcontentloaded"});
       await page.waitForFunction(()=>window.__chatExportable);
       await paste(page,{html:await readFile(path.join(FIXTURES,"relations.html"),"utf8")});
