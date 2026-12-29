@@ -45,6 +45,12 @@ jobs:
           cd release-assets
           sha256sum "$name" >> SHA256SUMS.txt
           sha256sum -c SHA256SUMS.txt
+      - uses: styayur/pfgav/actions/build-receipt@78607e42d125af76dce2f88b5925d9794cb28e0a
+        with:
+          directory: release-assets
+          inputs: |
+            package-lock.json
+            LICENSE
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: release-bundle
@@ -52,11 +58,51 @@ jobs:
           if-no-files-found: error
           retention-days: 2
 
-  publish:
+  attest:
+    name: Attest and verify the exact release bundle
     needs: release
     runs-on: ubuntu-latest
     permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release-bundle
+          path: release-assets
+      - name: Verify checksums and require a flat release directory
+        working-directory: release-assets
+        run: |
+          set -euo pipefail
+          test -z "$(find . -mindepth 1 ! -type f -print -quit)"
+          test -z "$(find . -mindepth 1 -name '.*' -print -quit)"
+          if grep -Ev '^[a-f0-9]{64}  [A-Za-z0-9][A-Za-z0-9._-]*$' SHA256SUMS.txt; then exit 1; fi
+          sha256sum --strict --check SHA256SUMS.txt
+          diff -u <(printf '%s\n' * | grep -vx SHA256SUMS.txt | LC_ALL=C sort) <(cut -c67- SHA256SUMS.txt | LC_ALL=C sort)
+      - id: provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: release-assets/*
+          create-storage-record: false
+      - name: Verify every subject against this repository, tag, workflow and commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
+        run: |
+          set -euo pipefail
+          for file in release-assets/*; do
+            gh attestation verify "$file" --bundle "$BUNDLE" --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
+              --source-digest "$GITHUB_SHA" --source-ref "$GITHUB_REF" --deny-self-hosted-runners
+          done
+
+  publish:
+    needs: attest
+    runs-on: ubuntu-latest
+    permissions:
       contents: write
+      attestations: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -67,6 +113,14 @@ jobs:
           path: release-assets
       - working-directory: release-assets
         run: sha256sum -c SHA256SUMS.txt
+      - uses: styayur/pfgav/actions/release-trust@78607e42d125af76dce2f88b5925d9794cb28e0a
+        with:
+          phase: preflight
+          directory: release-assets
+          checksums: SHA256SUMS.txt
+          workflow: release.yml
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -116,3 +170,34 @@ jobs:
             --notes-file "$NOTES" \
             --verify-tag \
             "${EXTRA[@]}"
+  readback:
+    name: Anonymous release download and attestation verification
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      attestations: read
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release-bundle
+          path: expected
+      - name: Compare public bytes and verify published provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir downloaded
+          for file in expected/*; do
+            name=$(basename "$file")
+            target="downloaded/$name"
+            curl --proto '=https' --proto-redir '=https' --fail --silent --show-error --location \
+              --retry 4 --retry-all-errors --max-time 180 --output "$target" \
+              "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/$name"
+            cmp "$file" "$target"
+            gh attestation verify "$target" --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
+              --source-digest "$GITHUB_SHA" --source-ref "$GITHUB_REF" --deny-self-hosted-runners
+          done
+          cd downloaded
+          sha256sum --strict --check SHA256SUMS.txt
