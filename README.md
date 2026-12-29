@@ -2,16 +2,13 @@
 
 [中文说明](./README.zh-CN.md) · [Live demo](https://styayur.github.io/chat-exportable/) · [Releases](https://github.com/styayur/chat-exportable/releases)
 
-A local-first web renderer and exporter for AI conversations. Copy an AI answer or a whole thread, open the page, press **Ctrl / ⌘ + V**, and read it as a clean document that you can export.
+Copy an AI answer or a conversation. Paste it into the reader with **Ctrl+V** or **⌘V**. Check the headings and formulas, then export HTML for offline reading, Word for editing, Markdown or JSON for reuse, or print to PDF.
 
-- No login, no browser extension, no AI API, no backend.
-- Your clipboard never leaves the browser tab: parsing, rendering and export all run locally.
-- No ChatGPT private endpoints are called. Pasted content is treated as untrusted input.
-- Portable exports: self-contained offline HTML, standard Markdown, Word (DOCX), structured JSON, and print-to-PDF.
+Parsing and export run in your browser without an account, extension or AI API. Saved conversations can persist in this browser after you close the tab. Loading a remote image contacts its host. Back up the library before upgrading.
 
-Paste to read immediately. Open Info to import files, restore a draft or back up the library. Use More → Organize to edit roles and split a conversation. Export → Range & files lets you choose sections and local media. Use [CEA](docs/cea.md) for portable archives. The [SDK and CLI](docs/sdk.md) also work offline. ZeroVer keeps published versions on 0.x.y. Review [migration, evidence and limits](docs/interoperability.md).
+Open **Info** to import files or restore a draft. Use **More → Organize** to edit roles and split a conversation. Under **Export → Range & files**, choose sections and local media. For a portable archive, use [CEA](docs/cea.md). For batch work, see the [SDK and CLI](docs/sdk.md).
 
-[Try a synthetic workbook](tests/fixtures/empiria.md) · [Release notes](docs/releases/v0.20.0.md) · [Archive format](docs/cea.md) · [Roadmap](ROADMAP.md)
+[Try a synthetic workbook](tests/fixtures/empiria.md) · [Release notes](docs/releases/v0.20.1.md) · [Migration and limits](docs/interoperability.md) · [Roadmap](ROADMAP.md)
 
 ## Highlights
 
