@@ -35,7 +35,7 @@ const ZH: RenderLabels = {
   externalImage: "外部图片未加载",
   externalImageExport: "外部图片未嵌入（离线文件不会请求网络）",
   loadImage: "加载图片",
-  imageLoadFailed: "图片加载失败，请检查网络或链接是否有效。",
+  imageLoadFailed: "无法加载图片。请检查链接和网络后重试。",
   imageBlocked: "已阻止不安全的图片地址",
   mathFallback: "公式未能渲染，以下为 LaTeX 源码：",
 };
@@ -55,7 +55,7 @@ const EN: RenderLabels = {
   externalImage: "External image not loaded",
   externalImageExport: "External image not embedded (offline file makes no network requests)",
   loadImage: "Load image",
-  imageLoadFailed: "Image failed to load. Check the network or the link.",
+  imageLoadFailed: "Could not load the image. Check the link and your connection, then retry.",
   imageBlocked: "Unsafe image address blocked",
   mathFallback: "Formula could not be rendered. LaTeX source follows:",
 };

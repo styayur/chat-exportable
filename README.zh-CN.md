@@ -1,67 +1,14 @@
 # chat-exportable
 
-[ZeroVer · 0.x.y · ROADMAP](ROADMAP.md) · [CEA 与迁移](docs/cea.md)
+[English](./README.md) · [在线体验](https://styayur.github.io/chat-exportable/) · [下载](https://github.com/styayur/chat-exportable/releases)
 
-## v0.20.0 — Interoperability Stable
+复制一条 AI 回答或整段对话，在阅读页按 **Ctrl+V** 或 **⌘V** 粘贴。核对标题和公式后，可以导出 HTML 离线阅读，用 Word 继续编辑，保存 Markdown 或 JSON，也可以打印成 PDF。
 
-[发行说明](docs/releases/v0.20.0.md) · [技术调研](docs/interoperability.md)
+解析和导出在浏览器里完成，无需登录、安装扩展或调用 AI 接口。关闭标签页后，已保存的对话仍可留在这个浏览器中。手动加载远程图片会访问图片所在的网站。升级前请先备份资料库。
 
-粘贴即可阅读。信息面板提供导入、恢复草稿和资料库备份。“更多 → 整理对话”可修正角色和拆分对话。“导出 → 范围与附件”可指定章节和本地资源。长期保存请用 [CEA](docs/cea.md)，外部程序集成参见 [SDK 和 CLI](docs/sdk.md)。采用 ZeroVer，长期保持 0.x.y。详见[迁移、验收及限制](docs/interoperability.md)。
+打开“信息”导入文件或恢复草稿。在“更多 → 整理对话”中修正角色、拆分对话，在“导出 → 范围与附件”中选择章节和本地资源。[CEA](docs/cea.md) 适合打包归档，批量处理可用 [SDK 和 CLI](docs/sdk.md)。
 
-## v0.10.1 — Fidelity Stable
-
-[发行说明](docs/releases/v0.10.1.md) · [阅读与导出](docs/fidelity.md) · [阅读保真基准](docs/rfb-v1.md)
-
-保留卡片、行列与来源标识。缺失链接和恢复证据可在“信息 → 诊断”中查看。导出菜单、SDK 与命令行可生成 Word 文档。继续编辑请另存 JSON。
-
-## v0.10.0 — Convergence
-
-[正式发行说明](docs/releases/v0.10.0.md) · [帮助与迁移](docs/convergence.md) · [冻结合成测试](docs/cfb-v7.md)
-
-“原文”显示本次捕获的 SHA-256。“信息 → 诊断”可定位、比较和撤销恢复。移动端默认使用全宽工作区。没有原始函数或连线证据时保留未知，单次主动试算标为 I1。请另存原始文件。
-
-[English README](./README.md) · [在线体验](https://styayur.github.io/chat-exportable/) · [版本发布](https://github.com/styayur/chat-exportable/releases)
-
-一个本地优先的 AI 对话阅读与导出工具。复制 ChatGPT 的回答或整段对话 → 打开页面 → 按 **Ctrl / ⌘ + V** → 立即得到一份排版克制、可离线导出的独立文档。
-
-- 无需登录、无需浏览器扩展、不调用任何 AI API、无后端。
-- 粘贴内容只留在当前浏览器标签页内：解析、渲染、导出全部在本地完成，默认不上传。
-- 不调用 ChatGPT 私有接口；所有粘贴内容一律视为不可信输入。
-- 可携带的导出格式：自包含离线 HTML、标准 Markdown、Word（DOCX）、结构化 JSON、浏览器打印为 PDF。
-
-## v0.9.1 · Fidelity
-
-用本地文件入口导入有权限保存的 HTML，恢复卡片、网格、颜色、比例条与数值控件。在“编辑组件”里修复绑定。只有单点证据的乘积试算保留推测标识。详见 [CFB v6 和修复方法](docs/cfb-v6.md) 与 [发行说明](docs/releases/v0.9.1.md)。
-
-## v0.9.0 · Consonance（协同）
-
-用本地文件入口打开[合成架构图与测验](tests/fixtures/consonance.html)。可以选答、在本地记录、重置，或在**编辑 → 编辑组件**中修改卡片文字、方向、分组和题目。只有手动指定答案及解析后才会为对应题目评分。继续编辑请保存 JSON，离线答题请选择交互 HTML。
-
-[格式和边界](docs/consonance.md) · [CFB v5](docs/cfb-v5.md) · [发行说明](docs/releases/v0.9.0.md)
-
-### v0.8.0 · Universality（通用性）
-
-长文默认分段输入，可切换为“编辑全文”。分段只影响输入框，预览和导出始终包含整篇文档。普通标题和段落可局部更新。遇到公式、引用、列表等跨区块结构会回到完整解析。编辑富内容时保留区块编号，若出现冲突，请用“原文”核对。JSON 保留节点身份与交互状态。
-
-[架构、迁移与已知限制](docs/universality.md) · [SDK 和批量转换](docs/sdk.md) · [CFB v4](docs/cfb-v4.md) · [发行说明](docs/releases/v0.8.0.md)
-
-### v0.7.0 · Empiria
-
-用“打开文件”导入[合成练习文档](tests/fixtures/empiria.md)。进入“编辑”后，桌面可双栏预览，手机切到“阅读”查看结果。“原文”保留本次导入的采集快照。光标放在一行上，点“修订”可改标题、指标、链接或插入明确参数。导出使用当前有效副本，只有主动保存才写入本地会话。
-
-JSON 包含数值、引用和章节分析，检查器可查看来源节点与匹配候选。缺失链接会标注。[用法与边界](docs/empiria.md) · [发行说明](docs/releases/v0.7.0.md)
-
-### v0.6.0 · Reanimation（复动）
-
-有标题的文档在桌面默认展开左侧目录，手机上点击「目录」打开抽屉。用本地文件入口打开[合成示例](tests/fixtures/reanimation.md)，拖动滑块查看三条边长和体积。已识别的模型可导出为交互 HTML。文件仅运行随项目提供的离线阅读器。默认归档 HTML 保持无脚本。JSON v3 保留交互，兼容读取旧文档。
-
-仅重建有明确公式、参数范围、步长与初值的受支持模型，离散回放限于已记录状态。未验证真实 ChatGPT 交互组件。[输入格式、恢复规则和迁移](docs/reanimation.md) · [测试与性能](docs/cfb-v2.md)
-
-### Veracity
-
-粘贴后，评分、显式对比、论文链接、层级和时间线按原文证据组合。打开 **ⓘ → 诊断 → 剪贴板检查器**，查看格式、原始文本、恢复路径和缺失项。原始样本仅在确认后下载。使用页可手动粘贴或打开本地文件，关于页可关闭自动组合、选择清理跟踪参数并下载完整离线资源。
-
-图表有明确数据时才绘制。刻度、未配对的标签和无法操作的控件保留为有说明的静态内容。详见[恢复规则和测试边界](docs/veracity.md)。
+[试读合成示例](tests/fixtures/empiria.md) · [发行说明](docs/releases/v0.20.1.md) · [迁移与限制](docs/interoperability.md) · [版本计划](ROADMAP.md)
 
 ## 功能概览
 
@@ -139,6 +86,58 @@ npm run test:e2e   # Playwright 端到端测试（针对生产构建）
 | `v0.5.0` | Veracity | 语义恢复、公式规范化、检查器、分级离线和 CFB v1 |
 
 详见 [CHANGELOG.md](./CHANGELOG.md) 与 [docs/releases](./docs/releases)。
+
+### v0.20.0 — Interoperability Stable
+
+[发行说明](docs/releases/v0.20.0.md) · [技术调研](docs/interoperability.md)
+
+粘贴即可阅读。信息面板提供导入、恢复草稿和资料库备份。“更多 → 整理对话”可修正角色和拆分对话。“导出 → 范围与附件”可指定章节和本地资源。长期保存请用 [CEA](docs/cea.md)，外部程序集成参见 [SDK 和 CLI](docs/sdk.md)。采用 ZeroVer，长期保持 0.x.y。详见[迁移、验收及限制](docs/interoperability.md)。
+
+### v0.10.1 — Fidelity Stable
+
+[发行说明](docs/releases/v0.10.1.md) · [阅读与导出](docs/fidelity.md) · [阅读保真基准](docs/rfb-v1.md)
+
+保留卡片、行列与来源标识。缺失链接和恢复证据可在“信息 → 诊断”中查看。导出菜单、SDK 与命令行可生成 Word 文档。继续编辑请另存 JSON。
+
+### v0.10.0 — Convergence
+
+[正式发行说明](docs/releases/v0.10.0.md) · [帮助与迁移](docs/convergence.md) · [冻结合成测试](docs/cfb-v7.md)
+
+“原文”显示本次捕获的 SHA-256。“信息 → 诊断”可定位、比较和撤销恢复。移动端默认使用全宽工作区。没有原始函数或连线证据时保留未知，单次主动试算标为 I1。请另存原始文件。
+
+### v0.9.1 · Fidelity
+
+用本地文件入口导入有权限保存的 HTML，恢复卡片、网格、颜色、比例条与数值控件。在“编辑组件”里修复绑定。只有单点证据的乘积试算保留推测标识。详见 [CFB v6 和修复方法](docs/cfb-v6.md) 与 [发行说明](docs/releases/v0.9.1.md)。
+
+### v0.9.0 · Consonance（协同）
+
+用本地文件入口打开[合成架构图与测验](tests/fixtures/consonance.html)。可以选答、在本地记录、重置，或在**编辑 → 编辑组件**中修改卡片文字、方向、分组和题目。只有手动指定答案及解析后才会为对应题目评分。继续编辑请保存 JSON，离线答题请选择交互 HTML。
+
+[格式和边界](docs/consonance.md) · [CFB v5](docs/cfb-v5.md) · [发行说明](docs/releases/v0.9.0.md)
+
+### v0.8.0 · Universality（通用性）
+
+长文默认分段输入，可切换为“编辑全文”。分段只影响输入框，预览和导出始终包含整篇文档。普通标题和段落可局部更新。遇到公式、引用、列表等跨区块结构会回到完整解析。编辑富内容时保留区块编号，若出现冲突，请用“原文”核对。JSON 保留节点身份与交互状态。
+
+[架构、迁移与已知限制](docs/universality.md) · [SDK 和批量转换](docs/sdk.md) · [CFB v4](docs/cfb-v4.md) · [发行说明](docs/releases/v0.8.0.md)
+
+### v0.7.0 · Empiria
+
+用“打开文件”导入[合成练习文档](tests/fixtures/empiria.md)。进入“编辑”后，桌面可双栏预览，手机切到“阅读”查看结果。“原文”保留本次导入的采集快照。光标放在一行上，点“修订”可改标题、指标、链接或插入明确参数。导出使用当前有效副本，只有主动保存才写入本地会话。
+
+JSON 包含数值、引用和章节分析，检查器可查看来源节点与匹配候选。缺失链接会标注。[用法与边界](docs/empiria.md) · [发行说明](docs/releases/v0.7.0.md)
+
+### v0.6.0 · Reanimation（复动）
+
+有标题的文档在桌面默认展开左侧目录，手机上点击「目录」打开抽屉。用本地文件入口打开[合成示例](tests/fixtures/reanimation.md)，拖动滑块查看三条边长和体积。已识别的模型可导出为交互 HTML。文件仅运行随项目提供的离线阅读器。默认归档 HTML 保持无脚本。JSON v3 保留交互，兼容读取旧文档。
+
+仅重建有明确公式、参数范围、步长与初值的受支持模型，离散回放限于已记录状态。未验证真实 ChatGPT 交互组件。[输入格式、恢复规则和迁移](docs/reanimation.md) · [测试与性能](docs/cfb-v2.md)
+
+### Veracity
+
+粘贴后，评分、显式对比、论文链接、层级和时间线按原文证据组合。打开 **ⓘ → 诊断 → 剪贴板检查器**，查看格式、原始文本、恢复路径和缺失项。原始样本仅在确认后下载。使用页可手动粘贴或打开本地文件，关于页可关闭自动组合、选择清理跟踪参数并下载完整离线资源。
+
+图表有明确数据时才绘制。刻度、未配对的标签和无法操作的控件保留为有说明的静态内容。详见[恢复规则和测试边界](docs/veracity.md)。
 
 ## 安全与隐私
 
