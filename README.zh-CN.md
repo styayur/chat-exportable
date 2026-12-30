@@ -8,7 +8,7 @@
 
 打开“信息”导入文件或恢复草稿。在“更多 → 整理对话”中修正角色、拆分对话，在“导出 → 范围与附件”中选择章节和本地资源。[CEA](docs/cea.md) 适合打包归档，批量处理可用 [SDK 和 CLI](docs/sdk.md)。
 
-[试读合成示例](tests/fixtures/empiria.md) · [发行说明](docs/releases/v0.20.1.md) · [迁移与限制](docs/interoperability.md) · [版本计划](ROADMAP.md)
+[试读合成示例](tests/fixtures/empiria.md) · [发行说明](docs/releases/v0.20.2.md) · [迁移与限制](docs/interoperability.md) · [版本计划](ROADMAP.md)
 
 ## 功能概览
 

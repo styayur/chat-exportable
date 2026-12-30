@@ -150,6 +150,7 @@ export interface UiStrings {
   toastExportedMarkdown: string;
   toastExportedJson: string;
   toastExportFailed: string;
+  toastCopyFailed: string;
   toastCleared: string;
   toastLoaded: string;
   toastClipboardUnavailable: string;
@@ -249,7 +250,7 @@ const ZH: UiStrings = {
   infoTabGuide: "使用",
   infoTabDiagnostics: "诊断",
   infoTabAbout: "关于",
-  guideLead: "chat-exportable 是一个本地优先的 AI 对话阅读器：把从 ChatGPT 等页面复制的内容，整理成结构完整、可离线导出的文档。",
+  guideLead: "粘贴从 ChatGPT 等页面复制的对话，检查消息顺序和格式，再导出一份可离线阅读的文档。",
   guideSteps: [
     "在 ChatGPT 等页面选中回复或整段对话并复制。",
     "回到这里直接按 Ctrl / ⌘ + V，或点击空状态中的“从剪贴板粘贴”。",
@@ -340,13 +341,14 @@ const ZH: UiStrings = {
   toastExportedMarkdown: "已导出 Markdown",
   toastExportedJson: "已导出结构化 JSON",
   toastExportFailed: "导出失败",
+  toastCopyFailed: "复制失败。请检查剪贴板权限后重试。",
   toastCleared: "已清除当前内容",
   toastLoaded: "已载入并解析",
   toastClipboardUnavailable: "无法直接读取剪贴板，请手动粘贴",
   toastEmptyPaste: "剪贴板中没有可解析的文本",
   toastPrintHint: "已在打印对话框中打开“另存为 PDF”",
   toastPrintLarge: "文档较大，打印或生成 PDF 可能需要较长时间",
-  toastRestoredNoHtml: "已打开本地记录；原始剪贴板 HTML 未保留",
+  toastRestoredNoHtml: "已打开本地记录。记录中不含原始剪贴板 HTML。",
   toastImageFailed: "无法加载图片。请检查链接和网络后重试。",
   toastLocalUnavailable: "当前浏览器不支持本地存储",
   toastNoMarkdown: "当前没有可复制的内容",
@@ -439,7 +441,7 @@ const EN: UiStrings = {
   infoTabGuide: "Guide",
   infoTabDiagnostics: "Diagnostics",
   infoTabAbout: "About",
-  guideLead: "chat-exportable is a local-first reader for AI conversations: paste what you copied from ChatGPT or another page and get a structurally complete document you can export offline.",
+  guideLead: "Paste a conversation from ChatGPT or another page. Check the message order and formatting before exporting a copy to read offline.",
   guideSteps: [
     "Select a reply or a whole conversation in ChatGPT and copy it.",
     "Return here and press Ctrl / ⌘ + V, or use “Paste from clipboard” on the start screen.",
@@ -530,13 +532,14 @@ const EN: UiStrings = {
   toastExportedMarkdown: "Markdown exported",
   toastExportedJson: "Structured JSON exported",
   toastExportFailed: "Export failed",
+  toastCopyFailed: "Copy failed. Check clipboard permissions and try again.",
   toastCleared: "Current content cleared",
   toastLoaded: "Loaded and parsed",
   toastClipboardUnavailable: "Clipboard could not be read directly. Paste manually instead",
   toastEmptyPaste: "No parseable text in the clipboard",
   toastPrintHint: "Print dialog opened — choose “Save as PDF”",
   toastPrintLarge: "This document is large; printing or generating the PDF may take a while",
-  toastRestoredNoHtml: "Local record opened; the original clipboard HTML was not kept",
+  toastRestoredNoHtml: "Opened the saved conversation. It does not include the original clipboard HTML.",
   toastImageFailed: "Could not load the image. Check the link and your connection, then retry.",
   toastLocalUnavailable: "Local storage is not supported in this browser",
   toastNoMarkdown: "Nothing to copy yet",

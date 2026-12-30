@@ -1958,7 +1958,7 @@ export function initApp(): void {
     let ok=false;
     try{ok=await copyToClipboard(conversationToMarkdown(output.scope(), { locale }))}
     catch(error){showToast((error as Error).message);return}
-    showToast(ok ? strings.toastCopied : strings.toastExportFailed);
+    showToast(ok ? strings.toastCopied : strings.toastCopyFailed);
   }
 
   async function copyPlainText(): Promise<void> {
@@ -1968,7 +1968,7 @@ export function initApp(): void {
     }
     closeMenus();
     const ok = await copyToClipboard(conversationToPlainText(conversation));
-    showToast(ok ? strings.toastCopied : strings.toastExportFailed);
+    showToast(ok ? strings.toastCopied : strings.toastCopyFailed);
   }
 
   let saving=false;
@@ -2308,7 +2308,7 @@ export function initApp(): void {
       return;
     }
     const ok = await copyToClipboard(value);
-    showToast(ok ? strings.toastCopied : strings.toastExportFailed);
+    showToast(ok ? strings.toastCopied : strings.toastCopyFailed);
   });
 
   dom.tocList.addEventListener("click", (event) => {
@@ -2338,7 +2338,7 @@ export function initApp(): void {
     if (!message) return;
     if (action === "copy-message") {
       void copyToClipboard(messageToMarkdown(message)).then((ok) => {
-        showToast(ok ? strings.toastCopiedMessage : strings.toastExportFailed);
+        showToast(ok ? strings.toastCopiedMessage : strings.toastCopyFailed);
       });
     } else if (action === "toggle-collapse") {
       const section = actionButton.closest<HTMLElement>(".ce-message");
@@ -2400,7 +2400,7 @@ export function initApp(): void {
   });
   dom.btnCopyDiagnostics.addEventListener("click", async () => {
     const ok = await copyToClipboard(JSON.stringify(diagnosticsPayload(), null, 2));
-    showToast(ok ? strings.diagCopied : strings.toastExportFailed);
+    showToast(ok ? strings.diagCopied : strings.toastCopyFailed);
   });
 
   for (const button of dom.localeButtons) {
@@ -2423,7 +2423,7 @@ export function initApp(): void {
   // IR dialog copy
   dom.irCopy.addEventListener("click", async () => {
     const ok = await copyToClipboard(dom.irPre.textContent ?? "");
-    showToast(ok ? strings.toastCopied : strings.toastExportFailed);
+    showToast(ok ? strings.toastCopied : strings.toastCopyFailed);
   });
 
   dom.sessionsList.addEventListener("click",async event=>{
