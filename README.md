@@ -8,7 +8,7 @@ Parsing and export run in your browser without an account, extension or AI API. 
 
 Open **Info** to import files or restore a draft. Use **More → Organize** to edit roles and split a conversation. Under **Export → Range & files**, choose sections and local media. For a portable archive, use [CEA](docs/cea.md). For batch work, see the [SDK and CLI](docs/sdk.md).
 
-[Try a synthetic workbook](tests/fixtures/empiria.md) · [Release notes](docs/releases/v0.20.1.md) · [Migration and limits](docs/interoperability.md) · [Roadmap](ROADMAP.md)
+[Try a synthetic workbook](tests/fixtures/empiria.md) · [Release notes](docs/releases/v0.20.2.md) · [Migration and limits](docs/interoperability.md) · [Roadmap](ROADMAP.md)
 
 ## Highlights
 
