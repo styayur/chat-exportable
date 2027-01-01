@@ -1,8 +1,12 @@
 # Screenshots
 
+## Interoperability
+
+The [v0.15.0 and v0.20.0 comparison](../interoperability.md) uses the same [synthetic legend and media fixture](../../tests/fixtures/relations.html). The six values illustrate a reported layout issue. They are separate from the browser timing measurements.
+
 ## Universality
 
-Headless Chromium 161.0.8219.4 on Windows x64, local 0.8.0 production build. The content is the synthetic [Empiria Markdown fixture](../../tests/fixtures/empiria.md). Set CE_SCREENSHOTS to an output directory and run `npm run bench:editor` after building. Mobile mode uses touch emulation in a desktop browser. All viewports are 888 CSS pixels high.
+Headless Chromium 161.0.8219.4 on Windows x64, local 0.8.0 production build. The content is the synthetic [Empiria Markdown fixture](../../tests/fixtures/empiria.md). For that version, check out v0.8.0, build the site, set `CE_SCREENSHOTS` to an output directory and run `npm run bench:editor`. Mobile mode uses touch emulation in a desktop browser. All viewports are 888 CSS pixels high.
 
 | Width | Reader | Editor | Table of contents | Dark mode |
 | --- | --- | --- | --- | --- |
@@ -29,4 +33,4 @@ Captured from the production build (`vite preview` at `/chat-exportable/`) with 
 | `dark-reading.png` | Dark colour scheme using `prefers-color-scheme` tokens and dual-theme Shiki output. |
 | `export-offline.png` | Exported self-contained offline HTML opened from disk: embedded typography, math and tables with no interactive chrome. |
 
-Visual notes: Terics-inspired quiet paper surface (`#f8faf6`), deep green accent (`#315b50`), generous whitespace, restrained borders/shadows, sans UI chrome and readable document typography. Light-mode Shiki uses `github-light-high-contrast` so code tokens meet WCAG AA contrast on the paper surface.
+Visual notes: Terics-inspired quiet paper surface (`#f8faf6`), deep green accent (`#315b50`), generous whitespace, restrained borders/shadows, sans UI chrome and readable document typography. Light-mode Shiki uses `github-light-high-contrast`. Assess contrast against the actual foreground and background colors for the version you ship.

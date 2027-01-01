@@ -1,5 +1,7 @@
 # Universality · source, identity and transactions
 
+This guide describes v0.8.0. [Consonance](consonance.md) added schema 4 and structured edits. Later versions introduced [opt-in original storage](workstation.md), [archive migration and paged reading](interoperability.md). See [current formats](formats.md) before implementing an importer.
+
 ## Capture and Source IR
 
 The browser holds raw clipboard channels in memory. A raw download requires explicit confirmation. The pipeline checks input budgets before constructing a bounded tree using an inert DOM. Source IR consists of integer-addressed nodes with parent, previous sibling, tag, allowed attributes and text or line offset. HTML and plain-text spans share an index. This includes message roles, heading levels, safe hrefs, explicit chart markers, variable and unit labels, range values, ARIA and supported geometry attributes. The text index retains up to 32 candidates per key, with at most 40,000 HTML nodes and 80,000 combined nodes. Check the truncated flag and source-truncated diagnostic. A local index may contain sensitive text, including otherwise ignored nodes. Do not share it unredacted.

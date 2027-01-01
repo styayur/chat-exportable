@@ -1,5 +1,7 @@
 # Benchmarks
 
+These measurements are version-specific. For later results, see [Consonance](performance-v0.9.0.md), [Workstation](workstation.md) and [Interoperability](interoperability.md). The [v0.20.3 synthetic run](performance-v0.20.3.json) records the browser, host, viewport and per-case timings. The inputs and machines differ across versions.
+
 ## Universality · 2026-12-26
 
 [Browser and jsdom results, editing, interaction, storage and CLI](performance-v0.8.0.md) · [Raw runs and environments](performance-v0.8.0.json)
@@ -77,7 +79,7 @@ Notes:
 
 - Built `dist/` on disk: **7.15 MiB** (includes the full PWA precache: app shell, KaTeX fonts/CSS, and all Shiki language chunks + Mermaid renderer chunks so offline rendering does not depend on an online lazy fetch).
 - `dist/sw.js` Workbox precache manifest: 324 entries, ~7.1 MiB (7288.69 KiB) (from the `npm run build` log of this build).
-- `renderer` and language chunks are still split by Vite for first-load efficiency; the service worker precaches them after first visit.
+- In v0.4.0 Vite split renderer and language chunks for first-load efficiency. That version precached them after the first visit. Later builds [cache optional modules on demand](security-privacy.md).
 
 See [v0.6.0 measurements and gate](cfb-v2.md).
 

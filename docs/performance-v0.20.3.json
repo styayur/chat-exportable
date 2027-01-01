@@ -1,0 +1,101 @@
+{
+  "version": "0.20.3",
+  "provenance": "synthetic",
+  "capturedAt": null,
+  "env": {
+    "browser": "156.0.8078.79",
+    "node": "v24.22.3",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "memory": 18882637824,
+    "os": "linux"
+  },
+  "rows": [
+    {
+      "width": 1180,
+      "colorScheme": "dark",
+      "firstDomMs": 179.79999999981374,
+      "completeMs": 234.09999999962747,
+      "bytes": 2323,
+      "dom": 89,
+      "heap": 7737002,
+      "overflow": 0,
+      "height": 823,
+      "rows": [
+        90,
+        90
+      ],
+      "bars": 6,
+      "swatches": 2,
+      "unexpected": []
+    },
+    {
+      "width": 360,
+      "colorScheme": "light",
+      "firstDomMs": 89.40000000037253,
+      "completeMs": 120.70000000018626,
+      "bytes": 2323,
+      "dom": 89,
+      "heap": 7792525,
+      "overflow": 0,
+      "height": 631,
+      "rows": [
+        112,
+        90
+      ],
+      "bars": 6,
+      "swatches": 2,
+      "unexpected": []
+    },
+    {
+      "width": 1180,
+      "colorScheme": "light",
+      "firstDomMs": 91.29999999981374,
+      "completeMs": 132.90000000037253,
+      "bytes": 2323,
+      "dom": 89,
+      "heap": 7785131,
+      "overflow": 0,
+      "height": 823,
+      "rows": [
+        90,
+        90
+      ],
+      "bars": 6,
+      "swatches": 2,
+      "unexpected": []
+    },
+    {
+      "width": 360,
+      "colorScheme": "dark",
+      "firstDomMs": 120.70000000018626,
+      "completeMs": 232.70000000018626,
+      "bytes": 2323,
+      "dom": 89,
+      "heap": 7694076,
+      "overflow": 0,
+      "height": 631,
+      "rows": [
+        112,
+        90
+      ],
+      "bars": 6,
+      "swatches": 2,
+      "unexpected": []
+    },
+    {
+      "width": 1180,
+      "colorScheme": "long",
+      "firstDomMs": 4060.2999999998137,
+      "completeMs": 4149.5999999996275,
+      "bytes": 1738514,
+      "dom": 800,
+      "heap": 40037699,
+      "overflow": 0,
+      "height": 27884,
+      "rows": [],
+      "bars": 0,
+      "swatches": 0,
+      "unexpected": []
+    }
+  ]
+}

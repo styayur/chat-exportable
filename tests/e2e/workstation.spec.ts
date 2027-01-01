@@ -263,3 +263,47 @@ test("cancel keeps previously attached files", async ({ page }, info) => {
   const { readFileSync } = await import("node:fs");
   expect(readFileSync(path).includes("preserved-attachment-marker")).toBe(true);
 });
+
+for (const keep of [false, true]) {
+  test(`local HTML capture is available after reopening only when retained (keep=${keep})`, async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.locator("#btn-info").click();
+    await page.locator("[data-info-tab=about]").click();
+    await page.locator("[data-locale=en]").click();
+    await expect(page.locator("#about-local-note")).toContainText("raw clipboard HTML");
+    await page.locator("[data-locale=zh]").click();
+    await expect(page.locator("#about-local-note")).toContainText("保留敏感原件");
+    await page.keyboard.press("Escape");
+
+    const html = "<p>Local example</p><!--original-only-->";
+    await pasteAndWait(page, { html, text: "Local example" });
+    if (keep) {
+      await openExportMenu(page);
+      await page.locator("[data-export=settings]").click();
+      await page.locator("#original-material").check();
+      await page.locator("#apply-export").click();
+      await page.keyboard.press("Escape");
+    }
+    await openMoreMenu(page);
+    await page.locator("[data-more=save]").click();
+    await expect(page.locator("#toast")).toContainText("已保存");
+
+    await page.reload();
+    await page.locator("#btn-info").click();
+    await page.locator("#btn-empty-sessions").click();
+    await expect(page.locator("#sessions-note")).toContainText("若保存时保留了原件");
+    await page.locator("[data-session-action=open]").click();
+    await expect(page.locator("#doc-article")).toContainText("Local example");
+    if (!keep) await expect(page.locator("#toast")).toContainText("此版本未保存原件");
+    await page.locator("#tab-raw").click();
+    if (keep) {
+      await page.locator("#raw-tab-html").click();
+      await expect(page.locator("#raw-html")).toHaveText(html);
+    } else {
+      await expect(page.locator("#raw-tab-html")).toBeDisabled();
+      await expect(page.locator("#raw-html")).not.toContainText("original-only");
+    }
+  });
+}

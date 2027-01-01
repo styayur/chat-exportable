@@ -1,4 +1,4 @@
-# Adaptation beta
+# Adaptation · v0.10.0-beta.1
 
 [Detection protocol](cfb-v7.md) · [Candidate model](reconstruction.md) · [SDK](sdk.md)
 
@@ -16,4 +16,4 @@ Run npm run cfb:v7, npm run bench:lab and npm run bench:adaptive. The last comma
 
 ## Deployment
 
-The release workflow also builds a second archive with CE_BETA_PREVIEW=1. The beta repository is separate. Both projects use the same GitHub Pages origin. Scoped service workers, separate cache names and separate local storage keys keep normal use independent. This does not establish a security boundary against other scripts on the same origin. The stable entry point and the Latest release stay on v0.9.1.
+For this pre-release the workflow also built a second archive with `CE_BETA_PREVIEW=1`. The beta repository is separate. Both projects use the same GitHub Pages origin. Scoped service workers, separate cache names and separate local storage keys keep normal use independent. This does not establish a security boundary against other scripts on the same origin. During this beta, the stable site and GitHub Latest stayed on v0.9.1. For the current version, see [Releases](https://github.com/styayur/chat-exportable/releases/latest).

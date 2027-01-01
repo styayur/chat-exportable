@@ -709,7 +709,7 @@ export function initApp(): void {
     setText(dom.pasteLoad, strings.pasteDialogLoad);
     setText(el("draft-label"),locale==="zh"?"本地保留草稿和原文":"Keep draft and original locally");
     setText(dom.sessionsTitle, strings.sessionsTitle);
-    setText(dom.sessionsNote, strings.sessionsLocalNote);
+    setText(dom.sessionsNote, strings.sessionsLocalNote + " " + strings.sessionsRestoreNote);
     setText(dom.sessionsEmpty, strings.sessionsEmpty);
     setText(dom.sessionsDeleteAll, strings.sessionsDeleteAll);
     setText(dom.irTitle, strings.irTitle);

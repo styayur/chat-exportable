@@ -6,7 +6,7 @@ Both versions were built locally from the same lockfile dependencies on Windows 
 
 ## Full document processing
 
-Use `npm run bench:gate -- <v0.7.0-worktree>` with both production builds present. Five alternating pairs use the same three-iteration browser benchmark. Each value is the median of five reported medians for parsing plus rendering. Includes math, lists, tables, prose and repeated TypeScript code. This favors reuse of sanitized highlighting within one render. Unique code blocks may see less benefit.
+Run `npm run bench:gate -- PATH` from a v0.8.0 checkout with both production builds present. Replace `PATH` with the directory containing the v0.7.0 `dist/` folder. Five alternating pairs use the same three-iteration browser benchmark. Each value is the median of five reported medians for parsing plus rendering. Includes math, lists, tables, prose and repeated TypeScript code. This favors reuse of sanitized highlighting within one render. Unique code blocks may see less benefit.
 
 | Target | Actual bytes | v0.7.0 ms | v0.8.0 ms | Change |
 | --- | ---: | ---: | ---: | ---: |

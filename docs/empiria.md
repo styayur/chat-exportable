@@ -1,4 +1,6 @@
-# Empiria 工作副本与证据索引
+# Empiria 工作副本与证据索引 · v0.7.0
+
+下文记录当时的编辑延迟、会话存储和开发接口。v0.8.0 增加了[局部编辑](universality.md)和[独立 SDK](sdk.md)。自 v0.15.0 起，[资料库](workstation.md)可按需保存原件。
 
 [合成示例](../tests/fixtures/empiria.md) · [交互输入语法](reanimation.md) · [CFB v2](cfb-v2.md)
 
@@ -31,4 +33,4 @@
 
 运行 npm run cfb:v3 可复核合成问题、独立保留集合、冲突、负例和边界。可追加 -- 和本人授权的私有 Markdown 文件路径，仅将结果留在本地。CI 使用公开用例。精确率为 TP/(TP+FP)，召回率为 TP/(TP+FN)，误报率为 FP/(FP+TN)，损失为漏掉的预期项占比。空分母记 null。数值或结构不一致同时计漏检与误识别。各类分开报告，不能外推为平台兼容率。
 
-npm run bench:editor 在生产构建上测量编辑输入、等待预览、目录更新、堆占用和连续输入的渲染次数。CE_SCREENSHOTS 可指向现有本机目录。npm run bench:gate -- <包含旧版 dist 的目录> 交替测量五轮。
+npm run bench:editor 在生产构建上测量编辑输入、等待预览、目录更新、堆占用和连续输入的渲染次数。CE_SCREENSHOTS 可指向现有本机目录。在 v0.7.0 工作区运行 `npm run bench:gate -- PATH`，其中 `PATH` 为包含 v0.6.0 生产构建 `dist/` 的目录，脚本交替测量五轮。

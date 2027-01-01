@@ -8,37 +8,40 @@ Parsing and export run in your browser without an account, extension or AI API. 
 
 Open **Info** to import files or restore a draft. Use **More → Organize** to edit roles and split a conversation. Under **Export → Range & files**, choose sections and local media. For a portable archive, use [CEA](docs/cea.md). For batch work, see the [SDK and CLI](docs/sdk.md).
 
-[Try a synthetic workbook](tests/fixtures/empiria.md) · [Release notes](docs/releases/v0.20.2.md) · [Migration and limits](docs/interoperability.md) · [Roadmap](ROADMAP.md)
+[Try a synthetic workbook](tests/fixtures/empiria.md) · [Release notes](docs/releases/v0.20.3.md) · [Migration and limits](docs/interoperability.md) · [Roadmap](ROADMAP.md)
 
 ## Highlights
 
-- **Paste-first reading view**: the first screen only offers paste; after pasting, the page switches to a calm reading layout.
-- **Faithful structure**: headings, nested lists, task lists, GFM tables (including `colspan`/`rowspan` from HTML), blockquotes, fenced code with language and indentation, inline and display math, images, links, and attachments.
+- **Paste-first reading view**: paste on the start screen or open the **i** panel to import a file.
+- **Faithful structure**: headings, nested lists, task lists, GitHub Flavored Markdown tables and HTML cells spanning rows or columns, blockquotes, fenced code with language and indentation, inline and display math, images, links, and attachments.
 - **ChatGPT clipboard HTML adapter** plus Markdown, plain-text dialogue, generic HTML, and conversation JSON import.
 - **KaTeX math** extracted from KaTeX/MathML annotations. When the LaTeX source is missing, only the visible text is kept and a diagnostic is recorded — sources are never invented.
 - **Syntax highlighting** with Shiki via lazy per-language loading; unknown or very large blocks gracefully stay plain text.
 - **Mermaid diagrams** rendered and sanitized; failures keep the Mermaid source.
 - **Dialogue tools**: role labels, table of contents, full-text search with hit navigation, per-message collapse and copy, raw clipboard view, diagnostics view, IR inspection.
-- **Local history** uses IndexedDB with version history and recoverable deletion. Raw captures require explicit opt-in.
+- **Local history** uses IndexedDB with version history and recoverable deletion. To retain available originals, opt in under **Export → Range & files** and choose **Apply** before saving. Open **Raw** to check what a revision contains.
 - **Exports**:
   - Self-contained offline `.html` (inline CSS, KaTeX CSS + fonts, highlighted code, sanitized Mermaid SVG; zero scripts; strict CSP; no automatic network requests).
-  - Standard `.md` and `.json` (schema 1 or 2).
+  - Interactive HTML for supported models runs only the built-in offline reader.
+  - Markdown for text editing, [JSON schemas 1–4](docs/formats.md) for re-import, or [CEA](docs/cea.md) for a snapshot with optional attachments and originals.
+  - Word, experimental EPUB 3 and a ZIP bundle of HTML, Markdown and assets.
   - Browser print / Save as PDF with print-optimized pagination, overflow handling and colors.
 - **PWA**: the shell is available first. Mermaid and uncommon languages cache on demand.
 - **Bilingual UI** (中文 / English), system dark mode, keyboard and screen-reader affordances, mobile-friendly layout.
 
 ## Quick start
 
-Requirements: Node.js ≥ 22.12 (developed and verified on Node 26; CI uses Node 22).
+Install Node.js 22.12 or later. From the repository root, run `npm ci`, then `npm run dev`. Open the URL shown in the terminal (normally `http://127.0.0.1:5173/chat-exportable/`). Stop the server with **Ctrl+C**.
+
+To preview the production build, run `npm run build`, then `npm run preview`. Stop the preview before testing so Playwright can use port 4173.
 
 ```bash
-npm ci
-npm run dev        # local dev server at http://127.0.0.1:5173/chat-exportable/
-npm run build      # type-check + production build into dist/
-npm run preview    # preview the production build at http://127.0.0.1:4173/chat-exportable/
-npm test           # Vitest unit + integration suites (jsdom)
-npm run test:e2e   # Playwright end-to-end tests against the production build
+npm test
+npx playwright install chromium firefox webkit
+npm run test:e2e
 ```
+
+On Windows the suite also uses Microsoft Edge. See [browser setup](CONTRIBUTING.md).
 
 Other scripts:
 
@@ -54,11 +57,11 @@ Other scripts:
 
 ## Usage
 
-1. Copy content from ChatGPT (or another AI chat / Markdown source). Copying the rendered selection gives both clipboard HTML and plain text; copying a Markdown block gives plain text.
-2. Open the site and press **Ctrl / ⌘ + V** anywhere outside a text field. If the browser blocks programmatic clipboard access, use **Paste from clipboard** or the manual paste dialog (`Ctrl / ⌘ + Enter` to load).
+1. Copy content from ChatGPT (or another AI chat / Markdown source). Depending on the source, a selection may include both HTML and plain text.
+2. Open the site and press **Ctrl / ⌘ + V** anywhere outside a text field. If the browser blocks clipboard access, open **i → Guide → Paste manually**, paste into the text field and choose **Load**.
 3. Read the rendered document. Use the top-right controls for table of contents, search (`Ctrl / ⌘ + F`), export, more actions (`···`) and the `i` info dialog (guide, diagnostics, about, language, local data).
-4. External images are **not** loaded automatically. Click **Load image** on a placeholder if you choose to fetch it; remote requests are otherwise zero.
-5. Export via **Export** (`HTML`, `Markdown`, `JSON`, `PDF via print`).
+4. External images are **not** loaded automatically. Choose **Load image** on a placeholder or confirm **More → Load all remote images**. Either action contacts the image hosts.
+5. Open **Export** to choose a format. For PDF, select **Save as PDF** in the print dialog.
 
 ### Keyboard shortcuts
 
@@ -85,7 +88,7 @@ See [SECURITY.md](./SECURITY.md) and [docs/security-privacy.md](./docs/security-
 - **Test fixtures are synthetic.** This repository does not contain captured real ChatGPT clipboard samples; `tests/fixtures/manifest.json` marks every fixture `provenance: "synthetic"`, `capturedAt: null`. They were authored from publicly visible ChatGPT export/copy DOM characteristics. Real clipboard samples may vary with ChatGPT UI changes.
 - Missing LaTeX source, attachment contents, or remote resources are preserved as explicit fallbacks or names — never fabricated.
 - ChatGPT sandbox/file links (`sandbox:`, `file:`) cannot be resolved outside the original platform; only the attachment name is kept.
-- Remote images/fonts are not embedded in exports; only raster `data:` images are embedded. Remote images appear as placeholders and are loaded only on explicit user request in the app.
+- Archive HTML uses placeholders for remote images. Markdown can retain their URLs, so other viewers may load them automatically. Markdown also loses some layout and interactive state.
 - Mermaid rendering depends on the bundled Mermaid version; unsupported diagram syntax keeps its source and reports a diagnostic.
 - Syntax highlighting covers a curated set of languages; other languages render as plain text with language label.
 - Print-to-PDF layout depends on the browser's print dialog; there is no server-side PDF generator.

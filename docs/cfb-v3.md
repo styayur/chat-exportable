@@ -8,7 +8,7 @@ CFB v1 retained 19/19 synthetic recognition and round-trip results. The suppleme
 
 ## Browser performance
 
-Windows x64, AMD Ryzen 7 H 255, 22.8 GiB, Node v26.14.0, headless Chromium 161.0.8219.4. Production builds via Vite preview. npm run bench:gate alternates build order for five pairs. Each row reports the median of five three-run medians for parse plus render. The 10 KB target initially moved from 9.7 to 10.7 ms, slightly over the 10% limit. After filtering numeric candidates and avoiding unnecessary highlighter setup, the final gate was within the limit. Machine load varies.
+Windows x64, AMD Ryzen 7 H 255, 22.8 GiB, Node v26.14.0, headless Chromium 161.0.8219.4. Production builds via Vite preview. In the v0.7.0 checkout, `npm run bench:gate -- PATH` alternates build order for five pairs. Use the directory containing the v0.6.0 `dist/` as `PATH`. Each row reports the median of five three-run medians for parse plus render. The 10 KB target initially moved from 9.7 to 10.7 ms, slightly over the 10% limit. After filtering numeric candidates and avoiding unnecessary highlighter setup, the final gate was within the limit. Machine load varies.
 
 | Target | Actual bytes | v0.6.0 ms | v0.7.0 ms | Change |
 | --- | ---: | ---: | ---: | ---: |
