@@ -81,7 +81,17 @@ class ShikiHighlighter implements Highlighter {
       const loader = LANGUAGE_LOADERS[resolved];
       pending = loader()
         .then((mod) => this.core.loadLanguage(mod.default as never))
-        .then(() => true)
+        .then(() => {
+          // Compile the TypeScript scanners before Shiki starts timing the first pasted line.
+          // Keep the default per-line budget for both this fixed sample and user code.
+          if (resolved === "typescript" || resolved === "tsx") {
+            this.core.codeToTokensBase("const value: number = 0;", {
+              lang: resolved,
+              theme: "github-light-high-contrast",
+            });
+          }
+          return true;
+        })
         .catch(() => false);
       this.loading.set(resolved, pending);
     }
