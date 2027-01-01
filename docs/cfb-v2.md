@@ -26,7 +26,7 @@ Three private Markdown files were tested locally. The formula-bearing file rende
 
 ## Performance gate
 
-Windows x64, AMD Ryzen 7 H 255, 22.8 GB, Node 26.14.0, Chromium 161.0.8219.4, Vite production preview. npm run bench:gate -- PATH takes the parent of the v0.5.0 dist folder. Five paired browser runs alternate order. Each uses three iterations per input and reports the median parse plus render time. The gate fails if any median increases over 10%.
+Windows x64, AMD Ryzen 7 H 255, 22.8 GB, Node 26.14.0, Chromium 161.0.8219.4, Vite production preview. In the v0.6.0 checkout, run `npm run bench:gate -- PATH`, where `PATH` is the parent of the v0.5.0 `dist/` folder. Five paired browser runs alternate order. Each uses three iterations per input and reports the median parse plus render time. The gate fails if any median increases over 10%.
 
 | UTF-8 bytes | v0.5.0 ms | v0.6.0 ms | Change |
 | ---: | ---: | ---: | ---: |

@@ -1,5 +1,7 @@
 # Veracity · Recovery and measurement
 
+The measurements and recovery rules below describe v0.5.0. For later interactive and layout extensions, see [JSON schemas 1–4](formats.md) and the [optional sampler](../capture/README.md).
+
 ## Evidence model
 
 Adapters produce familiar blocks. Source-specific evidence such as explicit chart tables, controls and SVG is read before HTML loses its structure. The recovery pass groups adjacent blocks before normalization. Existing math, list, code, Mermaid and table nodes stay in the same IR. Each semantic wrapper contains the retained blocks, source hint (line, block span or HTML evidence), a versioned rule and a level. Hints refer to the relevant input representation. They are not byte offsets. Use About to disable layout grouping and reparse the original input. JSON import preserves recorded decisions. Treat provenance on imported JSON as an assertion by the file's author.

@@ -1,6 +1,6 @@
 # 混合 Markdown 样本
 
-这是**加粗**、*斜体*、~~删除线~~、`inline_code`、<mark>高亮</mark>与<kbd>Ctrl</kbd>的中英混排版落。行内公式 $a^2 + b^2 = c^2$ 与 [安全链接](https://example.com "示例")。
+这是**加粗**、*斜体*、~~删除线~~、`inline_code`、<mark>高亮</mark>与<kbd>Ctrl</kbd>的中英混排段落。行内公式 $a^2 + b^2 = c^2$ 与 [安全链接](https://example.com "示例")。
 
 [危险链接](javascript:alert(1)) 应被剥离协议，只保留文字。
 

@@ -8,14 +8,19 @@
 | --- | --- | --- | --- |
 | ChatGPT clipboard HTML | `data-message-author-role`, `data-message-id`, `conversation-turn` test ids, `.markdown` class | `chatgpt-html` | Explicit role/turn extraction first; never infers roles when evidence is missing |
 | Generic HTML | substantive HTML tags in clipboard HTML without ChatGPT markers | `generic-html` | Single `unknown`-role message; structure preserved |
-| Markdown | fenced code, headings, lists, quotes, tables, math, emphasis, links, inline code, rules (only when no substantive HTML) | `markdown` | GFM + math via unified/remark |
+| Markdown | fenced code, headings, lists, quotes, tables, math, emphasis, links, inline code, rules (only when neither substantive HTML nor explicit role markers take precedence) | `markdown` | GFM + math via unified/remark |
 | Plain dialogue | explicit role markers at line start outside code fences (`你说：`, `ChatGPT 说：`, `用户：`, `助手：`, `系统：`, `You said:`, `ChatGPT said:`, `User:`, `Assistant:`, `System:`, `Tool:`) | `plain-dialogue` | Preamble before first marker is preserved as `unknown`; pseudo markers inside fences are not split |
 | Plain text | fallback when no HTML/HTML-less Markdown/role markers | `plain-text` | Paragraphs + hard line breaks preserved literally |
 | Conversation JSON | top-level `format: "chat-exportable/conversation"` in pasted plain text | `conversation-json` | Validated strictly and re-normalized; unsafe URLs stripped |
 
 ## Conversation IR (`ConversationExport`)
 
-Simple exports retain schema 1. Rich exports use schema 2 and add a recursive `semantic` block with `kind`, `level`, versioned `rule`, `source`, child `blocks`, optional `missing` reason and optional closed geometry data. Both envelopes use IR version 1. See [recovery and fallbacks](veracity.md).
+All four JSON envelopes use version 1 of the intermediate representation (IR). The exporter selects the schema based on document content.
+
+- **1** covers simple messages.
+- **2** adds recursive `semantic` blocks with `kind`, `level`, versioned `rule`, `source`, child `blocks`, an optional `missing` reason and optional geometry. See [recovery and fallbacks](veracity.md).
+- **3** carries [basic interactive models](reanimation.md).
+- **4** covers [structured layouts and components](consonance.md), hypotheses and extended control or output metadata such as labels and precision.
 
 Schema 1 example
 
@@ -69,7 +74,7 @@ Schema 1 example
 
 ## Export formats
 
-### Self-contained offline HTML
+### Self-contained archive HTML
 
 - Single `.html` file with inline `<style>` (tokens + document typography + conditional KaTeX CSS with embedded `data:` fonts).
 - No `<script>`, no event handler attributes, no forms, no `<link>`, no external subresources.
@@ -81,17 +86,25 @@ Schema 1 example
 - Export metadata: `meta[name="generator"]` and `meta[name="chat-exportable-export"]` (`chat-exportable/offline-html`).
 - An export-time DOM audit (`assertSafeExportTree`) throws if any unsafe element/attribute/URL appears.
 
+### Interactive HTML
+
+When a supported interaction is available, you can export an offline page with the [built-in reader](reanimation.md). Its content security policy allows a single script with a matching nonce. Use archive HTML for a script-free copy.
+
 ### Markdown
 
 - Multi-message conversations use `**Role**` sections separated by `---`.
 - Single-message conversations export block content directly (no role heading).
 - Math: inline `$…$`, display `$$ … $$`; code fences sized to avoid collision with backticks; tables with GFM alignment; task list checkboxes; blockquotes prefixed.
-- Images: embedded/remote images as `![alt](url "title")`; blocked images as alt text. Attachments: available ones as links, unavailable ones as `**Attachment:** \`name\` (unavailable outside the original platform)`.
-- Text escaping prevents accidental Markdown syntax injection from plain text/math/code; serialized Markdown re-parses back into equivalent structure (round-trip tested).
+- Images: embedded/remote images as `![alt](url "title")`; blocked images as alt text. Attachments: available ones as links, unavailable ones as filenames in inline code. Other viewers may load remote images automatically.
+- Text is escaped for Markdown. Layout and interaction state can be lost on re-import. For continued editing, save JSON.
 
 ### JSON
 
-See above. Pretty-printed by default; re-importable through the paste pipeline.
+Paste or open exported JSON to continue editing. The exporter switches to compact output when the indented version reaches 2,000,000 UTF-16 code units. The final size check includes the trailing newline.
+
+### Archives and publications
+
+[CEA](cea.md) packages a document with optional originals and attachments. The ZIP bundle combines HTML, Markdown and assets. Word and experimental EPUB 3 output have [format-specific limits](interoperability.md).
 
 ### PDF (print)
 
@@ -104,6 +117,7 @@ See above. Pretty-printed by default; re-importable through the paste pipeline.
 | --- | --- |
 | Clipboard HTML chars | 4,000,000 |
 | Clipboard text chars | 2,000,000 |
+| Conversation JSON (UTF-16 code units / nodes) | 16,000,000 / 1,000,000 |
 | Messages | 1,500 |
 | Blocks | 40,000 |
 | Table cells | 20,000 |

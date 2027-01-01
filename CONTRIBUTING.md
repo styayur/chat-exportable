@@ -12,14 +12,19 @@ Thanks for considering a contribution. This project values correctness, honesty 
 
 ## Development flow
 
+Use Node.js 22.12 or later. The browser suite runs Chromium, Firefox and WebKit. On Windows it also uses Microsoft Edge from the installed channel or `CE_EDGE_EXECUTABLE`.
+
 ```bash
 npm ci
 node scripts/build-katex-inline.mjs   # also runs automatically in pre-scripts
 npm run check
 npm test
 npm run build
-npm run test:e2e
+npx playwright install chromium firefox webkit
+npm run test:e2e:built
 ```
+
+`npm run test:e2e:built` uses the build above. Run `npm run test:e2e` to rebuild before testing.
 
 For UI or interaction changes, verify in a real browser (at least Chromium) before opening a PR, including the malicious-input fixture and the offline HTML export.
 
@@ -42,7 +47,7 @@ scripts/           build helpers, benchmarks, screenshots, release/online verifi
 docs/              architecture, formats, security, testing, design, releases
 ```
 
-Adding a new source adapter: implement parsing into `ParsedMessage[]` (see `src/core/adapters/`), register detection in `src/core/detect.ts`, and add normalization tests plus a manifest-labelled fixture.
+Adding a new source adapter: implement parsing into `ParsedMessage[]` (see `src/core/adapters/`), update detection in `src/core/detect.ts` and dispatch in `src/core/conversation.ts`, then add normalization tests plus a manifest-labelled fixture.
 
 ## Code style
 

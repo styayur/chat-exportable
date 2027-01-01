@@ -1,6 +1,11 @@
-# chat-exportable SDK & CLI · 0.20.0
+# chat-exportable SDK & CLI · 0.20.x
 
-Run `npm run build:sdk` in the repository. In the extracted SDK directory install Node dependencies with `npm install --omit=dev --ignore-scripts`. Conversion runs locally after installation. Node 22.12 or newer is required. See `example.mjs` and `types/sdk.d.ts`.
+Use Node.js 22.12 or later. Choose one setup for the [standalone MIT package](../LICENSING.md).
+
+- **Release download.** Extract the SDK archive (for example, `chat-exportable-0.20.3-sdk-cli.tar.gz` for version 0.20.3) from [Releases](https://github.com/styayur/chat-exportable/releases). In the directory containing `cli.mjs`, run `npm install --omit=dev --ignore-scripts`.
+- **From source.** At the repository root run `npm ci`, then `npm run build:sdk`. Change to `sdk-dist/`.
+
+Conversion runs locally after installation. Start with `node example.mjs`. Replace the input filenames below with local files. See `types/sdk.d.ts` for the API.
 
 ```powershell
 node example.mjs
@@ -27,6 +32,8 @@ node cli.mjs --format graph --out relations old.cea
 node cli.mjs --format migrate --deflate --out compressed old.cea
 node cli.mjs --format epub --out books saved.json
 ```
+
+For examples that import `"chat-exportable"`, run `npm pack` in the SDK directory and install the resulting local tarball in your project. Save the example as an `.mjs` file in that project.
 
 ```js
 import { readFile, writeFile } from "node:fs/promises"
@@ -57,11 +64,11 @@ for (const {kind,node} of nodeEntries(doc)) {
   const model = node.interaction
   transition(model, {type:"choose", id:model.controls[0].id, value:1})
 }
-await writeFile("saved.json", exportJSON(doc))
-await writeFile("exercise.html", (await exportHTML(doc,{interactive:true})).html)
+await writeFile("saved.json", exportJSON(doc), {flag:"wx"})
+await writeFile("exercise.html", (await exportHTML(doc,{interactive:true})).html, {flag:"wx"})
 ~~~
 
-For batch conversion use npx chat-exportable --format archive --out archives one.json two.html. For an independent text reading use node node_modules/chat-exportable/reader.mjs saved.json. The example operates on the synthetic release sample.
+From the project with the local package installed, batch convert with `node node_modules/chat-exportable/cli.mjs --format archive --out archives one.json two.html`. For an independent text reading use `node node_modules/chat-exportable/reader.mjs saved.json`. The example operates on the synthetic release sample.
 
 See [Reconstruction IR](reconstruction.md) for reconstruct, scoped truth, candidate inspection and parse options.
 
@@ -71,7 +78,7 @@ Use parse(input, {reconstruction: {threshold: 0.9, limit: 6, timeoutMs: 100, sig
 
 ## v0.10.0 · Compatibility / 兼容性
 
-The named exports from 0.9.1, alpha.1, alpha.2 and beta.1 remain available. For typed code see the bundled declarations. Use Node with the Node entry or provide a browser DOM. Re-run node scripts/migrate-sdk.mjs DIR and node scripts/upgrade.mjs DIR/dist VERSION with extracted historical sdk/, dist/ and the release layout JSON in DIR. Repeat for rc.1 before stable.
+The named exports from 0.9.1, alpha.1, alpha.2 and beta.1 remain available. For typed code see the bundled declarations. Use Node with the Node entry or provide a browser DOM. To reproduce the historical migration checks, place the extracted `sdk/`, `dist/` and release layout JSON in `DIR`. From the repository root run `node scripts/migrate-sdk.mjs DIR` and `node scripts/upgrade.mjs DIR/dist VERSION` for the corresponding release, including rc.1.
 
 - parse(raw) leaves missing numeric functions unresolved. parse(raw, {productTrial:true}) explicitly requests the legacy I1 product experiment. Do not supply this option from untrusted data. Old models remain importable, including marked hypotheses. A previously saved hypothesis is a historical claim.
 - capturedInput(doc) returns a frozen pair or null for a restored browser record. await captureSHA256(doc) hashes UTF-8 JSON.stringify([html,text]) with Web Crypto. It returns null for missing captures and rejects if SubtleCrypto is unavailable. Compare only like captures. originalEvidence(doc) returns a defensive copy. Keep the original separately when storing JSON.
@@ -93,7 +100,7 @@ Use readingEvidence(doc) or analyze(doc).citations for position, name, rule, url
 
 ## Workstation 0.15
 
-Run npm run build:sdk for the standalone Node and browser package. The Node entry supplies an inert DOM. The browser entry uses the caller’s DOM. File contents stay local.
+Build the SDK as described above. Run the following shell commands from the repository root. The Node entry supplies an inert DOM. The browser entry uses the caller’s DOM. File contents stay local.
 
 ```js
 import { acquire, exportCEA, importCEA, componentGraph } from "chat-exportable";
@@ -110,4 +117,4 @@ node sdk-dist/cli.mjs --format bundle --range 1-3 --out notes conversations.json
 node sdk-dist/cli.mjs --format markdown --redact --out share example.md
 ```
 
-Use splitExport for arrays, sourceAdapters for structural protocols, selectDocument for ranges and fidelity for loss warnings. CLI refuses overwrite. Avoid combining originals with restricted ranges or redaction. Inspect masked text manually before sharing.
+Use splitExport for arrays, sourceAdapters for structural protocols, selectDocument for ranges and fidelity for loss warnings. CLI refuses overwrite. The CLI rejects `--include-original` with `--range` or `--redact`. Inspect masked text manually before sharing.

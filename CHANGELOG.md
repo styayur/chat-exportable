@@ -1,5 +1,12 @@
 # Changelog
 
+See [GitHub Releases](https://github.com/styayur/chat-exportable/releases) for tagged builds and release assets.
+
+## v0.20.3
+
+- 修正中英文保存与恢复提示，说明默认记录、可选原件和旧版本的区别。[发行说明](docs/releases/v0.20.3.md)
+- Clarify which saved revisions include original text or HTML. Storage and export formats are unchanged.
+
 ## v0.20.2
 
 - 复制消息、对话或诊断信息失败时，提示检查剪贴板权限。导出错误仍单独显示。
@@ -8,7 +15,7 @@
 ## v0.20.1
 
 - “关于”新增对应源码、构建提交、许可边界、第三方通知、发行与安全入口。
-- 应用和 SDK 分别携带既有许可。历史 MIT 版本及用户内容的权利不变。[发行说明](docs/releases/v0.20.1.md)
+- 应用随附 AGPL-3.0-only 许可，独立 SDK 继续采用 MIT。历史 MIT 版本及用户内容的权利不变。[发行说明](docs/releases/v0.20.1.md)
 
 ## v0.20.0 — Interoperability Stable
 
@@ -80,9 +87,6 @@ Stable release. Includes pre-extraction sanitization, closed expression dispatch
 - Evidence inspector, numeric parser, section tree, metric and reference analysis.
 - Explicit parameter units, bounded adaptive sampling and discrete multi-control replay.
 - CFB v3, offline editing checks and an editable synthetic sample.
-
-
-All notable changes to chat-exportable are documented here. Each version corresponds to a real Git tag and GitHub Release.
 
 ## [v0.6.0] — Reanimation — 2026-12-21
 
@@ -157,6 +161,8 @@ All notable changes to chat-exportable are documented here. Each version corresp
 - Bilingual (中文 / English) UI, system dark mode, empty/reading states, re-paste and clear actions.
 - Unit and integration test setup, CI workflow, and GitHub Pages deployment workflow.
 
+[v0.6.0]: https://github.com/styayur/chat-exportable/releases/tag/v0.6.0
+[v0.5.0]: https://github.com/styayur/chat-exportable/releases/tag/v0.5.0
 [v0.4.0]: https://github.com/styayur/chat-exportable/releases/tag/v0.4.0
 [v0.3.0]: https://github.com/styayur/chat-exportable/releases/tag/v0.3.0
 [v0.2.0]: https://github.com/styayur/chat-exportable/releases/tag/v0.2.0

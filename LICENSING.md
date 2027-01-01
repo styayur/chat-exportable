@@ -2,7 +2,7 @@
 
 The integrated reader, editing UI and export application ship under AGPL-3.0-only. The standalone SDK, shared implementation, CEA specification, schemas and original public test vectors remain MIT. Embedded code, styles and fonts retain their respective terms.
 
-独立 SDK、共享实现、CEA 规范、模式与原创公共测试向量继续采用 MIT。个人对话、文档和媒体不因导出而改变许可。内嵌代码、样式和字体保留各自声明。
+集成阅读、编辑和导出的应用采用 AGPL-3.0-only。独立 SDK、共享实现、CEA 规范、模式与原创公共测试向量继续采用 MIT。个人对话、文档和媒体不因导出而改变许可。内嵌代码、样式和字体保留各自声明。
 
 [Scope by path](licensing.json) uses repository-relative globs. Explicit file and third-party terms take precedence, followed by exclusions and retained MIT paths. Review unlisted inputs individually. No grant over user content is implied.
 

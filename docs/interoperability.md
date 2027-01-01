@@ -38,9 +38,9 @@
 
 ## 选型与测量
 
-延用[已评估的解析器和编辑模型](technology-v0.15.md)。语义由对话 IR 承载，布局与组件关系单独描述，资源独立校验，目标格式直接读文档。借鉴 [Vega-Lite 的颜色编码](https://vega.github.io/vega-lite/docs/bar.html)和 [Web Annotation 的目标关联](https://www.w3.org/TR/annotation-model/)，无需新增图表或编辑器运行时。档案参考 [BagIt](https://www.rfc-editor.org/info/rfc8493/) 的清单校验思路，仍使用 CEA 1，未声明其他封装标准兼容。
+沿用[已评估的解析器和编辑模型](technology-v0.15.md)。语义由对话 IR 承载，布局与组件关系单独描述，资源独立校验，目标格式直接读文档。借鉴 [Vega-Lite 的颜色编码](https://vega.github.io/vega-lite/docs/bar.html)和 [Web Annotation 的目标关联](https://www.w3.org/TR/annotation-model/)，无需新增图表或编辑器运行时。档案参考 [BagIt](https://www.rfc-editor.org/info/rfc8493/) 的清单校验思路，仍使用 CEA 1，未声明其他封装标准兼容。
 
-[SQLite FTS5](https://www.sqlite.org/fts5.html) 和 [OPFS](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system) 需要额外的持久化与恢复设计，尚无跨存储原子性和收益证据。暂不启用。[可视区虚拟化](https://tanstack.com/virtual/latest/docs/introduction)和[额外分页引擎](https://pagedjs.org/en/documentation/1-the-big-picture/)会增加原生选择、搜索和打印的适配成本。用分段阅读和浏览器打印，另外提供[EPUB 3](https://www.w3.org/TR/epub-33/) 实验输出。未新增产品依赖，沿用 MIT。
+[SQLite FTS5](https://www.sqlite.org/fts5.html) 和 [OPFS](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system) 需要额外的持久化与恢复设计，尚无跨存储原子性和收益证据。暂不启用。[可视区虚拟化](https://tanstack.com/virtual/latest/docs/introduction)和[额外分页引擎](https://pagedjs.org/en/documentation/1-the-big-picture/)会增加原生选择、搜索和打印的适配成本。用分段阅读和浏览器打印，另外提供[EPUB 3](https://www.w3.org/TR/epub-33/) 实验输出。v0.20.0 未新增产品依赖，当时沿用 MIT。自 [v0.20.1](releases/v0.20.1.md) 起，应用采用 AGPL-3.0-only，独立 SDK 继续采用 MIT。详见[授权范围](../LICENSING.md)。
 
 [原始测量与环境](performance-v0.20.0.json)来自同机合成输入，Windows、Ryzen 7 H 255、约 22.8 GiB、Node 26.14.0、Chromium 161。使用 `npm run bench:browser`、`bench:editor`、`bench:workstation`、`bench:catalog`、`bench:interop`。后两项用 CE_ROOT 指向目标版本。基线与当前版本都以相同脚本测量。负载不同，数值仅作观察。
 

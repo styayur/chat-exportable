@@ -2,7 +2,7 @@
 
 CEA 是未加密的 ZIP 文件。分享前检查正文、链接、附件、交互声明与诊断，默认排除剪贴板原件。SHA-256 可发现意外损坏，不能证明来源。无需在线服务，用标准 ZIP 软件解包后用文本编辑器读 document/conversation.json。陌生文件请导入应用验证，不要直接打开包内网页。
 
-* [manifest.json](cea-v1.schema.json) 声明版本、原件开关和按数组下标编号的资源。PNG、JPEG 和 UTF-8 文本合计 12 MB，最多 48 项。
+* `manifest.json` 按[清单结构](cea-v1.schema.json)声明版本、原件开关和按数组下标编号的资源。PNG、JPEG 和 UTF-8 文本合计 12 MB，最多 48 项。
 * document/conversation.json 使用对话 v1–4。按内部版本验证、规范化和重建缺失的节点身份，按当前能力升级写出。未知 CEA 主版本拒绝，保留原包。
 * original 为 true 时必须有 original/clipboard.html.txt 与 original/clipboard.txt，即使其中一个为空。两者均为 UTF-8。HTML 以惰性文本保存。重新解析由用户明确触发。
 * provenance.json 为来源提示，preview.html 为静态内联 CSP 快照。导入不挂载预览，重新验证 IR 并渲染。SHA256SUMS 按 ASCII 路径升序列出除自身外每个条目的小写十六进制摘要、两个空格、路径与 LF。
@@ -12,6 +12,8 @@ CEA 是未加密的 ZIP 文件。分享前检查正文、链接、附件、交�
 ## 从 v0.15.0 迁移
 
 先备份资料库并另存旧包。v0.20 可直接导入 v0.15 的 JSON、CEA 与资料库。对新写出的图例字段、DEFLATE 和扩展，旧读者可能拒绝或降级。回到 STORE 只改变封装，不能把新语义降级成旧格式。压缩读写需要支持 deflate-raw 的 Compression Streams 实现。不支持时请在兼容环境解压为 STORE，保留原件。
+
+以下命令从[独立 SDK](sdk.md) 的解压目录运行。若从已构建 SDK 的仓库根目录执行，将 `cli.mjs` 换成 `sdk-dist/cli.mjs`。请替换示例文件名，使用新的输出目录。
 
 ```sh
 node cli.mjs --format validate --out check old.cea saved.json

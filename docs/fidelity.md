@@ -1,5 +1,9 @@
 # Reading and export · 阅读与导出
 
+本文说明 v0.10.1 的阅读与导出。新版的 Word 公式支持、归档和 EPUB 限制见[互操作指南](interoperability.md)。
+
+These format limits describe v0.10.1. Later releases added [native Word math for a subset of formulas](workstation.md) and [experimental EPUB](interoperability.md).
+
 粘贴后，直接阅读正文。打开右上角「信息 → 诊断 → 引用详情」核对各组的显示文字、消息和块位置、有效链接数与来源总数。0/3 表示有三个来源位置，未收到可核对的链接。链接存在只说明输入中有这个地址。应用不会打开它验证内容。来源域名、标题、图标请求里的地址都不能替代文章链接。需要留档时，复制诊断 JSON，或导出完整会话 JSON。详情和报告可能包含私人标题和地址，分享前检查。
 
 Open **Info → Diagnostics → Source details** to inspect source labels, group positions and link counts. The numerator counts distinct accepted destinations in the group. A label with +N identifies one source and N more. A bare label or a lone source icon records a single source position. A displayed link has not been verified against the site. An incomplete sequence of adjacent links is left separate unless the group is explicit. A repeated label can occur in multiple messages. These counts describe source positions, not unique publications. Keep diagnostics local if labels or URLs are sensitive.
