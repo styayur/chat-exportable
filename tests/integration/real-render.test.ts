@@ -20,6 +20,8 @@ describe("real highlighter and math integration", () => {
     const pres = container.querySelectorAll("pre.shiki");
     expect(pres).toHaveLength(3);
     expect(pres[0].querySelectorAll("span").length).toBeGreaterThan(2);
+    expect(pres[0].textContent).toBe("export const add = (a: number, b: number): number => a + b;");
+    expect(pres[0].querySelector(".line > span")?.textContent).toBe("export");
     expect(container.textContent).toContain("export const add");
     expect(container.textContent).toContain("println!");
     expect(result.issues.list().some((i) => i.code.startsWith("highlight"))).toBe(false);

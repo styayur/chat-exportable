@@ -6,6 +6,8 @@ See [GitHub Releases](https://github.com/styayur/chat-exportable/releases) for t
 
 - 修正中英文保存与恢复提示，说明默认记录、可选原件和旧版本的区别。[发行说明](docs/releases/v0.20.3.md)
 - Clarify which saved revisions include original text or HTML. Storage and export formats are unchanged.
+- 减少首次渲染 TypeScript 和 TSX 时整行显示为单一颜色的情况。
+- Warm up the TypeScript and TSX grammars so the first line is less likely to appear in a single color.
 
 ## v0.20.2
 
